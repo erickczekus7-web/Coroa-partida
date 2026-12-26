@@ -627,7 +627,7 @@ estouro(p.x,p.y-60,COR[7],40);estouro(p.x,p.y-40,COR[9],24);S.ouro+=ouro;S.win++
 function status(o,dt){for(let k of['lock','inv','stun','slow','root','fraco'])o[k]=Math.max(0,o[k]-dt);for(let k in o.cd)o.cd[k]=Math.max(0,o.cd[k]-dt);
 if(tipo(o.m)==1)o.acc+=max(o.m)*.015*dt;if(o.dot>0){o.dot-=dt;o.acc-=max(o.m)/42*dt}let n=Math.trunc(o.acc);if(n){o.acc-=n;o.m.hp=Math.max(0,Math.min(max(o.m),o.m.hp+n))}}
 function move(o,x,y,v,dt){if(o.root>0||o.stun>0)return;v*=o.slow>0?.5:1;o.x+=x*v*dt;o.y+=y*v*dt}
-function passo(dt){if(F.queda>0){TX=TX.filter(t=>(t.l-=dt)>0);if((F.queda-=dt)<=0){F.queda=0;desfecho()}return}avT-=dt;troca-=dt;TX=TX.filter(t=>(t.l-=dt)>0);status(p,dt);
+function passo(dt){if(F.queda>0){TX=TX.filter(t=>(t.l-=dt)>0);if((F.queda-=dt)<=0){F.queda=0;desfecho(dt)}return}avT-=dt;troca-=dt;TX=TX.filter(t=>(t.l-=dt)>0);status(p,dt);
 if(p.dash>0){p.dash-=dt;move(p,p.ex,p.ey,620,dt)}else if(Math.hypot(jx,jy)>.1&&!(p.lock>0)){p.dx=jx/Math.hypot(jx,jy);p.dy=jy/Math.hypot(jx,jy);move(p,jx,jy,vel(p.m)*(correr?1.35:1),dt)}
 if(F.cap){if((F.cap.t-=dt)<=0){let ok=F.cap.ok;F.cap=0;if(ok){let m=e.m;anim('Capturado!','#8dff8d',[523,659,784,1047],264,190);estouro(e.x,e.y,COR[7],36);limpa(m);reg(m);S.cap=(S.cap||0)+1;(S.team.length<6?S.team:S.res).push(m);let nome=NOMES[m.i];return idle(`${nome} foi capturado! ${evolui(m)}`)}e.inv=1;e.lock=.6;diz('O selo se partiu.')}return limites()}
 status(e,dt);if(hold>=0)usa(hold);
@@ -642,8 +642,8 @@ z.tick=(z.tick||0)-dt;if(dist<z.r+26&&(z.cloud?z.tick<=0:!z.hit)){if(d.inv<=0){z
 limites();
 const tomba=o=>o.m.hp<=0&&!baixa&&M3D.pronto(o.m.i,o.foe?1:0);
 if(tomba(e)||tomba(p)&&e.m.hp>0){F.queda=1.05;Z=[];hold=-1;return}
-desfecho()}
-function desfecho(){if(e.m.hp<=0)return caiu();if(!boss&&e.m.hp<max(e.m)*.25&&Math.random()<.02*dt)return idle(`${NOMES[e.m.i]} fugiu da arena.`);
+desfecho(dt)}
+function desfecho(dt){if(e.m.hp<=0)return caiu();if(!boss&&e.m.hp<max(e.m)*.25&&Math.random()<.02*dt)return idle(`${NOMES[e.m.i]} fugiu da arena.`);
 if(p.m.hp<=0){let m=S.team.find(m=>m.hp>0);if(!m){toca([330,262,196,131]);S.ouro=S.ouro*.8|0;S.team.forEach(m=>m.hp=max(m));S.x=px=6;S.y=py=41;return idle('Sua equipe caiu. Os monges cuidaram dela, em troca de 20% do seu ouro.')}diz('Outro companheiro entra na luta.');if(baixa||!M3D.pronto(p.m.i,0))mortos.push({x:p.x,y:p.y,i:p.m.i,l:1});entra(m)}}
 function limites(){let dx=e.x-p.x,dy=e.y-p.y,L=Math.hypot(dx,dy)||1;const t3=em3(),mn=t3?86:60;if(L<mn&&!F.cap&&!(p.dash>0)){e.x+=dx/L*(mn-L);e.y+=dy/L*(mn-L)}for(let o of[p,e])if(t3){const a=o.x-560,b=(o.y-400)*1.36,q=Math.hypot(a,b);if(q>520){o.x=560+a/q*520;o.y=400+b/q*520/1.36}}else{o.x=Math.max(40,Math.min(728,o.x));o.y=Math.max(130,Math.min(385,o.y))}}
 const barra=(x,m,n)=>{let o=m==p.m?p:e,v=HPV.get(m)??m.hp,en=Math.max(0,1-Math.max(0,...Object.values(o.cd))/4);HPV.set(m,v+(m.hp-v)*.12);let q=X.createLinearGradient(0,360,0,428);q.addColorStop(0,'#4a3468b8');q.addColorStop(1,'#14102ccc');box(x,360,270,68,q,0);X.strokeStyle='#d8b45a';X.lineWidth=3;X.strokeRect(x+2,362,266,64);for(let u of[x+3,x+267])for(let w of[363,425])el(X,u,w,5,5,'#f5c64a',2);
