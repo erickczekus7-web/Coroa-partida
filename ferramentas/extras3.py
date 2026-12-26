@@ -57,11 +57,11 @@ esp=lambda q,sx:V(q,float)*V([sx,1,1]);hd=lambda x,sx=1:Tf(V(x,float)*V([sx,1,1]
 BR_={-1:(4,5),1:(6,7)};PN_={-1:(8,9),1:(10,11)}
 # unhas
 for sx in(-1,1):
-    c_=('d8ccb0','f4ead2') if ESP not in('nerebin','marelis') else ('9ad0d0','e8fbf8')
-    for x,z in () if ESP=='calangui' else ((-.030,.082),(-.010,.096),(.012,.094),(.032,.078)) if GOB else ((-.026,.084),(.001,.098),(.028,.082)):a=V([sx*(ANK[0]+.004+x*M_['gp_']),.020,ANK[2]+z*M_['gp_']+.020]);GR.add(*tubo([a,a+V([0,0,.013]),a+V([0,-.012,.021])],con(.0058*M_['gp_']),gr(*c_),PN_[sx][1],8,7))
+    CGA=2.1 if ESP=='albadrag' else 1.5 if ESP=='calanguix' else 1.;c_=('a8691a','ffdf90') if ESP=='albadrag' else ('b89a68','f6e6bc') if ESP=='calanguix' else ('d8ccb0','f4ead2') if ESP not in('nerebin','marelis') else ('9ad0d0','e8fbf8')
+    for x,z in () if ESP=='calangui' else ((-.030,.082),(-.010,.096),(.012,.094),(.032,.078)) if GOB else ((-.026,.084),(.001,.098),(.028,.082)):a=V([sx*(ANK[0]+.004+x*M_['gp_']),.020,ANK[2]+z*M_['gp_']+.020]);GR.add(*tubo([a-V([0,0,.004*CGA]),a+V([0,.002*(CGA-1),.013*CGA]),a+V([0,-.012*min(CGA,1.45),.021*CGA])],con(.0058*M_['gp_']*(.55+.45*CGA)),gr(*c_),PN_[sx][1],8,7))
     dm=nz(MAO-JW[7]);lt=nz(np.cross(dm,V([0,0,1.])));ft=np.cross(lt,dm)
     for a_,b_,l in() if ESP in PUNHO or ESP=='calangui' else ((-.62,.55,.062),(-.20,.70,.074),(.22,.66,.072),(.62,.45,.062)):
-        dd=dm*.80+ft*.30+lt*a_*.30;t_=MAO+(lt*a_*.024+ft*b_*.012)*gb+dd*l*gb;GR.add(*tubo([esp(t_-nz(dd)*.004,sx),esp(t_+nz(dd)*.008,sx),esp(t_+nz(dd)*.018+ft*.005,sx)],con(.0052*gb*(1.35 if not GOB else 1)),gr(*c_),BR_[sx][1],8,7))
+        dd=dm*.80+ft*.30+lt*a_*.30;t_=MAO+(lt*a_*.024+ft*b_*.012)*gb+dd*l*gb;GR.add(*tubo([esp(t_-nz(dd)*.004,sx),esp(t_+nz(dd)*.008*CGA,sx),esp(t_+nz(dd)*.018*CGA+ft*.005*CGA,sx)],con(.0052*gb*(.55+.45*CGA)*(1.35 if not GOB else 1)),gr(*c_),BR_[sx][1],8,7))
 def gola(cg,rx,rz,esp_,l,cores0,cores1,m,larg=(.011,.018),tras=1.,W2=None):
     m=int(m*FR**.75)+20;g=rng.random(m)*2*np.pi;h_=rng.random(m);o=np.stack([np.sin(g),0*g,np.cos(g)],1);p=V(cg)+o*V([rx,0,rz])+np.stack([0*g,esp_*(.6-h_),0*g],1);nn=nz(o+V([0,.35,0]));al=rng.uniform(.6,1.25,m);W=np.zeros((m,NJ));W[:,2]=ss(.7,.1,h_);W[:,1]=1-W[:,2];at_=ss(.2,-.7,o[:,2])
     d=nz(o*.95+V([0,-1.,0])*(.85-1.05*at_)[:,None]+V([0,0,-.45])*at_[:,None]);mechas(p,nn,d,l*(1+tras*at_)*al,rng.uniform(*larg,m)*ESPES**.7,.45*rng.uniform(.6,1.4,m),pal(cores0,rng.random(m)),pal(cores1,rng.random(m)),W,.85+.2*rng.random(m),seg=4,junta=15,cai=.10,sol=.13)

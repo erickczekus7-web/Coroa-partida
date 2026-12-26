@@ -64,7 +64,7 @@ if SP['juba']==2:
     mechas(p,nn,d,(.165-.030*fr+.020*ba)*rng.uniform(.6,1.25,m),rng.uniform(.010,.0165,m)*ESPES**.7,(.42+.15*fr)*rng.uniform(.6,1.3,m),c0_,c1_,pesos(p),.86+.18*rng.random(m),seg=4,junta=16,cai=.20,sol=.11)
 ASP=dict(aurelion=dict(A=((.075,.560,.045),(.235,.800,-.055),(.345,1.010,-.115)),k=1.,da=0,ver=('ef8a24','e4561c','b8241a','8e1414'),our=('ffc24e','f59a2c','e4601e'),mi=('ffd470','f7ac38','ee7a22'),br=('d98a2c','f0a63a')),
  zefirin=dict(A=((.040,.520,-.055),(.165,.690,-.120),(.240,.850,-.155)),k=.66,da=-4,ver=('6a4ac8','4a62e0','4aa8ee','a4ecfc'),our=('8a5cd8','5c5ce0','58a8f0'),mi=('a87ae6','7a62e0','5a86ec'),br=('5a48b8','7a5ad0')),
- aerolin=dict(A=((.050,.725,-.065),(.225,.905,-.130),(.345,.800,-.170)),k=1.06,da=-92,ver=('3a2a98','3c56d0','3aa0dc','a8f0f4'),our=('6a3ac0','4a48c8','3a8ad8'),mi=('8a4ad0','6248c8','3f78d8'),br=('3a2c80','5a40a8'))).get(ESP)
+ aerolin=dict(A=((.050,.725,-.065),(.185,.900,-.130),(.275,.760,-.170)),k=1.06,da=-112,ver=('3a2a98','3c56d0','3aa0dc','a8f0f4'),our=('6a3ac0','4a48c8','3a8ad8'),mi=('8a4ad0','6248c8','3f78d8'),br=('3a2c80','5a40a8'))).get(ESP)
 if ASP:
     exec(open('trama.py').read());TF=Tx()
     for e_,sx in enumerate((-1,1)):

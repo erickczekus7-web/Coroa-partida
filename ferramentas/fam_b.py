@@ -69,7 +69,7 @@ if REP:
             r_=np.random.default_rng(5);a=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1);c=P[I[r_.choice(len(I),5000,p=a/a.sum()),0]];n=norm(c);s=.054 if ESP!='albadrag' else .07;L=[]
             for q,m in zip(c,n):
                 if m[1]>-.25 and abs(q[0])>.012 and all(np.linalg.norm(q-z)>s for z in L):L.append(q)
-            PTR=(cKDTree(V(L)),r_.uniform(.0085,.0165,len(L)))
+            PTR=(cKDTree(V(L)),r_.uniform(.0085,.0165,len(L))*(1.35 if ESP=='calangui' else 1.12))
         d,i=PTR[0].query(p,workers=-1);return ss(1.08,.86,d/PTR[1][i]*(1+.25*(ruido(p,60.)-.5)))
     def ventre(p,n):
         ax_=np.abs(p[:,0]);tl=ss(CAUV[1,2]+.04,CAUV[1,2]-.10,p[:,2])
@@ -84,7 +84,7 @@ if REP:
             c=mix(c,PAL[1],ss(.09,.03,p[:,1])*.35*(ESP!='albadrag'));return np.clip(c,0,1),v,z0,z0
         yb=YB(p[:,2]);c=mix(c,PAL[3],ss(.012,-.006,p[:,1]-yb+.010*(r1-.5))*.92);od=olhod(p);q=p.copy();q[:,0]=ax_
         c=mix(c,'2a1a16',ss(.0060,.0010,od)*.9*(p[:,2]>.34));c=mix(c,PAL[1],ss(.022,.006,od)*.5)
-        if ESP=='calangui':c=mix(c,'f49a80',ss(.034,.006,np.linalg.norm(q-V([.118,.672,.452]),axis=1))*.55);na=V([.030,.690,.545])
+        if ESP=='calangui':c=mix(c,'f49a80',ss(.034,.006,np.linalg.norm(q-V([.120,.672,.440]),axis=1))*.55);na=V([.030,.694,.500])
         elif ESP=='calanguix':na=V([.021,.688,.602]);c=mix(c,'e8a63a',ss(.64,.70,ruido(p,30.,3.))*(p[:,1]>.70)*.7)
         else:na=V([.026,.680,.616]);c=mix(c,'f0b050',ss(.55,.85,ruido(p,16.,8.))*.35*(p[:,1]>.68))
         c=mix(c,'2a1a1a',ss(.0085,.0045,np.linalg.norm((q-na)*V([1,1.3,.8]),axis=1))*.9);b=ss(.0065,.0035,np.abs(p[:,1]-yb))*(p[:,2]>.375);c=mix(c,'3a1a18',b*.92);return np.clip(c,0,1),0*b,b,z0
