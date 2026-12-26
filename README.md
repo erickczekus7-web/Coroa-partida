@@ -10,6 +10,11 @@ JRPG medieval com captura de criaturas. Site estático, instalável (PWA), publi
 
 O save fica no navegador (`localStorage`, chave `coroa`): não mude o endereço do site nem o formato sem migração.
 
+## Tamanho e armazém
+
+- Modelos passam por `ferramentas/compacta.mjs` antes do envio (malha em meshopt, texturas em WebP e gzip por fora).
+- Se o site passar de 1 GB: ponha a pasta `modelos/` em outra hospedagem que permita acesso externo (CORS) e crie `armazem.json` com `url` e `pasta`. O endereço do jogo e o save não mudam.
+
 ## Pastas
 
 - `modelos/criaturas/NNN.glb`: qualidade Alta; `_m`, `_l` e `_b`: versões mais leves. `modelos/arenas/0..3.glb`: vale, pântano, serra, ermos.
