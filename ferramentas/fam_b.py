@@ -45,13 +45,14 @@ if GOB:
     def corz(p,n,cabz):
         ax_=np.abs(p[:,0]);r1=ruido(p,14.);r2=ruido(p,55.,9.);r3=ruido(p,130.,4.);q=p.copy();q[:,0]=ax_;c=np.tile(hx(PAL[0]),(len(p),1));mix=lambda c,k,w:c*(1-w)[:,None]+hx(k)*w[:,None];z0=np.zeros(len(p));mar=ESP=='nerebin'
         c=mix(c,PAL[1],ss(.35,.80,r1)*.42);c=mix(c,PAL[2],ss(.45,.80,ruido(p,9.,4.))*.45);c=mix(c,PAL[2],ss(.68,.74,r3)*.28);c=mix(c,PAL[1],ss(-.1,-.9,n[:,1])*.35)
-        RUN='b9aee6' if not mar else '9af4f4';k=ruido(p,26. if not cabz else 21.,31.);li_=ss(.030,.012,np.abs(k-.5))
+        RUN='ddd4ff' if not mar else '9af4f4';k=ruido(p,26. if not cabz else 21.,31.);li_=ss(.030,.012,np.abs(k-.5))
         if not cabz:
             bar=ss(.25,.8,n[:,2])*ss(yo-.03,ym,p[:,1])*ss(yq-.05,yq,p[:,1])*ss(.075,.045,ax_);c=mix(c,PAL[3],bar*.75);br=np.maximum(ss(xo+.005,xo+.03,ax_)*(p[:,1]>yq-.08),ss(yq-.06,yq-.12,p[:,1])*ss(.07,.10,p[:,1])*.8)
-            c=mix(c,RUN,li_*br*ss(.42,.55,ruido(p,10.,77.))*.85);c=mix(c,PAL[1],ss(.05,.01,p[:,1])*.5);return np.clip(c,0,1),bar,z0,z0
+            c=mix(c,'9c8ee0' if not mar else '4ac0d0',br*ss(.56,.60,ruido(p,12.,55.)+.10*(r2-.5))*.88);c=mix(c,RUN,li_*br*ss(.38,.50,ruido(p,10.,77.))*.95);c=mix(c,PAL[1],ss(.05,.01,p[:,1])*.5);return np.clip(c,0,1),bar,z0,z0
         c=mix(c,PAL[3],ss(.012,.0,np.linalg.norm((q-V([0,.655,.555]))*V([1,.8,.6]),axis=1)-.012)*.55);c=mix(c,'a8603c' if not mar else '2f7f98',ss(.012,.0,np.linalg.norm(q-V([0,.652,.560]),axis=1)-.006)*.35)
         c=mix(c,RUN,li_*np.maximum(ss(.055,.075,ax_)*ss(.70,.68,p[:,1])*ss(.625,.64,p[:,1]),ss(.77,.80,p[:,1])*mar)*(p[:,2]>.33)*.85)
+        c=mix(c,'9c8ee0' if not mar else '4ac0d0',ss(.54,.58,ruido(p,16.,55.)+.10*(r2-.5))*ss(.060,.080,ax_)*ss(.705,.685,p[:,1])*ss(.615,.635,p[:,1])*(p[:,2]>.33)*.85)
         od=olhod(p);c=mix(c,'2a2414' if not mar else '0c2a3a',ss(.016,.001,od)*.55*(p[:,2]>.40));c=mix(c,'120c10',ss(.0045,.0010,np.abs(od-.0004))*.95*(p[:,2]>.40))
         for x0,y0,z0_,dx,dy in((.0,.742,.474,.0,1.),(.013,.744,.472,.25,1.),(.040,.765,.455,1.,.25),(.036,.777,.450,1.,.18)):e=q-V([x0,y0,z0_]);u=nz(V([dx,dy,-.3]));t=np.clip(e@u,-.012,.012);e=e-n*np.clip((e*n).sum(1),-.03,.03)[:,None];c=mix(c,PAL[1],ss(.0040,.0012,np.linalg.norm(e-t[:,None]*u,axis=1))*.7)
         oc=conc(p);L_=(q-OR)@RO[:,1];lx=(q-OR)@RO[:,0];c=mix(c,'c08a52' if not mar else '2a6fb0',oc*.92);c=mix(c,'8a4f34' if not mar else '5a3aa8',oc*ss(.5,.95,np.abs(np.sin((L_*1.0+1.6*np.abs(lx))*120)))*.65)
-        yb=.6265+3.025*p[:,0]**2;b=ss(.0075,.0035,np.abs(p[:,1]-yb))*(ax_<.056)*(p[:,2]>.44);c=mix(c,PAL[1],ss(.016,.006,np.abs(p[:,1]-yb))*(ax_<.062)*(p[:,2]>.44)*.6);c=mix(c,'3a1016',b*.95);return np.clip(c,0,1),0*b,b,oc
+        yb=.6265+(3.025 if ESP=='aerolin' else 5.8)*p[:,0]**2;b=ss(.0075,.0035,np.abs(p[:,1]-yb))*(ax_<.056)*(p[:,2]>.44);c=mix(c,PAL[1],ss(.016,.006,np.abs(p[:,1]-yb))*(ax_<.062)*(p[:,2]>.44)*.6);c=mix(c,'3a1016',b*.95);return np.clip(c,0,1),0*b,b,oc

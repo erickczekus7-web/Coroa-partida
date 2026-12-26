@@ -42,7 +42,7 @@ def tira(a,b,k):return -un(-a,b,k)
 def rot(ax,g):
     g=np.radians(g);c,s=np.cos(g),np.sin(g);return {'x':V([[1,0,0],[0,c,-s],[0,s,c]]),'y':V([[c,0,s],[0,1,0],[-s,0,c]]),'z':V([[c,-s,0],[s,c,0],[0,0,1]])}[ax]
 RO=rot('y',28)@rot('z',-24)@rot('x',-8) if SP['ore']=='red' else rot('y',22)@rot('z',SP.get('OZ',-24 if RAP else -30))@rot('x',-6);OR=V(SP['ORC'])
-RA=rot('y',14)@rot('z',20);OA=V([.0690,.6995,.478]) if not RAP else V([.0680,.7000,.468]);OLHO=V([.0630,.6985,.4465]) if not RAP else V([.0605,.6990,.4300]);RO_=.0400;OE=(.0335,.0195,.05) if not RAP else {'noctivar':(.0320,.0150,.05),'zorbin':(.0320,.0235,.05),'zefirin':(.0320,.0215,.05),'aerolin':(.0275,.0150,.05),'nerebin':(.0320,.0205,.05),'verdanta':(.0290,.0235,.05),'florantia':(.0290,.0185,.05),'brotelha':(.0350,.0320,.05),'vespero':(.0340,.0305,.05),'umbrix':(.0330,.0185,.05),'faiscote':(.0315,.0275,.05),'brasara':(.0315,.0225,.05),'kyubara':(.0325,.0155,.05)}[ESP]
+RA=rot('y',14)@rot('z',{'nerebin':32,'zorbin':28,'zefirin':28,'aerolin':28}.get(ESP,20));OA=V([.0690,.6995,.478]) if not RAP else V([.0680,.7000,.468]);OLHO=V([.0630,.6985,.4465]) if not RAP else V([.0605,.6990,.4300]);RO_=.0400;OE=(.0335,.0195,.05) if not RAP else {'noctivar':(.0320,.0150,.05),'zorbin':(.0322,.0178,.05),'zefirin':(.0322,.0170,.05),'aerolin':(.0275,.0125,.05),'nerebin':(.0325,.0138,.05),'verdanta':(.0290,.0235,.05),'florantia':(.0290,.0185,.05),'brotelha':(.0350,.0320,.05),'vespero':(.0340,.0305,.05),'umbrix':(.0330,.0185,.05),'faiscote':(.0315,.0275,.05),'brasara':(.0315,.0225,.05),'kyubara':(.0325,.0155,.05)}[ESP]
 KH=SP['KH'];C0=V([0,.655,.31]);SH=V(SP['SH'])
 Tf=lambda p:C0+(p-C0)*KH+SH
 Ti=lambda p:C0+(p-SH-C0)/KH
@@ -329,7 +329,7 @@ def grade(f,nu,nv,W,fech=True):
     if ((X-m)*n).sum()<0:n=-n;T=T[:,::-1]
     return X,n,C,W(X) if callable(W) else osso(W,len(X)),T
 # olhos: íris laranja-avermelhada, pupila em fenda, brilho
-OL=Pc();PC=Pc();MT_=Pc();IR=('f08a1c','b8300c') if not RAP else ('d79cf6','7a34c0') if GOB and ESP!='aerolin' else ('f0a040','a04a18') if GOB else ('c8fff4','48d8d0') if ESP=='noctivar' else ('ffb020','c86a08');PUP=.115 if not RAP else {'noctivar':.0001,'zorbin':.27,'zefirin':.25,'aerolin':.20,'nerebin':.25,'verdanta':.30,'florantia':.24,'brotelha':.36,'vespero':.32,'umbrix':.16,'faiscote':.24,'brasara':.17,'kyubara':.12}[ESP]
+OL=Pc();PC=Pc();MT_=Pc();IR=('f08a1c','b8300c') if not RAP else ('d79cf6','7a34c0') if GOB and ESP!='aerolin' else ('d8602c','5a160c') if GOB else ('c8fff4','48d8d0') if ESP=='noctivar' else ('ffb020','c86a08');PUP=.115 if not RAP else {'noctivar':.0001,'zorbin':.24,'zefirin':.22,'aerolin':.20,'nerebin':.20,'verdanta':.30,'florantia':.24,'brotelha':.36,'vespero':.32,'umbrix':.16,'faiscote':.24,'brasara':.17,'kyubara':.12}[ESP]
 for sx in(-1,1):
     c=OLHO*V([sx,1,1]);dr=nz(V([sx*.16,-.04,1.]));e1=nz(np.cross([0,1,0],dr));e2=np.cross(dr,e1)
     def f(u,v):
