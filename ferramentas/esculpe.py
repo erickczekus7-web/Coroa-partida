@@ -1,4 +1,4 @@
-# ===== esculpe.py: saida.glb .0072 2048 22000 1 | _m .0105 1024 9000 1.5 | _l .0155 1024 2600 2.2 | _b .021 512 1300 3 ; orig.glb = 000_esqueleto.glb
+# ===== esculpe.py: saida.glb .0072 2048 34000 1 | _m .0105 1024 8500 1.75 | _l .0155 1024 2200 2.7 | _b .021 512 900 3.6 ; orig.glb = 000_esqueleto.glb
 import numpy as np,json,struct,sys,cv2,xatlas,time
 from numba import njit,prange
 from scipy.spatial import cKDTree
@@ -21,32 +21,40 @@ def un(a,b,k):h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k/4
 def tira(a,b,k):return -un(-a,b,k)
 def rot(ax,g):
     g=np.radians(g);c,s=np.cos(g),np.sin(g);return {'x':V([[1,0,0],[0,c,-s],[0,s,c]]),'y':V([[c,0,s],[0,1,0],[-s,0,c]]),'z':V([[c,-s,0],[s,c,0],[0,0,1]])}[ax]
-RO=rot('y',28)@rot('z',-24)@rot('x',-8);OR=V([.112,.812,.345])
-RA=rot('y',14)@rot('z',20);OA=V([.0625,.7005,.478]);OLHO=V([.060,.700,.4500]);RO_=.0335
+RO=rot('y',28)@rot('z',-24)@rot('x',-8);OR=V([.128,.806,.338])
+RA=rot('y',14)@rot('z',20);OA=V([.0690,.6995,.478]);OLHO=V([.0630,.6985,.4465]);RO_=.0400;OE=(.0335,.0195,.05)
+KH=1.27;C0=V([0,.655,.31]);SH=V([0,-.052,-.004])
+Tf=lambda p:C0+(p-C0)*KH+SH
+Ti=lambda p:C0+(p-SH-C0)/KH
 def sdf(p):
-    p=p.astype('f4').copy();p[...,0]=np.abs(p[...,0])
-    d=elip(p,(0,.475,.13),(.132,.15,.17));d=un(d,elip(p,(0,.462,-.06),(.112,.118,.2)),.09);d=un(d,elip(p,(0,.475,-.22),(.125,.13,.135)),.08)
-    d=un(d,caps(p,(0,.53,.18),(0,.655,.31),.122,.112),.08);d=un(d,elip(p,(0,.42,.24),(.075,.10,.07)),.06)
+    p=p.astype('f4').copy();p[...,0]=np.abs(p[...,0]);return un(sdc(p),sdh(Ti(p).astype('f4'))*KH,.05).astype('f4')
+def wcab(p):
+    p=p.astype('f4').copy();p[...,0]=np.abs(p[...,0]);return ss(.018,-.022,sdh(Ti(p).astype('f4'))*KH-sdc(p)).astype('f8')
+def sdc(p):
+    d=elip(p,(0,.475,.13),(.140,.158,.17));d=un(d,elip(p,(0,.458,-.06),(.124,.128,.2)),.09);d=un(d,elip(p,(0,.472,-.215),(.136,.14,.14)),.08)
+    d=un(d,caps(p,(0,.53,.18),(0,.655,.31),.136,.128),.08);d=un(d,elip(p,(0,.42,.24),(.085,.105,.075)),.06)
     # pernas da frente
-    d=un(d,elip(p,(.108,.43,.165),(.06,.115,.08)),.05);d=un(d,caps(p,(.125,.4,.17),(.152,.235,.182),.058,.045),.04);d=un(d,caps(p,(.152,.235,.182),(.166,.075,.225),.045,.04),.03)
+    d=un(d,elip(p,(.108,.43,.165),(.066,.12,.088)),.05);d=un(d,caps(p,(.125,.4,.17),(.150,.235,.182),.070,.057),.04);d=un(d,caps(p,(.150,.235,.182),(.163,.075,.222),.057,.052),.03)
     # de trás
-    d=un(d,elip(p,(.105,.39,-.2),(.066,.125,.1),rot('x',-12)),.05);d=un(d,caps(p,(.13,.32,-.165),(.16,.245,-.15),.066,.05),.05);d=un(d,caps(p,(.16,.245,-.15),(.17,.13,-.235),.047,.032),.03);d=un(d,caps(p,(.17,.13,-.235),(.17,.05,-.195),.033,.036),.025)
+    d=un(d,elip(p,(.105,.39,-.2),(.074,.135,.112),rot('x',-12)),.05);d=un(d,caps(p,(.13,.32,-.165),(.158,.245,-.15),.078,.060),.05);d=un(d,caps(p,(.158,.245,-.15),(.168,.13,-.228),.057,.042),.03);d=un(d,caps(p,(.168,.13,-.228),(.17,.05,-.195),.043,.045),.025)
     for z in(.268,-.165):
-        d=un(d,elip(p,(.169,.045,z),(.056,.043,.068)),.03)
-        for k,(x,dz) in enumerate(((-.039,-.012),(-.014,.006),(.014,.006),(.039,-.012))):d=un(d,elip(p,(.169+x,.031,z+.052+dz),(.0175,.027,.03)),.010)
+        d=un(d,elip(p,(.169,.048,z),(.067,.050,.078)),.03)
+        for k,(x,dz) in enumerate(((-.049,-.012),(-.0175,.008),(.0175,.008),(.049,-.012))):d=un(d,elip(p,(.169+x,.031,z+.060+dz),(.0215,.032,.035)),.010)
+    return d
+def sdh(p):
     # cabeça
-    h=elip(p,(0,.712,.352),(.143,.122,.128));h=un(h,elip(p,(.08,.65,.375),(.066,.062,.075)),.05)
-    h=un(h,elip(p,(0,.638,.468),(.062,.046,.066)),.04);h=un(h,elip(p,(.027,.628,.512),(.032,.0265,.032)),.018)
-    h=un(h,caps(p,(0,.735,.445),(0,.668,.525),.031,.021),.035)
-    h=un(h,elip(p,(.068,.671,.458),(.042,.017,.030)),.025)
-    for x,y,z,X,Y,Z in((.020,.722,.489,.100,.757,.437),):h=un(h,caps(p,(x,y,z),(X,Y,Z),.0175,.0145),.022)
-    e=V([.112,.812,.345]);or_=elip(p,OR,(.062,.07,.026),RO);h=un(h,or_,.03)
-    h=tira(h,elip(p,OR+RO@V([0,.004,.026]),(.044,.052,.026),RO),.012)
-    o=elip(p,OA,(.0335,.0215,.05),RA);h=tira(h,o,.006)
+    h=elip(p,(0,.712,.352),(.146,.120,.128));h=un(h,elip(p,(0,.762,.392),(.098,.066,.075)),.05);h=un(h,elip(p,(.090,.648,.378),(.074,.066,.075)),.05)
+    h=un(h,elip(p,(0,.637,.462),(.072,.048,.062)),.04);h=un(h,elip(p,(.0305,.628,.506),(.0375,.0295,.035)),.018)
+    h=un(h,caps(p,(0,.735,.445),(0,.668,.525),.036,.025),.035)
+    h=un(h,elip(p,(.074,.668,.452),(.044,.018,.030)),.025)
+    for x,y,z,X,Y,Z in((.020,.7165,.494,.112,.768,.430),):h=un(h,caps(p,(x,y,z),(X,Y,Z),.0205,.0165),.022)
+    or_=elip(p,OR,(.074,.080,.029),RO);h=un(h,or_,.03)
+    h=tira(h,elip(p,OR+RO@V([0,.004,.026]),(.054,.060,.027),RO),.012)
+    o=elip(p,OA,OE,RA);h=tira(h,o,.006)
     m=elip(p,(0,.586,.496),(.046,.026,.075));h=tira(h,m,.012)
-    jw=elip(p,(0,.553,.462),(.046,.022,.072),rot('x',6));jw=un(jw,elip(p,(0,.549,.51),(.027,.019,.022)),.02);jw=tira(jw,elip(p,(0,.577,.475),(.034,.02,.058)),.008)
-    h=un(h,jw,.012);return un(d,h,.045)
-lo,hi=V([-.27,-.02,-.4]),V([.27,.93,.6]);n=np.ceil((hi-lo)/VOX).astype(int);ax=[lo[i]+np.arange(n[i])*VOX for i in range(3)]
+    jw=elip(p,(0,.553,.462),(.048,.023,.060),rot('x',9));jw=un(jw,elip(p,(0,.548,.498),(.030,.020,.022)),.02);jw=tira(jw,elip(p,(0,.577,.475),(.034,.02,.058)),.008)
+    return un(h,jw,.012)
+lo,hi=V([-.30,-.02,-.4]),V([.30,.96,.64]);n=np.ceil((hi-lo)/VOX).astype(int);ax=[lo[i]+np.arange(n[i])*VOX for i in range(3)]
 G=np.stack(np.meshgrid(*ax,indexing='ij'),-1).astype('f4');D=np.concatenate([sdf(G[i:i+16]) for i in range(0,len(G),16)]);del G
 P,I,_,_=marching_cubes(D,0,spacing=(VOX,)*3);P=(P+lo).astype('f8');P[:,1]=np.maximum(P[:,1],0)
 def norm(p,e=.0015):
@@ -62,6 +70,7 @@ j,B=le('orig.glb');old=prims(j,B);op=old[0]['POSITION'];oj=old[0]['JOINTS_0'];ow
 OW=np.zeros((len(op),15));np.put_along_axis(OW,oj.astype(int),0,1);[np.add.at(OW,(np.arange(len(op)),oj[:,k]),ow[:,k]) for k in range(4)]
 KT=cKDTree(op)
 def pesos(p):
+    w_=wcab(p)[:,None];p=p*(1-w_)+Ti(p)*w_
     d,i=KT.query(p,k=12);w=1/(d+.012)**2;w/=w.sum(1,keepdims=True);W=(OW[i]*w[...,None]).sum(1)
     W[:,2]+=W[:,3];W[:,3]=0;q=ss(.592,.576,p[:,1])*ss(.40,.445,p[:,2])*ss(.09,.06,np.abs(p[:,0]));W*=(1-q)[:,None];W[:,3]=q
     # cabeça rígida, para o rosto não dobrar
@@ -71,20 +80,20 @@ def top4(W):
     o=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,o,1);w/=w.sum(1,keepdims=True);q=np.floor(w*255).astype(int);q[:,0]+=255-q.sum(1);o=np.where(q>0,o,0);return o.astype('u1'),q.astype('u1')
 # ---------- pelo: direção, comprimento e cor ----------
 def fluxo(p,n):
-    ax_=np.abs(p[:,0]);sx=np.sign(p[:,0]);z0=np.zeros(len(p));corpo=np.stack([z0,-.45+z0,-1+z0],1)
-    cab=p-V([0,.665,.545]);cab[:,1]-=.03*ss(.68,.6,p[:,1]);cab=nz(cab)
+    wc=wcab(p);hp=Ti(p);ax_=np.abs(p[:,0]);sx=np.sign(p[:,0]);z0=np.zeros(len(p));corpo=np.stack([z0,-.45+z0,-1+z0],1)
+    cab=hp-V([0,.665,.545]);cab[:,1]-=.03*ss(.68,.6,hp[:,1]);cab=nz(cab)
     pern=np.stack([z0,-1+z0,-.12+z0],1);pes=np.stack([z0,-.35+z0,.9+z0],1);peito=np.stack([sx*.12,-1+z0,.1+z0],1)
-    k=ss(.27,.36,p[:,2]+.45*(p[:,1]-.6))*ss(.50,.56,p[:,1]);l=ss(.40,.30,p[:,1])*ss(.07,.1,ax_);q=ss(.10,.06,p[:,1]);c=ss(.14,.22,p[:,2])*ss(.60,.54,p[:,1])*ss(.36,.42,p[:,1])
+    k=wc;l=ss(.40,.30,p[:,1])*ss(.07,.1,ax_);q=ss(.10,.06,p[:,1]);c=ss(.14,.22,p[:,2])*ss(.60,.54,p[:,1])*ss(.36,.42,p[:,1])
     f=corpo
     for g,w in((peito,c),(pern,l),(pes,q),(cab,k)):f=f*(1-w)[:,None]+g*w[:,None]
-    e=orelha(p);s=np.stack([sx*.5,1+z0,-.1+z0],1);f=f*(1-e)[:,None]+s*e[:,None]
+    e=orelha(hp)*wc;s=np.stack([sx*.5,1+z0,-.1+z0],1);f=f*(1-e)[:,None]+s*e[:,None]
     f=f-n*(f*n).sum(1,keepdims=True);return nz(f)
 def orelha(p):
-    q=p.copy();q[:,0]=np.abs(q[:,0]);return ss(.012,-.004,elip(q,OR,(.066,.074,.034),RO))*ss(.765,.79,q[:,1])
+    q=p.copy();q[:,0]=np.abs(q[:,0]);return ss(.012,-.004,elip(q,OR,(.078,.084,.037),RO))*ss(.765,.79,q[:,1])
 def conc(p):
-    q=p.copy();q[:,0]=np.abs(q[:,0]);return ss(.012,.001,elip(q,OR+RO@V([0,.004,.024]),(.044,.052,.027),RO))*ss(.765,.782,q[:,1])
+    q=p.copy();q[:,0]=np.abs(q[:,0]);return ss(.012,.001,elip(q,OR+RO@V([0,.004,.024]),(.054,.060,.028),RO))*ss(.765,.782,q[:,1])
 def olhod(p):
-    q=p.copy();q[:,0]=np.abs(q[:,0]);return elip(q,OA,(.0335,.0215,.05),RA)
+    q=p.copy();q[:,0]=np.abs(q[:,0]);return elip(q,OA,OE,RA)
 def bocad(p):return elip(p,(0,.582,.49),(.042,.0225,.068))
 def ruido(p,s,o=0):return RN(p*s+o)
 @njit(parallel=True,fastmath=True)
@@ -113,48 +122,51 @@ def fios(p,f,cel,comp,ns):  # ruído esticado na direção do pelo
     return r
 # rosetas espalhadas pelo dorso
 am=P[rng.permutation(len(P))];man=[]
-ok=(am[:,1]>.2)&(am[:,1]<.95)&~((am[:,2]>.36)&(am[:,1]>.5))
+ok=(am[:,1]>.17)&(wcab(am)<.25)
 for q in am[ok]:
-    rr=.024 if abs(q[0])<.2 and q[1]>.36 and q[2]<.22 else .013
-    if len(man)>230:break
-    if all((q[0]-m[0])**2+(q[1]-m[1])**2+(q[2]-m[2])**2>(1.18*(rr+m[3]))**2 for m in man):man.append((*q,rr*rng.uniform(.8,1.15)))
+    rr=.0290 if q[1]>.37 and q[2]<.24 else .0165
+    if len(man)>240:break
+    if all((q[0]-m[0])**2+(q[1]-m[1])**2+(q[2]-m[2])**2>(1.10*(rr+m[3]))**2 for m in man):man.append((*q,rr*rng.uniform(.8,1.15)))
 man=V(man);MT=cKDTree(man[:,:3])
 hx=lambda s:V([int(s[i:i+2],16) for i in(0,2,4)])/255.
 def cor(p,n,fl):
+    wc=wcab(p);a=corz(p,n,0);b=corz(Ti(p),n,1);return tuple(x*(1-wc if x.ndim==1 else (1-wc)[:,None])+y*(wc if y.ndim==1 else wc[:,None]) for x,y in zip(a,b))
+def corz(p,n,cabz):
     ax_=np.abs(p[:,0]);r1=ruido(p,14.);r2=ruido(p,55.,9.)
     c=np.tile(hx('d98a35'),(len(p),1));mix=lambda c,k,w:c*(1-w)[:,None]+hx(k)*w[:,None]
     c=mix(c,'b2601f',ss(.35,.95,n[:,1])*.6*ss(.4,.5,p[:,1])+.25*ss(.45,.7,r1));c=mix(c,'eaa651',ss(.5,.75,ruido(p,9.,4.))*.5)
-    corpo=~((p[:,2]>.34)&(p[:,1]>.52));clar=np.zeros(len(p))
-    clar=np.maximum(clar,ss(-.15,-.75,n[:,1])*ss(.30,.38,p[:,1])*(p[:,1]<.56))                         # barriga
-    clar=np.maximum(clar,ss(.10,.05,ax_+.03*(r1-.5))*ss(.20,.27,p[:,2])*ss(.605,.56,p[:,1])*ss(.3,.36,p[:,1]))       # peito
-    clar=np.maximum(clar,ss(.095,.03,p[:,1]+.03*(r1-.5))*.8)                                       # patas
-    cb=ss(.36,.40,p[:,2])*ss(.53,.56,p[:,1]);foc=np.maximum(ss(.66,.632,p[:,1]+.02*(r1-.5)-.25*ax_)*cb,0)
+    corpo=np.full(len(p),1.-cabz);clar=np.zeros(len(p))
+    clar=np.maximum(clar,ss(-.15,-.75,n[:,1])*ss(.30,.38,p[:,1])*(p[:,1]<.56)*corpo)                         # barriga
+    clar=np.maximum(clar,ss(.10,.05,ax_+.03*(r1-.5))*ss(.20,.27,p[:,2])*ss(.66,.58,p[:,1])*ss(.3,.36,p[:,1])*corpo)       # peito
+    clar=np.maximum(clar,ss(.105,.03,p[:,1]+.03*(r1-.5))*.8*corpo)                                       # patas
+    cb=np.full(len(p),float(cabz));foc=ss(.668,.630,p[:,1]+.030*(r1-.5)+.016*(r2-.5)+.10*ax_)*np.maximum(ss(.385,.450,p[:,2]+.03*(r1-.5)),ss(.625,.585,p[:,1]+.02*(r1-.5)))*cb
     clar=np.maximum(clar,foc*.95);q=p.copy();q[:,0]=ax_
     clar=np.maximum(clar,ss(.020,.004,np.linalg.norm((q-V([.05,.745,.46]))*V([.8,1.6,1]),axis=1)-.006)*.75*cb)      # sobrancelha clara
-    clar=np.maximum(clar,ss(.025,.0,np.linalg.norm((q-V([.115,.635,.40]))*V([1,1,.7]),axis=1)-.03)*.7)               # bochecha
+    clar=np.maximum(clar,ss(.025,.0,np.linalg.norm((q-V([.150,.612,.36]))*V([1,1,.8]),axis=1)-.022+.02*(r1-.5))*.75*cabz)               # bochecha
     d,i=MT.query(p+.006*np.stack([ruido(p,60.)-.5,ruido(p,60.,5.)-.5,ruido(p,60.,11.)-.5],1)*2);R_=man[i,3];x=d/R_
-    grande=R_>.018;quebra=ss(.30,.48,ruido(p,42.,20.));anel=ss(.42,.56,x)*ss(1.0,.84,x)*quebra;cheio=ss(.95,.7,x)
-    w=np.where(grande,anel*.92,cheio*.85)*(1-clar*.85)*corpo*ss(.13,.2,p[:,1])
-    c=mix(c,'f3dcb2',clar);c=mix(c,'a85a1e',np.where(grande,ss(.75,.5,x)*.45,0)*(1-clar)*corpo);c=mix(c,'5c2c10',w)
+    grande=R_>.021;dd=p-man[i,:3];an=np.arctan2(dd[:,1],np.where(np.abs(n[:,1])>.6,dd[:,0],dd[:,2]))+i*1.7;gomo=.5+.5*np.cos(an*(4+i%2));x=x+(ruido(p,70.,33.)-.5)*.30;an=an+(ruido(p,48.,71.)-.5)*2.6;anel=ss(.34,.50,x)*ss(1.04,.86,x)*(.30+.70*ss(.12,.45,gomo));cheio=ss(1.0,.72,x)
+    w=np.where(grande,anel*.86,cheio*.78)*(1-clar*.85)*corpo*ss(.11,.18,p[:,1])
+    c=mix(c,'f3dcb2',clar);c=mix(c,'a85a1e',np.where(grande,ss(.80,.5,x)*.62,0)*(1-clar)*corpo);c=mix(c,'64300f',w)
     # riscos da testa e da bochecha
     tst=np.zeros(len(p))
     for x0,y0,z0,dx,dy,dz,L in((.0,.80,.44,0,.8,-.6,.02),(.026,.775,.455,.25,.8,-.5,.022),(.052,.80,.42,.35,.7,-.6,.02),(.022,.83,.40,.1,.5,-.85,.02),(.0,.765,.468,0,.9,-.4,.011),(.105,.70,.43,.6,-.1,-.8,.02),(.118,.67,.41,.6,-.3,-.8,.018),(.085,.775,.41,.5,.5,-.7,.016)):
-        e=q-V([x0,y0,z0]);u=nz(V([dx,dy,dz]));t=np.clip(e@u,-L,L);tst=np.maximum(tst,ss(.0075,.004,np.linalg.norm(e-t[:,None]*u,axis=1)+.002*(r2-.5)))
-    c=mix(c,'6b3413',tst*.85)
-    od=olhod(p);c=mix(c,'2a1208',ss(.0065,.0015,od)*.95*(p[:,2]>.42))
+        e=q-V([x0,y0,z0]);nq=n.copy();nq[:,0]*=np.where(p[:,0]<0,-1,1);k_=(e*nq).sum(1);e=e-nq*np.clip(k_,-.04,.04)[:,None];u=nz(V([dx,dy,dz]));L=L*.78;t=np.clip(e@u,-L,L);tst=np.maximum(tst,ss(.0078,.0040,np.linalg.norm(e-t[:,None]*u,axis=1)+.004*(r2-.5)))
+    c=mix(c,'6b3413',tst*.72*cabz)
+    od=olhod(p);c=mix(c,'6a3517',ss(.0015,-.004,od)*(p[:,2]>.42)*cabz);c=mix(c,'2a1208',ss(.0042,.0012,np.abs(od-.0008))*.92*(p[:,2]>.42)*cabz)
     # lágrima escura do canto do olho ao focinho
-    e=q-V([.036,.680,.497]);u=nz(V([-.25,-1,.45]));t=np.clip(e@u,0,.022);c=mix(c,'55280f',ss(.006,.002,np.linalg.norm(e-t[:,None]*u,axis=1))*.7)
-    oc=conc(p);c=mix(c,'c98d6a',oc*.9);oe=orelha(p)*(1-oc);c=mix(c,'8a4617',oe*ss(.1,-.5,n[:,2])*.7)
-    bd=bocad(p);b=ss(.006,.001,bd)*(p[:,2]>.40);c=mix(c,'2c0f0d',ss(.010,.003,bd)*(p[:,2]>.44)*.55);c=mix(c,'8c2f33',b)
+    e=q-V([.036,.680,.497]);u=nz(V([-.25,-1,.45]));t=np.clip(e@u,0,.022);c=mix(c,'55280f',ss(.006,.002,np.linalg.norm(e-t[:,None]*u,axis=1))*.7*cabz)
+    oc=conc(p)*cabz;c=mix(c,'c98d6a',oc*.9);oe=orelha(p)*(1-oc)*cabz;c=mix(c,'8a4617',oe*ss(.1,-.5,n[:,2])*.7);c=mix(c,'6a3020',oc*ss(.03,.0,np.abs(np.linalg.norm((q-OR)*V([1,.9,0]),axis=1)-.012))*.55)
+    bd=bocad(p);b=ss(.006,.001,bd)*(p[:,2]>.40)*cabz;c=mix(c,'2c0f0d',ss(.010,.003,bd)*(p[:,2]>.44)*.55*cabz);c=mix(c,'8c2f33',b)
     foc2=ss(.03,.012,np.linalg.norm(q-V([.028,.626,.535]),axis=1));bg=np.zeros(len(p))
     for x0,y0 in((.018,.628),(.03,.633),(.042,.630),(.022,.617),(.036,.619),(.047,.618)):bg=np.maximum(bg,ss(.0032,.0015,np.hypot(ax_-x0,p[:,1]-y0)))
-    c=mix(c,'4a2413',bg*(p[:,2]>.49)*(1-b));return np.clip(c,0,1),clar,b,oc
+    c=mix(c,'4a2413',bg*(p[:,2]>.49)*(1-b)*cabz);return np.clip(c,0,1),clar,b,oc
 def oclusao(p,n):
     a=np.zeros(len(p))
     for h,w in((.012,.25),(.03,.35),(.07,.4)):a+=w*np.clip(sdf(p+n*h)/h,0,1)
     return .42+.58*np.clip(a*1.15,0,1)
 # ---------- textura ----------
-at=xatlas.Atlas();at.add_mesh(P.astype('f4'),I.astype('u4'),N.astype('f4'));co=xatlas.ChartOptions();co.max_iterations=1;po=xatlas.PackOptions();po.resolution=TEX;po.padding=4;po.bilinear=True;po.bruteForce=False
+at=xatlas.Atlas();wc_=wcab(P);esc_=1+.75*wc_*ss(.33,.45,Ti(P)[:,2])+.0;PA=P*(1-wc_)[:,None]+Tf(C0+(Ti(P)-C0)*esc_[:,None])*wc_[:,None]
+at.add_mesh(PA.astype('f4'),I.astype('u4'),N.astype('f4'));co=xatlas.ChartOptions();co.max_iterations=1;po=xatlas.PackOptions();po.resolution=TEX;po.padding=4;po.bilinear=True;po.bruteForce=False
 at.generate(co,po);vm,fi,uv=at[0];print('atlas',at.width,at.height,at.chart_count,'util',round(at.utilization,2),round(time.time()-t0,1))
 uv=uv*V([at.width,at.height])/max(at.width,at.height)
 @njit
@@ -189,32 +201,34 @@ PR=[]  # primitivas
 jj,ww=top4(pesos(P));PR.append(dict(P=P[vm],N=N[vm],UV=uv,J=jj[vm],W=ww[vm],I=fi,mat=0))
 # ---------- pelos em geometria ----------
 if NPEL:
-    ar=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1);ce=P[I].mean(1);q=ce.copy();q[:,0]=np.abs(q[:,0])
-    cabe=ss(.34,.38,ce[:,2])*ss(.55,.6,ce[:,1]);bj=ss(.05,.0,np.linalg.norm((q-V([.128,.632,.36]))*V([1,1,.8]),axis=1)-.035);pe=ss(.12,.05,q[:,0])*ss(.17,.23,ce[:,2])*ss(.60,.55,ce[:,1])*ss(.33,.38,ce[:,1])
-    top=ss(.05,.02,q[:,0])*ss(.80,.83,ce[:,1])*(ce[:,2]>.27);nuca=ss(.12,.2,ce[:,2])*ss(.40,.30,ce[:,2])*ss(.5,.6,ce[:,1])
-    L=.017+.0*ar;L=L*(1-.45*ss(.35,.2,ce[:,1]));L=np.where(ce[:,1]<.09,.007,L);L=L*(1-cabe)+.011*cabe;L=np.where((ce[:,2]>.455)&(ce[:,1]>.53),.0055,L)
+    ar=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1);ce=P[I].mean(1);wc=wcab(ce);cw=ce;hc=Ti(ce);ce=np.where(wc[:,None]>.5,hc,ce);q=ce.copy();q[:,0]=np.abs(q[:,0])
+    cabe=wc;bj=wc*ss(.05,.0,np.linalg.norm((q-V([.150,.620,.355]))*V([1,1,.8]),axis=1)-.030);pe=(1-wc)*ss(.13,.05,q[:,0])*ss(.17,.23,ce[:,2])*ss(.60,.55,ce[:,1])*ss(.33,.38,ce[:,1])
+    top=wc*ss(.05,.02,q[:,0])*ss(.80,.83,ce[:,1])*(ce[:,2]>.27);nuca=(1-wc)*ss(.12,.2,ce[:,2])*ss(.40,.30,ce[:,2])*ss(.5,.6,ce[:,1])
+    L=.017+.0*ar;L=L*(1-.45*ss(.35,.2,ce[:,1]));L=np.where(ce[:,1]<.09,.007,L);L=L*(1-cabe)+.011*cabe;L=np.where((ce[:,2]>.452)&(wc>.5),.0062,L)
     cot=ss(.02,-.01,np.abs(ce[:,1]-.22)-.03)*ss(.17,.14,ce[:,2])*(ce[:,2]>.05);bar=ss(-.2,-.7,N[I[:,0]][:,1])*ss(.30,.34,ce[:,1])*(ce[:,2]<.25)*(ce[:,1]<.5)
-    L=L+.040*bj+.036*pe*ss(.41,.37,ce[:,2])+.006*pe+.030*top+.014*nuca+.012*cot+.012*bar;oe=orelha(ce);oc_=conc(ce);L=np.where(oe>.3,.011,L);L=np.where(oc_>.5,.020,L)
-    dens=ar*(1+1.6*np.maximum(bj,pe)+1.2*cabe+3*top+.8*oe);dens*=(olhod(ce)>.006)|(ce[:,2]<.42);dens*=~((bocad(ce)<.007)&(ce[:,2]>.42));dens*=ce[:,1]>.03
-    dens*=np.linalg.norm(ce-V([0,.66,.545]),axis=1)>.022;dens*=np.where(oc_>.5,ss(.0,-.03,(q[:,0]-OR[0]))*.9+.05,1)
+    L=L+.026*bj+.036*pe*ss(.41,.37,ce[:,2])+.006*pe+.030*top+.014*nuca+.012*cot+.012*bar;oe=orelha(hc)*wc;oc_=conc(hc)*wc;L=np.where(oe>.3,.010,L);L=np.where(oc_>.5,.030,L)
+    dens=ar*(1+1.6*np.maximum(bj,pe)+1.2*cabe+3*top+.8*oe);dens*=(olhod(hc)>.0065)|(hc[:,2]<.42)|(wc<.5);dens*=~((bocad(hc)<.007)&(hc[:,2]>.42)&(wc>.5));dens*=ce[:,1]>.03
+    dens*=(np.linalg.norm(hc-V([0,.66,.545]),axis=1)>.022)|(wc<.5);dens*=1+1.3*wc*(hc[:,2]>.43);dens*=np.where(oc_>.5,ss(-.012,-.045,(np.abs(hc[:,0])-OR[0])),1)
     f=rng.choice(len(I),NPEL,p=dens/dens.sum());u=rng.random((NPEL,2));fl=u.sum(1)>1;u[fl]=1-u[fl];p=P[I[f,0]]+(P[I[f,1]]-P[I[f,0]])*u[:,:1]+(P[I[f,2]]-P[I[f,0]])*u[:,1:]
-    nn=norm(p);d=fluxo(p,nn);tufo=(rng.random(NPEL)<.4);oo=conc(p)>.5
-    # tufos: vizinhos convergem para a mesma mecha
-    cen=p[rng.choice(NPEL,NPEL//9,replace=False)];_,ic=cKDTree(cen).query(p);puxa=cen[ic]-p;puxa-=nn*(puxa*nn).sum(1,keepdims=True)
-    d=nz(d+rng.normal(0,.16,(NPEL,3)));len_=L[f]*rng.uniform(.7,1.25,NPEL)*np.where(tufo,1.25,1);wd=np.where(tufo,rng.uniform(.0055,.0085,NPEL),rng.uniform(.0022,.0038,NPEL))*ESPES*np.clip(len_/.016,.45,1.5)**.6
-    lift=np.where(L[f]>.03,.42,.26)*rng.uniform(.6,1.4,NPEL);d1=nz(d+nn*lift[:,None]);d1[oo]=nz(d1[oo]*.5+V([0,.5,.35])+np.stack([np.sign(p[oo,0])*.6,0*p[oo,0],0*p[oo,0]],1))
-    d2=nz(d1+V([0,-.28,0])*np.clip(len_/.03,0,1)[:,None]-nn*.12);sd=nz(np.cross(d1,nn)+rng.normal(0,.25,(NPEL,3)))
-    r=p-nn*.0015;mi=r+d1*(len_*.5)[:,None]+puxa*.25;ti=mi+d2*(len_*.55)[:,None]+puxa*.35;w=wd[:,None]*.5
-    Q=np.stack([r-sd*w,r+sd*w,mi-sd*w*.8,mi+sd*w*.8,ti],1)
-    c,_,_,_=cor(p,nn,d);tom=(1+rng.normal(0,.10,NPEL)+.09*np.sin(ic*12.9898))*oclusao(p,nn)**.7;c=np.where(oo[:,None],hx('ecd2a4'),c)
-    cc=np.stack([c*(.70*tom)[:,None]]*2+[c*(.96*tom)[:,None]]*2+[np.clip(c*(1.16*tom)[:,None]+.03,0,1)],1);n1=nz(nn+d1*.12);n2=nz(nn+rng.normal(0,.16,(NPEL,3)));NQ=np.stack([n1,n1,n2,n2,n2],1)
-    b=np.arange(NPEL)[:,None]*5;T=np.concatenate([b+V([[0,1,2]]),b+V([[1,3,2]]),b+V([[2,3,4]])]);
-    g=np.cross(Q[:,1]-Q[:,0],Q[:,2]-Q[:,0]);iv=(g*nn).sum(1)<0;T=np.where(np.tile(iv,3)[:,None],T[:,::-1],T)
-    J,W=top4(pesos(p));PR.append(dict(P=Q.reshape(-1,3),N=NQ.reshape(-1,3),C=lin(cc.reshape(-1,3)),J=np.repeat(J,5,0),W=np.repeat(W,5,0),I=T,mat=1))
+    nn=norm(p);d=fluxo(p,nn);wp=wcab(p);oo=conc(Ti(p))*wp>.5
+    # mechas: vizinhos convergem para o mesmo centro; cada peça termina em três pontas finas
+    cen=p[rng.choice(NPEL,NPEL//10,replace=False)];_,ic=cKDTree(cen).query(p);puxa=cen[ic]-p;puxa-=nn*(puxa*nn).sum(1,keepdims=True)
+    fino=(Ti(p)[:,2]>.44)&(wp>.5)
+    d=nz(d+rng.normal(0,.085,(NPEL,3)));len_=L[f]*1.18*rng.uniform(.78,1.2,NPEL);wd=np.where(fino,rng.uniform(.0026,.0042,NPEL),rng.uniform(.0044,.0074,NPEL))*ESPES*np.clip(len_/.018,.6,1.35)**.5
+    lift=np.where(L[f]>.03,.30,.17)*rng.uniform(.5,1.4,NPEL);d1=nz(d+nn*lift[:,None]);sxo=np.sign(p[oo,0]);d1[oo]=nz(np.stack([-sxo*.15+rng.normal(0,.25,oo.sum()),.75+0*sxo,.55+0*sxo],1))
+    d2=nz(d1+V([0,-.30,0])*np.clip(len_/.03,0,1)[:,None]-nn*.13);sd=nz(np.cross(d1,nn)+rng.normal(0,.16,(NPEL,3)))
+    r=p-nn*.0015;mi=r+d1*(len_*.42)[:,None]+puxa*.22;w=wd[:,None]*.5;ti=mi+d2*(len_*.60)[:,None]+puxa*.38;j1,j2,j3=[rng.uniform(.72,1.05,NPEL)[:,None] for _ in range(3)];vv=ti-mi;ab=rng.uniform(.9,1.7,(NPEL,1))
+    Q=np.stack([r-sd*w,r+sd*w,mi-sd*w*1.05,mi-sd*w*.36,mi+sd*w*.36,mi+sd*w*1.05,mi+vv*j1-sd*w*ab,mi+vv*j2*1.1+sd*w*(ab-1.3)*.6,mi+vv*j3+sd*w*ab],1)
+    c,_,_,_=cor(p,nn,d);tom=(1+rng.normal(0,.075,NPEL)+.07*np.sin(ic*12.9898))*oclusao(p,nn)**.7;c=np.where(oo[:,None],hx('ecd2a4'),c)
+    pt_=lambda:np.clip(c*((1.17+rng.normal(0,.06,NPEL))*tom)[:,None]+.025,0,1)
+    cc=np.stack([c*(.66*tom)[:,None]]*2+[c*(.93*tom)[:,None],c*(.99*tom)[:,None],c*(.95*tom)[:,None],c*(.93*tom)[:,None],pt_(),pt_(),pt_()],1);n1=nz(nn+d1*.12);n2=nz(nn+rng.normal(0,.08,(NPEL,3)));NQ=np.stack([n1]*2+[nz(n2-sd*.22),n2,n2,nz(n2+sd*.22),nz(n2-sd*.3),n2,nz(n2+sd*.3)],1)
+    b=np.arange(NPEL)[:,None]*9;T=np.concatenate([b+V([t_]) for t_ in((0,3,2),(0,1,3),(1,4,3),(1,5,4),(2,3,6),(3,4,7),(4,5,8))])
+    g=np.cross(Q[:,1]-Q[:,0],Q[:,3]-Q[:,0]);iv=(g*nn).sum(1)<0;T=np.where(np.tile(iv,7)[:,None],T[:,::-1],T)
+    J,W=top4(pesos(p));PR.append(dict(P=Q.reshape(-1,3),N=NQ.reshape(-1,3),C=lin(cc.reshape(-1,3)),J=np.repeat(J,9,0),W=np.repeat(W,9,0),I=T,mat=1))
 # ---------- peças: olhos, nariz, dentes, garras, bigodes, cauda, pulseiras ----------
 class Pc:
     def __init__(s):s.L=[]
-    def add(s,P,N,C,W,I):s.L.append((P,N,C,W,I))
+    def add(s,P,N,C,W,I,cab=0):s.L.append((Tf(P) if cab else P,N,C,W,I))
     def fim(s,mat):
         o=0;A=[[],[],[],[],[]]
         for P,N,C,W,I in s.L:
@@ -237,11 +251,11 @@ for sx in(-1,1):
     c=OLHO*V([sx,1,1]);dr=nz(V([sx*.16,-.04,1.]));e1=nz(np.cross([0,1,0],dr));e2=np.cross(dr,e1)
     def f(u,v):
         th=u*np.pi*.62;ph=v*2*np.pi;x=np.sin(th)*np.cos(ph);y=np.sin(th)*np.sin(ph);z=np.cos(th);X=c+RO_*(x[:,None]*e1+y[:,None]*e2+z[:,None]*dr);r=np.sin(th)
-        ray=.5+.5*np.sin(ph*23+3*np.sin(ph*5));ir=hx('f08a1c')*(1-ss(.25,.62,r))[:,None]+hx('b8300c')*ss(.25,.62,r)[:,None];ir=ir*(.78+.34*ray*ss(.12,.4,r))[:,None]+hx('ffcf4a')*(ss(.34,.16,r)*.45)[:,None]
-        w=ss(.62,.70,r);C=ir*(1-w)[:,None]+hx('2a0d06')*w[:,None];w=ss(.76,.84,r);C=C*(1-w)[:,None]+hx('7a4a20')*w[:,None]
+        ray=.5+.5*np.sin(ph*23+3*np.sin(ph*5));ir=hx('f08a1c')*(1-ss(.28,.70,r))[:,None]+hx('b8300c')*ss(.28,.70,r)[:,None];ir=ir*(.78+.34*ray*ss(.12,.4,r))[:,None]+hx('ffcf4a')*(ss(.34,.16,r)*.45)[:,None]
+        w=ss(.70,.76,r);C=ir*(1-w)[:,None]+hx('3a1207')*w[:,None];w=ss(.78,.83,r);C=C*(1-w)[:,None]+hx('b98a50')*w[:,None]
         pu=ss(1.12,.86,np.hypot(x/.115,y/.50));C=C*(1-pu)[:,None]+hx('0a0302')*pu[:,None];C=C*(1-.55*ss(.15,.6,y))[:,None]
         lx,ly=-.20,.24;br=ss(.15,.09,np.hypot(x-lx,y-ly))+.5*ss(.07,.03,np.hypot(x-.2,y+.24));C=C+(1-C)*np.clip(br,0,1)[:,None];return X,np.clip(C,0,1)
-    OL.add(*grade(f,40,73,2))
+    OL.add(*grade(f,40,73,2),1)
 OL.fim(3)
 def esf(c,r,cor_,W,nu=18,nv=25,R=np.eye(3),fn=None):
     def f(u,v):
@@ -253,9 +267,9 @@ def esf(c,r,cor_,W,nu=18,nv=25,R=np.eye(3),fn=None):
 def fnar(q):q=q.copy();q[:,0]*=1+.45*q[:,1];return q
 def cnar(X,q):
     c=np.tile(hx('7c3a30'),(len(X),1));w=ss(.0062,.0035,np.hypot((np.abs(X[:,0])-.0125)*.8,X[:,1]-.6555));c=c*(1-w)[:,None]+hx('1c0705')*w[:,None];w=ss(.0016,.0008,np.abs(X[:,0]))*(X[:,1]<.659);return c*(1-.6*w)[:,None]*(.85+.3*ruido(X,900.)[:,None])
-OL.L=[];OL.add(*esf((0,.659,.540),(.0215,.0145,.0135),cnar,2,36,57,fn=fnar))
+OL.L=[];OL.add(*esf((0,.659,.540),(.0215,.0145,.0135),cnar,2,36,57,fn=fnar),1)
 # língua e dentes
-OL.add(*esf((0,.572,.488),(.024,.0085,.046),lambda X,q:np.tile(hx('b8505a'),(len(X),1))*(1-.35*ss(.004,.001,np.abs(X[:,0])))[:,None],3,16,25,rot('x',6)));OL.fim(3)
+OL.add(*esf((0,.571,.476),(.025,.0085,.040),lambda X,q:np.tile(hx('b8505a'),(len(X),1))*(1-.35*ss(.004,.001,np.abs(X[:,0])))[:,None],3,16,25,rot('x',6)),1);OL.fim(3)
 def tubo(pts,raio,corf,W,nu=20,nv=13,ach=1):
     pts=V(pts,float);from scipy.interpolate import CubicSpline;s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(pts,axis=0),axis=1))];s/=s[-1];cs=CubicSpline(s,pts)
     def f(u,v):
@@ -264,18 +278,18 @@ def tubo(pts,raio,corf,W,nu=20,nv=13,ach=1):
 gr=lambda a,b:lambda u,v,X:hx(a)*(1-u)[:,None]+hx(b)*u[:,None]
 con=lambda r:lambda u:r*np.sqrt(np.clip(1-u,0,1))*(1-.35*u)
 for sx in(-1,1):
-    PC.add(*tubo([(sx*.0285,.612,.526),(sx*.0295,.592,.531),(sx*.0275,.572,.527)],con(.0066),gr('d9c08a','fffaf0'),2))
-    PC.add(*tubo([(sx*.0225,.562,.517),(sx*.0235,.578,.521),(sx*.0225,.591,.519)],con(.0054),gr('d9c08a','fffaf0'),3))
+    PC.add(*tubo([(sx*.0305,.613,.526),(sx*.0320,.590,.533),(sx*.0295,.566,.529)],con(.0078),gr('d9c08a','fffaf0'),2),1)
+    PC.add(*tubo([(sx*.0225,.560,.505),(sx*.0238,.578,.510),(sx*.0225,.594,.509)],con(.0054),gr('d9c08a','fffaf0'),3),1)
     for k in range(3):
-        PC.add(*tubo([(sx*(.004+k*.0068),.609,.541-k*.001),(sx*(.004+k*.0068),.6035,.542-k*.001),(sx*(.004+k*.0068),.598,.541-k*.001)],con(.0033),gr('dcc797','fffaf0'),2,8,9))
-        PC.add(*tubo([(sx*(.0035+k*.0055),.561,.524),(sx*(.0035+k*.0055),.5665,.525),(sx*(.0035+k*.0055),.571,.524)],con(.0028),gr('dcc797','fffaf0'),3,8,9))
+        PC.add(*tubo([(sx*(.004+k*.0068),.609,.541-k*.001),(sx*(.004+k*.0068),.6035,.542-k*.001),(sx*(.004+k*.0068),.598,.541-k*.001)],con(.0033),gr('dcc797','fffaf0'),2,8,9),1)
+        PC.add(*tubo([(sx*(.0035+k*.0055),.560,.512),(sx*(.0035+k*.0055),.5665,.513),(sx*(.0035+k*.0055),.572,.512)],con(.0028),gr('dcc797','fffaf0'),3,8,9),1)
     # garras
     for z,b in((.268,(5,7)),(-.165,(9,11))):
-        for x,dz in((-.039,-.012),(-.014,.006),(.014,.006),(.039,-.012)):
-            z0=z+.052+dz+.022;PC.add(*tubo([(sx*.169+x,.037,z0-.004),(sx*.169+x*1.05,.032,z0+.018),(sx*.169+x*1.05,.010,z0+.030)],con(.0072),gr('8a6a48','f3e6c8'),b[sx>0],14,11))
+        for x,dz in((-.049,-.012),(-.0175,.008),(.0175,.008),(.049,-.012)):
+            z0=z+.060+dz+.027;PC.add(*tubo([(sx*.169+x,.037,z0-.004),(sx*.169+x*1.05,.032,z0+.018),(sx*.169+x*1.05,.010,z0+.030)],con(.0080),gr('8a6a48','f3e6c8'),b[sx>0],14,11))
     # bigodes
     for k,(y,g) in enumerate(((.634,.16),(.627,.02),(.62,-.12),(.631,.32))):
-        a=V([sx*(.044+.004*(k%2)),y,.526]);PC.add(*tubo([a,a+V([sx*.055,.055*g+.004,-.004]),a+V([sx*.118,.118*g-.012,-.03])],lambda u:.0015*(1-u)+.0003,gr('f6ead0','fffdf6'),2,9,6))
+        a=V([sx*(.044+.004*(k%2)),y,.526]);PC.add(*tubo([a,a+V([sx*.055,.055*g+.004,-.004]),a+V([sx*.118,.118*g-.012,-.03])],lambda u:.0011*(1-u)+.0002,gr('f6ead0','fffdf6'),2,9,6),1)
 # cauda: placas de quitina sobrepostas
 from scipy.interpolate import CubicSpline
 tp=V([(0,.475,-.27),(0,.535,-.365),(0,.655,-.465),(0,.80,-.515),(0,.945,-.487),(0,1.055,-.395),(0,1.112,-.27),(0,1.112,-.155)]);s_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(tp,axis=0),axis=1))];s_/=s_[-1];cs=CubicSpline(s_,tp)
@@ -302,12 +316,12 @@ MT_.add(*tubo([(0,1.050,-.028),(0,1.010,.012),(0,.955,.020),(0,.905,-.004)],lamb
 PC.fim(2)
 OU=Pc()
 for sx,b in((-1,5),(1,7)):
-    ct=V([sx*.1635,.108,.214]);R=rot('x',14)@rot('z',sx*5)
-    def f(u,v):a=u*2*np.pi;q=v*2*np.pi;r=.0068*(1+.22*np.cos(a*22)*np.abs(np.cos(a*11)));X=np.stack([np.cos(a)*(.0515+r*np.cos(q)),r*np.sin(q)*1.25,np.sin(a)*(.0515+r*np.cos(q))],1);return ct+X@R.T,np.tile(hx('e2a93c'),(len(u),1))*(.72+.4*np.cos(a*11)**2)[:,None]
-    X,n_,C,W,T=grade(f,133,15,b);c=np.stack([np.cos(np.linspace(0,2*np.pi,dt(133))).repeat(dt(15))*.0515,np.zeros(dt(133)*dt(15)),np.sin(np.linspace(0,2*np.pi,dt(133))).repeat(dt(15))*.0515],1)@R.T+ct
+    ct=V([sx*.1610,.112,.212]);R=rot('x',14)@rot('z',sx*5)
+    def f(u,v):a=u*2*np.pi;q=v*2*np.pi;r=.0068*(1+.22*np.cos(a*22)*np.abs(np.cos(a*11)));X=np.stack([np.cos(a)*(.0625+r*np.cos(q)),r*np.sin(q)*1.25,np.sin(a)*(.0625+r*np.cos(q))],1);return ct+X@R.T,np.tile(hx('e2a93c'),(len(u),1))*(.72+.4*np.cos(a*11)**2)[:,None]
+    X,n_,C,W,T=grade(f,133,15,b);c=np.stack([np.cos(np.linspace(0,2*np.pi,dt(133))).repeat(dt(15))*.0625,np.zeros(dt(133)*dt(15)),np.sin(np.linspace(0,2*np.pi,dt(133))).repeat(dt(15))*.0625],1)@R.T+ct
     if ((X-c)*n_).sum()<0:n_=-n_;T=T[:,::-1]
-    OU.add(X,n_,C,W,T);OU.add(*esf(ct+R@V([sx*.02,-.004,.056]),(.0085,.0105,.0065),lambda X,q:np.tile(hx('3fb6c9'),(len(X),1)),b,12,17))
-    for g in(-.9,-.45,.45,.9):OU.add(*tubo([ct+R@V([np.sin(g)*.055,-.002,np.cos(g)*.055]),ct+R@V([np.sin(g)*.060,-.010,np.cos(g)*.061]),ct+R@V([np.sin(g)*.061,-.021,np.cos(g)*.063])],con(.0048),gr('d8c08c','fff6df'),b,9,9))
+    OU.add(X,n_,C,W,T);OU.add(*esf(ct+R@V([sx*.02,-.004,.068]),(.0085,.0105,.0065),lambda X,q:np.tile(hx('3fb6c9'),(len(X),1)),b,12,17))
+    for g in(-.9,-.45,.45,.9):OU.add(*tubo([ct+R@V([np.sin(g)*.066,-.002,np.cos(g)*.066]),ct+R@V([np.sin(g)*.071,-.010,np.cos(g)*.072]),ct+R@V([np.sin(g)*.072,-.021,np.cos(g)*.074])],con(.0048),gr('d8c08c','fff6df'),b,9,9))
 OU.fim(5)
 # ---------- grava ----------
 bufs=[];bv=[];acs=[]

@@ -1,5 +1,5 @@
 {
- "versao": "2026.12.26-4",
+ "versao": "2026.12.26-5",
  "arquivos": {
   "icones/192.png": "6248ae15d3ff",
   "icones/512.png": "a6cbf7be53ac",
@@ -9,10 +9,10 @@
   "modelos/arenas/1.glb": "5b8994a7bb12",
   "modelos/arenas/2.glb": "d9d82d2752b3",
   "modelos/arenas/3.glb": "97bd1c729a5b",
-  "modelos/criaturas/000.glb": "992f74090797",
-  "modelos/criaturas/000_b.glb": "b861434bf727",
-  "modelos/criaturas/000_l.glb": "01a3b43beb81",
-  "modelos/criaturas/000_m.glb": "065525345847",
+  "modelos/criaturas/000.glb": "f67dc4cb90f6",
+  "modelos/criaturas/000_b.glb": "4b9e44148811",
+  "modelos/criaturas/000_l.glb": "4495f131230d",
+  "modelos/criaturas/000_m.glb": "00e05b5ed8db",
   "modelos/criaturas/002.glb": "251ffb01ea1d",
   "modelos/criaturas/002_l.glb": "7fa7982abd57",
   "modelos/criaturas/005.glb": "6e37106379a2",
