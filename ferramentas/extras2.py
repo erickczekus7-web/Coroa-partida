@@ -86,6 +86,9 @@ if CER:
             cv_=CubicSpline([0,.35,.7,1],V([(0,.535,-.290),(0,.530,-.400),(0,.400,-.490),(0,.215,-.520)]))
             for k in range(int(80+50*(DET>.5))):
                 u=rng.random()**.85;a=rng.random()*2*np.pi;t=nz(cv_(u,1));lt=V([1.,0,0]);up=np.cross(lt,t);o=lt*np.cos(a)+up*np.sin(a);rd=.030*(1-.35*u);W=np.zeros(NJ);bb=float(ss(.2,.6,np.array(u)));W[15]=1-bb;W[16]=bb;folha(cv_(u)+o*rd,t+o*.42,o,rng.uniform(.075,.120)*(1-.25*u),rng.uniform(.022,.032),(VD,VC,VD,('2c6a2c','5a9a34','a8c84a'))[k%4],W)
+if MOR:
+    if 'Tx' not in globals():exec(open('trama.py').read())
+    MD=Tx();MB=Tx()
 if MOR and ESP not in MED:
     # gola vermelha
     cg=V([0,.600,.022]);m=int(5200*FR**.75);g=rng.random(m)*2*np.pi;h_=rng.random(m);o=np.stack([np.sin(g),0*g,np.cos(g)],1);p=cg+o*V([.084,0,.080])+np.stack([0*g,.050-.080*h_,0*g],1);nn=nz(o+V([0,.35,0]));al=rng.uniform(.6,1.25,m)
@@ -125,11 +128,11 @@ if MOR and ESP not in MED:
         CO=lambda u,v,X:pal(('4a2c1c','7a4e30','a87848'),ruido(X,60.))*(.75+.45*ss(.3,.0,np.abs(v-.5)))[:,None]
         def faixa(c,ax,az,W,h=.013,inc=0.):
             t=np.linspace(0,2*np.pi,25);MD.add(*tubo([V(c)+V([np.cos(g)*ax,inc*np.cos(g),np.sin(g)*az]) for g in t],lambda u:h*.5+0*u,CO,W,48,9))
-        for y,a in((.470,.106),(.440,.103),(.405,.100),(.350,.105)):faixa((0,y,0),a*1.04,.100,1,.026,.012*(1 if y>.42 else -1))
+        cf_=c_faixa();on_=lambda n,inc:lambda u,v:.0035*np.sin(np.pi*np.mod(u*n+inc*np.sin(v*2*np.pi)*.5,1))**.5
+        veste((0,.30,0),(0,.56,0),.08,.86,0,360,.015,c_faixa(n=7.),1,nu=40,nv=49,rmax=.20,on=on_(7.,.6))
         for sx in(-1,1):
             i5,i9=(5,7)[sx>0],(9,11)[sx>0];a,b=JW[i5],MAO*V([sx,1,1])
-            for t in(.30,.55,.80):faixa(a*(1-t)+b*t,.034,.034,i5,.017)
-            for y in(.105,.130,.155):faixa((sx*.088,y,.008+(y-.105)*.35),.034,.038,i9,.017)
+            veste(a,b,.14,.86,0,360,.014,c_faixa(n=5.),i5,nu=26,nv=25,rmax=.07,on=on_(5.,.6));veste((sx*.088,.085,.002),(sx*.088,.175,.028),0,1,0,360,.014,c_faixa(n=4.),i9,nu=22,nv=25,rmax=.075,on=on_(4.,.6))
             for k in range(3):
                 def om(u,v,k=k):th=(v-.5)*2.5;ph=u*1.1-.2;r_=.056-.004*k;X=JW[4 if sx<0 else 6]+V([sx*.004,.012-.020*k,0])+np.stack([sx*np.sin(ph+.5)*r_*np.cos(th),np.cos(ph+.5)*r_,np.sin(th)*r_*1.05],1);return X,CO(u,v,X)
                 MB.add(*grade(om,9,13,(4,6)[sx>0],fech=False))

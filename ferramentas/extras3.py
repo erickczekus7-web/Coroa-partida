@@ -23,17 +23,25 @@ def membrana(b,pts,W,cs_,rec=.24,raio=.006,crc=None,nu=11,nv=9,bar=0.):
         def f(u,v):
             uu=u*(1-rec*np.sin(np.pi*v));m=q0*(1-v)[:,None]+q1*v[:,None];X=b*(1-uu)[:,None]+m*uu[:,None]+np.outer(np.sin(np.pi*uu)*bar,nn);g=pal(cs_,u**1.2+.10*(ruido(X,30.)-.5));st=.5+.5*np.cos((v*4)*2*np.pi);return X,np.clip(g*(.84+.22*st)[:,None]*(.88+.2*ruido(X,70.)[:,None]),0,1)
         MB.add(*grade(f,nu,nv,W,fech=False))
-def joia(c,nn,r_,W,cs_=('3c1488','7a30d0','c9a0f6'),al=1.35):
-    c=V(c,float);nn=nz(V(nn,float));a=nz(np.cross([0,1,0],nn));b=np.cross(nn,a)
-    def f(u,v):
-        k=v*4;i=np.floor(k)%4;t=k-np.floor(k);ang=(i*np.pi/2);p0=np.stack([np.cos(ang),np.sin(ang)*al],1);p1=np.stack([np.cos(ang+np.pi/2),np.sin(ang+np.pi/2)*al],1);q=(p0*(1-t)[:,None]+p1*t[:,None])*(np.minimum(u*1.6,1)*r_)[:,None];h=np.where(u<.625,.55-.30*(u/.625)**3,.25*(1-(u-.625)/.375)-.35*(u-.625)/.375)*r_
-        return c+q[:,:1]*a+q[:,1:]*b+h[:,None]*nn,np.clip(pal(cs_,.25+.18*i+.45*(1-u))*1.,0,1)
-    GE.add(*grade(f,9,17,W))
+def facetas(F_,W):  # faces planas, cada uma com seu brilho: F_ = [(pontos, cores)]
+    P_=np.concatenate([V(p) for p,_ in F_]);C_=np.clip(np.concatenate([V(c) for _,c in F_]),0,1);N_=[];I_=[];o=0;cg=P_.mean(0)
+    for p,_ in F_:
+        p=V(p);n=nz(np.cross(p[1]-p[0],p[2]-p[0]));t=[(o,o+a,o+a+1) for a in range(1,len(p)-1)]
+        if n@(p.mean(0)-cg)<0:n=-n;t=[(a,c,b) for a,b,c in t]
+        N_+=[n]*len(p);I_+=t;o+=len(p)
+    GE.add(P_,V(N_),C_,W(P_) if callable(W) else osso(W,len(P_)) if np.isscalar(W) else np.tile(W,(len(P_),1)),V(I_))
+def joia(c,nn,r_,W,cs_=('2c0c78','6a22cc','c48cff'),al=1.35):
+    c=V(c,float);nn=nz(V(nn,float));a=nz(np.cross([0,1,0],nn));b=np.cross(nn,a);q=lambda g,r,h:c+(a*np.cos(g)+b*np.sin(g)*al)*r*r_+nn*h*r_;T=[pal(cs_,np.array([x]))[0] for x in(0,.35,.62,1.)];F_=[];h=np.pi/2
+    F_.append(([q(k*h,.46,.62) for k in range(4)],[T[3],T[2],T[1],T[3]]))
+    for k in range(4):
+        g,g2=k*h,(k+1)*h;b_=(1.15,.72,.60,.92)[k];F_.append(([q(g,1,.12),q(g2,1,.12),q(g2,.46,.62),q(g,.46,.62)],[T[1]*b_,T[1]*b_*.9,T[2]*b_,T[2]*b_*1.1]));F_.append(([q(g,1,.12),q(g2,1,.12),q(g2,.9,-.35),q(g,.9,-.35)],[T[0]*b_]*4))
+    facetas(F_,W)
 def cristal(b,dr,L_,r_,W,cs_=('3a1a90','8a48e0','d8b8ff')):
-    b=V(b,float);dr=nz(V(dr,float));a=nz(np.cross(dr,V([.3,.2,.9])));c=np.cross(dr,a)
-    def f(u,v):
-        k=np.floor(v*6)/6*2*np.pi;t=(v*6-np.floor(v*6));k2=k+np.pi/3;w=r_*np.where(u<.7,.8+.2*u/.7,(1-u)/.3)+.0003;P0=np.cos(k)[:,None]*a+np.sin(k)[:,None]*c;P1=np.cos(k2)[:,None]*a+np.sin(k2)[:,None]*c;return b+np.outer(u*L_,dr)+(P0*(1-t)[:,None]+P1*t[:,None])*w[:,None],pal(cs_,np.clip(u*.8+.12*np.sin(k*3),0,1))
-    GE.add(*grade(f,7,25,W))
+    b=V(b,float);dr=nz(V(dr,float));a=nz(np.cross(dr,V([.3,.2,.9])));c=np.cross(dr,a);n=6;w0=rng.random()*6;ir=rng.uniform(.82,1.18,n);tp=b+dr*L_+a*r_*rng.normal(0,.25)+c*r_*rng.normal(0,.25);T=lambda x:pal(cs_,np.array([x]))[0];h=rng.uniform(.56,.74,n);F_=[]
+    p=lambda k,r,t:b+dr*L_*t+(a*np.cos(w0+k*2*np.pi/n)+c*np.sin(w0+k*2*np.pi/n))*r_*r*ir[k%n]
+    for k in range(n):
+        q=(k+1)%n;l=rng.uniform(.55,1.25);F_.append(([p(k,.78,0),p(q,.78,0),p(q,1.,h[q]),p(k,1.,h[k])],[T(.02)*.7*l,T(.02)*.7*l,T(.52)*l,T(.45)*l]));l=rng.uniform(.75,1.35);F_.append(([p(k,1.,h[k]),p(q,1.,h[q]),tp],[T(.50)*l,T(.58)*l,T(.95)*l]))
+    facetas(F_,W)
 def lamina(m0,pts,larg,W,cs_,alvo,fino=.22):
     cl_=CubicSpline(np.linspace(0,1,len(pts)),V(pts))
     def f(u,v):
@@ -49,10 +57,10 @@ esp=lambda q,sx:V(q,float)*V([sx,1,1]);hd=lambda x,sx=1:Tf(V(x,float)*V([sx,1,1]
 BR_={-1:(4,5),1:(6,7)};PN_={-1:(8,9),1:(10,11)}
 # unhas
 for sx in(-1,1):
-    c_=('d8ccb0','f4ead2') if ESP!='nerebin' else ('9ad0d0','e8fbf8')
+    c_=('d8ccb0','f4ead2') if ESP not in('nerebin','marelis') else ('9ad0d0','e8fbf8')
     for x,z in((-.030,.082),(-.010,.096),(.012,.094),(.032,.078)) if GOB else ((-.026,.084),(.001,.098),(.028,.082)):a=V([sx*(ANK[0]+.004+x*M_['gp_']),.020,ANK[2]+z*M_['gp_']+.020]);GR.add(*tubo([a,a+V([0,0,.013]),a+V([0,-.012,.021])],con(.0058*M_['gp_']),gr(*c_),PN_[sx][1],8,7))
     dm=nz(MAO-JW[7]);lt=nz(np.cross(dm,V([0,0,1.])));ft=np.cross(lt,dm)
-    for a_,b_,l in((-.62,.55,.062),(-.20,.70,.074),(.22,.66,.072),(.62,.45,.062)):
+    for a_,b_,l in() if ESP in PUNHO else ((-.62,.55,.062),(-.20,.70,.074),(.22,.66,.072),(.62,.45,.062)):
         dd=dm*.80+ft*.30+lt*a_*.30;t_=MAO+(lt*a_*.024+ft*b_*.012)*gb+dd*l*gb;GR.add(*tubo([esp(t_-nz(dd)*.004,sx),esp(t_+nz(dd)*.008,sx),esp(t_+nz(dd)*.018+ft*.005,sx)],con(.0052*gb*(1.35 if not GOB else 1)),gr(*c_),BR_[sx][1],8,7))
 def gola(cg,rx,rz,esp_,l,cores0,cores1,m,larg=(.011,.018),tras=1.,W2=None):
     m=int(m*FR**.75)+20;g=rng.random(m)*2*np.pi;h_=rng.random(m);o=np.stack([np.sin(g),0*g,np.cos(g)],1);p=V(cg)+o*V([rx,0,rz])+np.stack([0*g,esp_*(.6-h_),0*g],1);nn=nz(o+V([0,.35,0]));al=rng.uniform(.6,1.25,m);W=np.zeros((m,NJ));W[:,2]=ss(.7,.1,h_);W[:,1]=1-W[:,2];at_=ss(.2,-.7,o[:,2])
@@ -69,15 +77,17 @@ def chapeu(y0,R_,cs_,az=0.,ax=15.,npt=34,ach=1.,ponta_=1.,desl=(0,0),fr_=None): 
     def ab(u,v):
         g=v*2*np.pi;b=np.radians(TL(u))*q;r_=np.maximum(RA_(u),.0004)*(1+.040*np.sin(g*3+1)*u*u);x=np.sin(g)*r_;z=np.cos(g)*r_*.97;C_=CX(u);ez=V([.42,0,1.]);ez=nz(ez);e1=nz(V([1.,0,-.42]));p_=x*e1[0]+z*e1[2];w_=x*ez[0]+z*ez[2]
         return C_+np.outer(p_*np.cos(b),e1)+np.outer(w_,ez)+np.outer(-p_*np.sin(b)+.055*R_*np.sin(g*2+.6)*u**3,V([0,1.,0]))
-    def f(u,v):
-        X=ab(u,v);g=pal(cs_,.16+.50*ruido(X,16.)+.30*ss(.95,.2,u))*(.76+.40*ruido(X,80.)[:,None]);g*=(1-.35*ss(.93,1.,u))[:,None];return Tf(c0_+X@RT.T),np.clip(g,0,1)
-    MD.add(*grade(f,33 if DET>.5 else 24,45,2))
     PT_=[]
     for k in range(500):
         u=np.array([rng2.uniform(.24,.93)]);v=np.array([rng2.random()]);r_=rng2.uniform(.036,.105)*R_*(.6+.4*u[0]);x=ab(u,v)[0]
         if len(PT_)>=npt or any(np.linalg.norm(x-y)<r_+q_+.045*R_ for y,q_ in PT_):continue
-        PT_.append((x,r_));e=1e-3;t1=ab(u+e,v)[0]-x;t2=ab(u,v+e)[0]-x;nn=nz(np.cross(t2,t1));nn=nn if nn@(x-V([0,R_*.2,0]))>0 else -nn;a=nz(t1);b=np.cross(nn,a);B3=np.stack([a,nn,b],1)
-        MD.add(*esf(Tf(c0_+x@RT.T),V((r_,r_*.24,r_))*KH,lambda X,q:pal(('a8a6f0','d8e0ff','ffffff'),q[:,1]*.5+.5),2,8,13,(RT@B3)))
+        PT_.append((x,r_))
+    def f(u,v):
+        X=ab(u,v);n=ruido(X,22./R_*.2);fb=ruido(np.stack([np.sin(v*2*np.pi)*46,np.cos(v*2*np.pi)*46,u*7],1),1.);g=pal(cs_,.10+.42*n+.30*ss(.95,.2,u)+.22*fb)*(.70+.30*ruido(X,120.)+.26*fb)[:,None];g*=(1-.55*ss(.05,.0,np.abs(ruido(X,9./R_*.4,5.)-.5)))[:,None]*.35+.65;g*=(1-.42*ss(.90,1.,u))[:,None]
+        for y,r_ in PT_:
+            d=np.linalg.norm(X-y,axis=1)/r_*(1+.16*(ruido(X,60.,3.)-.5));w=ss(1.05,.88,d);h=ss(1.45,1.0,d)*(1-w);g=g*(1-.45*h)[:,None];g=g*(1-w)[:,None]+pal(('9a98ee','cfe0ff','ffffff'),ss(1.,.2,d)*.9)*(.86+.2*ruido(X,150.)[:,None])*w[:,None]
+        return Tf(c0_+X@RT.T),np.clip(g,0,1)
+    MD.add(*grade(f,41 if DET>.5 else 26,61 if DET>.5 else 45,2))
     def lm(u,v):  # lamelas por baixo, da borda até a testa
         A=ab(np.ones_like(u),v);w=np.cos(v*2*np.pi*30);t=1-u*.50;h=-.020*np.sin(np.pi*u*.5)-.075*u;X=A*V([1,0,1])*t[:,None]+np.outer(A[:,1]*(1-u)+h*R_*2.+.028*R_*w*np.sin(np.pi*np.clip(u*.92+.04,0,1)),V([0,1.,0]));return Tf(c0_+X@RT.T),pal(('6a3a90','b884cc','f0d6f0'),.5+.5*w)*(1-.35*u)[:,None]
     MB.add(*grade(lm,7,151 if DET>.5 else 121,2,fech=False))
@@ -91,6 +101,7 @@ def arco(sx,ang0,esc,cs_g,brilho_,puxa=None,dfl=None):
     if brilho_:
         a,z_=h-d*(puxa or .215*esc),h+d*.155*esc;FG.add(*tubo([a,a*.5+z_*.5,z_],lambda u:.0048*esc+0*u,lambda u,v,X:pal(('8a48f0','f0e0ff'),u),b,10,7))
         for g in range(4):o=up*np.cos(g*np.pi/2)+np.cross(d,up)*np.sin(g*np.pi/2);FG.add(*tubo([z_+d*.060*esc,z_+o*.030*esc,z_-d*.020*esc+o*.042*esc],lambda u:.0105*esc*np.sin(np.pi*np.clip(.12+.8*u,0,1))+.0004,lambda u,v,X:pal(('e8d0ff','8a40f0'),u),b,10,7))
+PZN={}
 ROXO=('3c1a6a','5a2a98','7a48b8')
 if ESP=='zorbin':
     chapeu(.808,.212,ROXO,-5,11,34,1.34,1.05)
@@ -163,13 +174,14 @@ if ESP=='noctivar':
     OR3=('5a3418','a8703a','e8b060')
     for sx in(-1,1):
         b4,b5=BR_[sx];b8,b9=PN_[sx];s0=esp((xo,yo,.01),sx);a,b=JW[b5],esp(MAO,sx);d=nz(b-a);dd=nz(a-s0)
-        placa(s0+V([sx*.030,.034,.004]),(sx*.75,.75,.1),(sx*.6,-.6,0),.062,.054,b4,OR3);placa(s0+dd*.055+V([sx*.030,.010,0]),(sx*.9,.45,.1),dd,.046,.046,b4,OR3)
-        placa(a*.6+b*.4+V([sx*.024,.004,.018]),(sx*.8,.1,.6),d,.062,.032,b5,OR3);[anel(a*(1-t)+b*t,d,.034,b5,.0070,OR3) for t in(.08,.72)]
-        kn=JW[b9];an_=esp(ANK,sx);placa(kn+V([0,.010,.040]),(0,.1,1),(0,1,0),.044,.034,b9,OR3);placa(kn*.45+an_*.55+V([0,.0,.030]),(0,.15,1),an_-kn,.052,.028,b9,OR3);anel(an_+V([0,.018,0]),(0,1,0),.032,b9,.0075,OR3);hp=JW[b8];placa(hp*.55+kn*.45+V([sx*.040,.0,.018]),(sx*.85,.1,.5),kn-hp,.062,.036,b8,OR3)
+        cm_=c_metal(OR3);kn=JW[b9];an_=esp(ANK,sx);hp_=JW[b8];ot=V([sx*1.,.25,.25])
+        for t0_,t1_,o_ in((-.30,.18,.030),(.10,.44,.022),(.38,.66,.017)):t0_>=0 and veste(s0,a,t0_,t1_,-105,105,o_,cm_,b4,ref=(sx,.55,.1),nu=11,nv=25,rmax=.085,borda=.006)
+        veste(a,b,.10,.90,-112,112,.018,cm_,b5,ref=V([sx*.9,.1,.5]),nu=17,nv=23,rmax=.07,borda=.006,on=lambda u,v:.007*np.sin(np.pi*np.mod(u*4,1))**2)
+        for t in(.04,.93):anel(a*(1-t)+b*t,d,.036,b5,.0062,OR3)
+        veste(hp_,kn,.42,.82,-95,95,.018,cm_,b8,ref=ot,nu=13,nv=21,rmax=.095,borda=.006);veste(kn+(kn-an_)*.16,an_,.0,.26,-85,85,.020,cm_,b9,ref=(0,.1,1),nu=11,nv=19,rmax=.075,borda=.006);veste(kn,an_,.30,.94,-100,100,.016,cm_,b9,ref=(0,.1,1),nu=17,nv=21,rmax=.07,borda=.006,on=lambda u,v:.005*np.sin(np.pi*np.mod(u*3,1))**2)
         c0_=b+d*.010;f_=nz(d+V([sx*.10,-.05,.30]));lamina(V([sx*.9,0,-.45]),[c0_-f_*.070,c0_+f_*.03+V([sx*.012,0,0]),c0_+f_*.17+V([sx*.034,-.005,.02]),c0_+f_*.30+V([sx*.030,-.030,.06]),c0_+f_*.405+V([-sx*.012,-.055,.12])],.0400,b5,('8a0c14','e0241e','ff8a70'),BZ,.20)
         placa(c0_-f_*.045+V([sx*.016,0,.012]),(sx*.8,.1,.6),f_,.046,.034,b5,OR3)
-    for y,a in((.575,.088),(.545,.085),(.515,.092)):placa((0,y,.070),(0,.1,1),(0,1,0),.017,a*.86,1,OR3,.62)
-    anel((0,.500,.0),(0,1,0),.098,1,.0100,OR3)
+    veste((0,.47,0),(0,.62,0),.10,1.,-78,78,.016,c_faixa(OR3,5.,0.),1,nu=26,nv=31,rmax=.15,on=lambda u,v:.007*np.sin(np.pi*np.mod(u*5,1))**.6);veste((0,.45,0),(0,.54,0),.20,.72,0,360,.021,c_metal(OR3),1,nu=11,nv=41,rmax=.16,borda=.008)
     # asas erguidas
     for e_,sx in enumerate((-1,1)):
         E=lambda q:V(q,float)*V([sx,1,1]);A0=E((.060,.730,-.065));A1=E((.300,1.250,-.200));b0=15+2*e_;NOVOS.append((f'asa{e_}a',1,A0,'asa',(sx,0)));NOVOS.append((f'asa{e_}b',b0,A1,'asa',(sx,1)));W1=np.eye(NJ)[b0+1];W0=np.eye(NJ)[b0];wa=lambda X:(lambda t:np.outer(1-t,W0)+np.outer(t,W1))(ss(.14,.32,np.abs(X[:,0])))
@@ -182,9 +194,11 @@ if ESP=='noctivar':
             def f(u,v,k=k,Ta=Ta,Tb=Tb):
                 uu=u*(1-.22*np.sin(np.pi*v));a=cur(Ta,uu,k);b=cur(Tb,uu,k+1) if Tb is not None else np.outer(1-uu,A0)+np.outer(uu,A0+E((.0,-.30,-.03)));X=a*(1-v)[:,None]+b*v[:,None]-np.outer(np.sin(np.pi*v)*np.sin(np.pi*np.clip(u,0,1)*.8)*.030,V([0,.1,1]));vv=ss(.10,.02,np.abs(np.mod(v*3+.25*np.sin(u*9),1)-.5));g=pal(AS_,u**1.4+.14*(ruido(X,18.)-.5));return X,np.clip(g*(1-.25*vv)[:,None]*(.85+.25*ruido(X,60.)[:,None])+hx('c05080')*(vv*ss(.6,.75,ruido(X,9.,5.))*.35)[:,None],0,1)
             MB.add(*grade(f,19,11,wa,fech=False))
+if ESP in('marelis','gorbin','gorath','velbin','umbralis'):exec(open('extras4.py').read())
 for q_p,mt_ in((GE,8),(BZ,9)):q_p.fim(mt_)
 if FG.L:FG.fim(6)
 def PZ3():
+    if PZN:return PZN
     if ESP=='noctivar':return {1:qe('x',16.),2:qe('x',-17.),4:qm(qe('z',-22.),qe('x',-14.)),6:qm(qe('z',22.),qe('x',-14.)),5:qe('x',-14.),7:qe('x',-14.),8:qm(qe('z',-9.),qe('x',-20.)),10:qm(qe('z',9.),qe('x',-2.)),9:qm(qe('x',6.),qe('z',9.)),11:qm(qe('x',-10.),qe('z',-9.))}
     if ESP=='zorbin':return {1:qe('x',7.),2:qe('x',-6.),4:qm(qe('z',-16.),qe('x',-8.)),5:qe('x',-10.),6:qm(qe('z',8.),qe('x',2.)),7:qe('x',-20.),8:qe('z',-11.),10:qe('z',11.),9:qe('z',9.),11:qe('z',-9.)}
     if ESP=='zefirin':return PZF

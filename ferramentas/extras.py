@@ -66,6 +66,7 @@ ASP=dict(aurelion=dict(A=((.075,.560,.045),(.235,.800,-.055),(.345,1.010,-.115))
  zefirin=dict(A=((.040,.520,-.055),(.165,.690,-.120),(.240,.850,-.155)),k=.66,da=-4,ver=('6a4ac8','4a62e0','4aa8ee','a4ecfc'),our=('8a5cd8','5c5ce0','58a8f0'),mi=('a87ae6','7a62e0','5a86ec'),br=('5a48b8','7a5ad0')),
  aerolin=dict(A=((.050,.725,-.065),(.225,.905,-.130),(.345,.800,-.170)),k=1.06,da=-92,ver=('3a2a98','3c56d0','3aa0dc','a8f0f4'),our=('6a3ac0','4a48c8','3a8ad8'),mi=('8a4ad0','6248c8','3f78d8'),br=('3a2c80','5a40a8'))).get(ESP)
 if ASP:
+    exec(open('trama.py').read());TF=Tx()
     for e_,sx in enumerate((-1,1)):
         A=[espelha(q,sx) for q in ASP['A']];b0=15+2*e_;NOVOS.append((f'asa{e_}a',1,A[0],'asa',(sx,0)));NOVOS.append((f'asa{e_}b',b0,A[1],'asa',(sx,1)))
         def wa(X):t=ss(-.05,.05,(X-A[1])@nz(A[2]-A[0]));W=np.zeros((len(X),NJ));W[:,b0]=1-t;W[:,b0+1]=t;return W
