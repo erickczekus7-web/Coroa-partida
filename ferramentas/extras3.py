@@ -58,14 +58,14 @@ BR_={-1:(4,5),1:(6,7)};PN_={-1:(8,9),1:(10,11)}
 # unhas
 for sx in(-1,1):
     CGA=2.1 if ESP=='albadrag' else 1.5 if ESP=='calanguix' else 1.;c_=('a8691a','ffdf90') if ESP=='albadrag' else ('b89a68','f6e6bc') if ESP=='calanguix' else ('d8ccb0','f4ead2') if ESP not in('nerebin','marelis') else ('9ad0d0','e8fbf8')
-    for x,z in () if ESP=='calangui' else ((-.030,.082),(-.010,.096),(.012,.094),(.032,.078)) if GOB else ((-.026,.084),(.001,.098),(.028,.082)):a=V([sx*(ANK[0]+.004+x*M_['gp_']),.020,ANK[2]+z*M_['gp_']+.020]);GR.add(*tubo([a-V([0,0,.004*CGA]),a+V([0,.002*(CGA-1),.013*CGA]),a+V([0,-.012*min(CGA,1.45),.021*CGA])],con(.0058*M_['gp_']*(.55+.45*CGA)),gr(*c_),PN_[sx][1],8,7))
+    for x,z in () if ESP=='calangui' or LIV else ((-.030,.082),(-.010,.096),(.012,.094),(.032,.078)) if GOB else ((-.026,.084),(.001,.098),(.028,.082)):a=V([sx*(ANK[0]+.004+x*M_['gp_']),.020,ANK[2]+z*M_['gp_']+.020]);GR.add(*tubo([a-V([0,0,.004*CGA]),a+V([0,.002*(CGA-1),.013*CGA]),a+V([0,-.012*min(CGA,1.45),.021*CGA])],con(.0058*M_['gp_']*(.55+.45*CGA)),gr(*c_),PN_[sx][1],8,7))
     dm=nz(MAO-JW[7]);lt=nz(np.cross(dm,V([0,0,1.])));ft=np.cross(lt,dm)
-    for a_,b_,l in() if ESP in PUNHO or ESP=='calangui' else ((-.62,.55,.062),(-.20,.70,.074),(.22,.66,.072),(.62,.45,.062)):
+    for a_,b_,l in() if ESP in PUNHO or ESP=='calangui' or LIV else ((-.62,.55,.062),(-.20,.70,.074),(.22,.66,.072),(.62,.45,.062)):
         dd=dm*.80+ft*.30+lt*a_*.30;t_=MAO+(lt*a_*.024+ft*b_*.012)*gb+dd*l*gb;GR.add(*tubo([esp(t_-nz(dd)*.004,sx),esp(t_+nz(dd)*.008*CGA,sx),esp(t_+nz(dd)*.018*CGA+ft*.005*CGA,sx)],con(.0052*gb*(.55+.45*CGA)*(1.35 if not GOB else 1)),gr(*c_),BR_[sx][1],8,7))
 def gola(cg,rx,rz,esp_,l,cores0,cores1,m,larg=(.011,.018),tras=1.,W2=None):
     m=int(m*FR**.75)+20;g=rng.random(m)*2*np.pi;h_=rng.random(m);o=np.stack([np.sin(g),0*g,np.cos(g)],1);p=V(cg)+o*V([rx,0,rz])+np.stack([0*g,esp_*(.6-h_),0*g],1);nn=nz(o+V([0,.35,0]));al=rng.uniform(.6,1.25,m);W=np.zeros((m,NJ));W[:,2]=ss(.7,.1,h_);W[:,1]=1-W[:,2];at_=ss(.2,-.7,o[:,2])
     d=nz(o*.95+V([0,-1.,0])*(.85-1.05*at_)[:,None]+V([0,0,-.45])*at_[:,None]);mechas(p,nn,d,l*(1+tras*at_)*al,rng.uniform(*larg,m)*ESPES**.7,.45*rng.uniform(.6,1.4,m),pal(cores0,rng.random(m)),pal(cores1,rng.random(m)),W,.85+.2*rng.random(m),seg=4,junta=15,cai=.10,sol=.13)
-if GOB and not REP:
+if GOB and not RL:
     joia(hd((0,.768,.468)),(0,.35,1),.0205*KH,2)
     for sx in(-1,1):  # dentes
         PC_=GR;PC_.add(*tubo([hd((.022,.640,.497),sx),hd((.0225,.632,.500),sx),hd((.022,.622,.499),sx)],con(.0042*KH),gr('d9c08a','fffaf0'),2,8,7));PC_.add(*tubo([hd((.034,.628,.484),sx),hd((.0345,.637,.487),sx),hd((.034,.645,.485),sx)],con(.0040*KH),gr('d9c08a','fffaf0'),3,8,7))
@@ -195,12 +195,13 @@ if ESP=='noctivar':
             def f(u,v,k=k,Ta=Ta,Tb=Tb):
                 uu=u*(1-.22*np.sin(np.pi*v));a=cur(Ta,uu,k);b=cur(Tb,uu,k+1) if Tb is not None else np.outer(1-uu,A0)+np.outer(uu,A0+E((.0,-.30,-.03)));X=a*(1-v)[:,None]+b*v[:,None]-np.outer(np.sin(np.pi*v)*np.sin(np.pi*np.clip(u,0,1)*.8)*.030,V([0,.1,1]));vv=ss(.10,.02,np.abs(np.mod(v*3+.25*np.sin(u*9),1)-.5));g=pal(AS_,u**1.4+.14*(ruido(X,18.)-.5));return X,np.clip(g*(1-.25*vv)[:,None]*(.85+.25*ruido(X,60.)[:,None])+hx('c05080')*(vv*ss(.6,.75,ruido(X,9.,5.))*.35)[:,None],0,1)
             MB.add(*grade(f,19,11,wa,fech=False))
+if LIV:exec(open('extras4.py').read());exec(open('extras6.py').read())
 if ESP in('marelis','gorbin','gorath','velbin','umbralis','florbin','silvaris','calangui','calanguix','albadrag'):
     exec(open('extras4.py').read());exec(open('extras5.py').read())
 for q_p,mt_ in((GE,8),(BZ,9)):q_p.fim(mt_)
 if FG.L:FG.fim(6)
 def PZ3():
-    if PZN or ESP=='calangui':return PZN
+    if PZN or ESP=='calangui' or LIV:return PZN
     if ESP=='noctivar':return {1:qe('x',16.),2:qe('x',-17.),4:qm(qe('z',-22.),qe('x',-14.)),6:qm(qe('z',22.),qe('x',-14.)),5:qe('x',-14.),7:qe('x',-14.),8:qm(qe('z',-9.),qe('x',-20.)),10:qm(qe('z',9.),qe('x',-2.)),9:qm(qe('x',6.),qe('z',9.)),11:qm(qe('x',-10.),qe('z',-9.))}
     if ESP=='zorbin':return {1:qe('x',7.),2:qe('x',-6.),4:qm(qe('z',-16.),qe('x',-8.)),5:qe('x',-10.),6:qm(qe('z',8.),qe('x',2.)),7:qe('x',-20.),8:qe('z',-11.),10:qe('z',11.),9:qe('z',9.),11:qe('z',-9.)}
     if ESP=='zefirin':return PZF

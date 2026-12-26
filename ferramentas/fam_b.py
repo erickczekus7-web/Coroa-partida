@@ -88,3 +88,5 @@ if REP:
         elif ESP=='calanguix':na=V([.021,.688,.602]);c=mix(c,'e8a63a',ss(.64,.70,ruido(p,30.,3.))*(p[:,1]>.70)*.7)
         else:na=V([.026,.680,.616]);c=mix(c,'f0b050',ss(.55,.85,ruido(p,16.,8.))*.35*(p[:,1]>.68))
         c=mix(c,'2a1a1a',ss(.0085,.0045,np.linalg.norm((q-na)*V([1,1.3,.8]),axis=1))*.9);b=ss(.0065,.0035,np.abs(p[:,1]-yb))*(p[:,2]>.375);c=mix(c,'3a1a18',b*.92);return np.clip(c,0,1),0*b,b,z0
+
+exec(open('fam_l2.py').read())

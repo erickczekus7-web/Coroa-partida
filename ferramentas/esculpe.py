@@ -24,6 +24,11 @@ SP=dict(fam='fel',KH=1.27,SH=(0,-.052,-.004),gp=1.,gt=1.,ore='red',ORC=(.119,.80
  gorath=dict(fam='gob',KH=1.02,SH=(0,.160,-.225),ore='pont',ORC=(.165,.735,.325),ORR=(.040,.105,.022),OZ=-64,pose=0.),
  velbin=dict(fam='gob',KH=1.20,SH=(0,.018,-.300),ore='pont',ORC=(.205,.785,.318),ORR=(.086,.205,.022),OZ=-56,pose=0.,rab=4),
  umbralis=dict(fam='gob',KH=.90,SH=(0,.255,-.288),ore='pont',ORC=(.172,.765,.316),ORR=(.032,.150,.018),OZ=-58,pose=0.,rab=6),
+ lumenbra=dict(fam='gob',KH=1.,SH=(0,0,0),ore='pont',pose=0.),
+ almalux=dict(fam='gob',KH=1.,SH=(0,0,0),ore='pont',pose=0.),
+ tubalin=dict(fam='gob',KH=1.,SH=(0,0,0),ore='pont',pose=0.),
+ tubaris=dict(fam='gob',KH=1.,SH=(0,0,0),ore='pont',pose=0.),
+ carangui=dict(fam='gob',KH=1.,SH=(0,0,0),ore='pont',pose=0.,rab=4),
  florbin=dict(fam='gob',KH=1.34,SH=(0,-.052,-.310),ore='pont',ORC=(.182,.722,.318),ORR=(.054,.130,.022),OZ=-74,pose=0.,rab=4),
  silvaris=dict(fam='gob',KH=.90,SH=(0,.255,-.288),ore='pont',ORC=(.170,.750,.316),ORR=(.036,.130,.020),OZ=-62,pose=0.,rab=4,asas=1),
  calangui=dict(fam='gob',KH=1.36,SH=(0,-.235,-.040),ore='pont',ORC=(.17,.75,.32),ORR=(.03,.10,.02),pose=0.),
@@ -35,7 +40,7 @@ SP=dict(fam='fel',KH=1.27,SH=(0,-.052,-.004),gp=1.,gt=1.,ore='red',ORC=(.119,.80
  aerolin=dict(fam='gob',KH=.98,SH=(0,.196,-.290),ore='pont',ORC=(.170,.752,.316),ORR=(.040,.150,.020),OZ=-60,pose=0.,asas=1),
  nerebin=dict(fam='gob',KH=1.34,SH=(0,-.040,-.310),ore='pont',ORC=(.150,.735,.322),ORR=(.034,.070,.020),OZ=-62,pose=0.),
  kyubara=dict(fam='rap',KH=.96,SH=(0,.045,-.010),gp=.72,gt=.90,ore='pont',ORC=(.076,.832,.325),ORR=(.044,.110,.020),rab=9,tornoz=1,pose=0.))[ESP])
-CER=SP['fam']=='cer';REP=ESP in('calangui','calanguix','albadrag');GOB=SP['fam']=='gob';MOR=SP['fam'] in('mor','gob');LAT=.0 if not(CER or GOB) else .088 if CER else .118;RAP=SP['fam']!='fel';PERN={'verdanta':.17,'florantia':.30,'brotelha':.13}.get(ESP,0);GX=.74 if RAP and ESP!='faiscote' else .84 if RAP else 1.04 if ESP=='aurelion' else 1.;NRB=SP['rab'];NJ=15+2*NRB+4*SP['asas'];gp,gt=SP['gp'],SP['gt']
+CER=SP['fam']=='cer';REP=ESP in('calangui','calanguix','albadrag');LIV=ESP in('lumenbra','almalux','tubalin','tubaris','carangui');RL=REP or LIV;LIVO={'lumenbra':('b48af8','5a2ab0','f4ecff','2a1440'),'almalux':('b07aff','5222b8','f4ecff','2a1240'),'tubalin':('e89a34','8a4a10','f4ead0','0c3a50'),'tubaris':('f0b84a','8a5a18','9a8a4a','0c3a50'),'carangui':('3a6a90','0e2a48','f6f0e6','6a160a')}.get(ESP);GOB=SP['fam']=='gob';MOR=SP['fam'] in('mor','gob');LAT=.0 if not(CER or GOB) else .088 if CER else .118;RAP=SP['fam']!='fel';PERN={'verdanta':.17,'florantia':.30,'brotelha':.13}.get(ESP,0);GX=.74 if RAP and ESP!='faiscote' else .84 if RAP else 1.04 if ESP=='aurelion' else 1.;NRB=SP['rab'];NJ=15+2*NRB+4*SP['asas'];gp,gt=SP['gp'],SP['gt']
 DET=1 if VOX<.008 else .68 if VOX<.012 else .48;dt=lambda n:n if DET==1 else max(6,int(n*DET)+1)
 rng=np.random.default_rng(7);t0=time.time()
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
@@ -52,7 +57,7 @@ def tira(a,b,k):return -un(-a,b,k)
 def rot(ax,g):
     g=np.radians(g);c,s=np.cos(g),np.sin(g);return {'x':V([[1,0,0],[0,c,-s],[0,s,c]]),'y':V([[c,0,s],[0,1,0],[-s,0,c]]),'z':V([[c,-s,0],[s,c,0],[0,0,1]])}[ax]
 RO=rot('y',28)@rot('z',-24)@rot('x',-8) if SP['ore']=='red' else rot('y',22)@rot('z',SP.get('OZ',-24 if RAP else -30))@rot('x',-6);OR=V(SP['ORC'])
-RA=rot('y',14)@rot('z',{'nerebin':32,'florbin':26,'silvaris':28,'marelis':30,'gorbin':28,'gorath':30,'velbin':28,'umbralis':30,'zorbin':28,'zefirin':28,'aerolin':28}.get(ESP,20));OA=V([.0690,.6995,.478]) if not RAP else V([.0680,.7000,.468]);OLHO=V([.0630,.6985,.4465]) if not RAP else V([.0605,.6990,.4300]);RO_=.0400;_k=np.radians({'calangui':46,'calanguix':58,'albadrag':52}.get(ESP,0));OD=V([np.sin(_k),.04,np.cos(_k)]);RO_=.0540 if ESP=='calangui' else .0370 if ESP=='albadrag' else RO_;OLHO,OA,RA=(OLHO,OA,RA) if not REP else (lambda c:(V(c),V(c)+OD*(RO_*.80),rot('y',np.degrees(_k))@rot('z',{'calangui':0,'calanguix':16,'albadrag':24}[ESP])))({'calangui':(.092,.742,.408),'calanguix':(.066,.722,.410),'albadrag':(.058,.718,.412)}[ESP]);OE=(.0335,.0195,.05) if not RAP else {'noctivar':(.0320,.0150,.05),'zorbin':(.0322,.0178,.05),'zefirin':(.0322,.0170,.05),'aerolin':(.0275,.0125,.05),'nerebin':(.0325,.0138,.05),'florbin':(.0322,.0180,.05),'silvaris':(.0285,.0115,.05),'calangui':(.0440,.0425,.05),'calanguix':(.0300,.0205,.045),'albadrag':(.0290,.0135,.045),'marelis':(.0280,.0110,.05),'gorbin':(.0322,.0172,.05),'gorath':(.0275,.0086,.05),'velbin':(.0318,.0170,.05),'umbralis':(.0285,.0110,.05),'verdanta':(.0290,.0235,.05),'florantia':(.0290,.0185,.05),'brotelha':(.0350,.0320,.05),'vespero':(.0340,.0305,.05),'umbrix':(.0330,.0185,.05),'faiscote':(.0315,.0275,.05),'brasara':(.0315,.0225,.05),'kyubara':(.0325,.0155,.05)}[ESP]
+RA=rot('y',14)@rot('z',{'nerebin':32,'florbin':26,'silvaris':28,'marelis':30,'gorbin':28,'gorath':30,'velbin':28,'umbralis':30,'zorbin':28,'zefirin':28,'aerolin':28}.get(ESP,20));OA=V([.0690,.6995,.478]) if not RAP else V([.0680,.7000,.468]);OLHO=V([.0630,.6985,.4465]) if not RAP else V([.0605,.6990,.4300]);RO_=.0400;_k=np.radians({'calangui':46,'calanguix':58,'albadrag':52,'lumenbra':22,'almalux':20,'tubalin':38,'tubaris':62,'carangui':16}.get(ESP,0));OD=V([np.sin(_k),.04,np.cos(_k)]);RO_={'calangui':.0540,'albadrag':.0370,'lumenbra':.0500,'almalux':.0480,'tubalin':.0620,'tubaris':.0400,'carangui':.0520}.get(ESP,RO_);OLHO,OA,RA=(OLHO,OA,RA) if not RL else (lambda c:(V(c),V(c)+OD*(RO_*.80),rot('y',np.degrees(_k))@rot('z',{'calangui':0,'calanguix':16,'albadrag':24,'almalux':10}.get(ESP,0))))({'calangui':(.092,.742,.408),'calanguix':(.066,.722,.410),'albadrag':(.058,.718,.412),'lumenbra':(.082,.655,.196),'almalux':(.104,.655,.204),'tubalin':(.222,.512,.258),'tubaris':(.318,.533,.362),'carangui':(.100,.612,.142)}[ESP]);OE=(.0335,.0195,.05) if not RAP else {'noctivar':(.0320,.0150,.05),'zorbin':(.0322,.0178,.05),'zefirin':(.0322,.0170,.05),'aerolin':(.0275,.0125,.05),'nerebin':(.0325,.0138,.05),'florbin':(.0322,.0180,.05),'silvaris':(.0285,.0115,.05),'calangui':(.0440,.0425,.05),'calanguix':(.0300,.0205,.045),'albadrag':(.0290,.0135,.045),'lumenbra':(.0350,.0440,.05),'almalux':(.0400,.0330,.05),'tubalin':(.0505,.0505,.05),'tubaris':(.0320,.0320,.04),'carangui':(.0420,.0430,.05),'marelis':(.0280,.0110,.05),'gorbin':(.0322,.0172,.05),'gorath':(.0275,.0086,.05),'velbin':(.0318,.0170,.05),'umbralis':(.0285,.0110,.05),'verdanta':(.0290,.0235,.05),'florantia':(.0290,.0185,.05),'brotelha':(.0350,.0320,.05),'vespero':(.0340,.0305,.05),'umbrix':(.0330,.0185,.05),'faiscote':(.0315,.0275,.05),'brasara':(.0315,.0225,.05),'kyubara':(.0325,.0155,.05)}[ESP]
 KH=SP['KH'];C0=V([0,.655,.31]);SH=V(SP['SH'])
 Tf=lambda p:C0+(p-C0)*KH+SH
 Ti=lambda p:C0+(p-SH-C0)/KH
@@ -101,9 +106,9 @@ def sdh(p):
     m=elip(p,(0,.586,.496),(.046,.026,.075));h=tira(h,m,.012)
     jw=elip(p,(0,.553,.462),(.048,.023,.060),rot('x',9));jw=un(jw,elip(p,(0,.548,.498),(.030,.020,.022)),.02);jw=tira(jw,elip(p,(0,.577,.475),(.034,.02,.058)),.008)
     jw=un(jw,caps(p,(.030,.560,.440),(.050,.598,.365),.024,.040),.03);jw=un(jw,caps(p,(0,.553,.430),(0,.585,.350),.028,.050),.03);return un(h,jw,.022)
-exec(open('fam_a.py').read());exec(open('fam_d.py').read());exec(open('fam_e.py').read())
-XL=.56 if GOB else .30
-lo,hi=V([-XL,-.02,-.4 if not REP else -.86]),V([XL,1.30,.70]);n=np.ceil((hi-lo)/VOX).astype(int);ax=[lo[i]+np.arange(n[i])*VOX for i in range(3)]
+exec(open('fam_a.py').read());exec(open('fam_d.py').read());exec(open('fam_e.py').read());exec(open('fam_l.py').read())
+XL=.66 if LIV else .56 if GOB else .30
+lo,hi=V([-XL,-.02,-.4 if not RL else -.90]),V([XL,1.30,.70]);n=np.ceil((hi-lo)/VOX).astype(int);ax=[lo[i]+np.arange(n[i])*VOX for i in range(3)]
 G=np.stack(np.meshgrid(*ax,indexing='ij'),-1).astype('f4');D=np.concatenate([sdf(G[i:i+16]) for i in range(0,len(G),16)]);del G
 P,I,_,_=marching_cubes(D,0,spacing=(VOX,)*3);P=(P+lo).astype('f8');P[:,1]=np.maximum(P[:,1],0)
 def norm(p,e=.0015):
@@ -138,10 +143,10 @@ def fluxo(p,n):
     e=orelha(hp)*wc;s=np.stack([sx*.5,1+z0,-.1+z0],1);f=f*(1-e)[:,None]+s*e[:,None]
     f=f-n*(f*n).sum(1,keepdims=True);return nz(f)
 def orelha(p):
-    if REP:return np.zeros(len(p))
+    if RL:return np.zeros(len(p))
     q=p.copy();q[:,0]=np.abs(q[:,0]);return ss(.012,-.004,osd(q,.004))*(ss(.765,.79,q[:,1]) if not LAT else ss(LAT,LAT+.016,q[:,0]))
 def conc(p):
-    if REP:return np.zeros(len(p))
+    if RL:return np.zeros(len(p))
     q=p.copy();q[:,0]=np.abs(q[:,0]);return ss(.012 if SP['ore']=='red' else .006,.001,ocd(q,.001))*(ss(.765,.782,q[:,1]) if not LAT else ss(LAT+.008,LAT+.022,q[:,0]))
 def olhod(p):
     q=p.copy();q[:,0]=np.abs(q[:,0]);return elip(q,OA,OE,RA)
@@ -182,7 +187,7 @@ man=V(man);MT=cKDTree(man[:,:3])
 hx=lambda s:V([int(s[i:i+2],16) for i in(0,2,4)])/255.
 def cor(p,n,fl):
     wc=wcab(p);a=corz(p,n,0);b=corz(Ti(p),n,1);return tuple(x*(1-wc if x.ndim==1 else (1-wc)[:,None])+y*(wc if y.ndim==1 else wc[:,None]) for x,y in zip(a,b))
-PAL=dict(florbin=('6f9a34','4a7426','9cc050','ccc884'),silvaris=('6c9438','456a26','96b850','b8c078'),calangui=('ccd6e6','9fb0cc','eef4fb','f4e2b4'),calanguix=('bccbdf','8a9ebf','e6eef8','ead9a6'),albadrag=('e4e8f0','b4bfd6','fbfbff','f2dfac'),marelis=('1f7f8c','125262','3fb4b0','9adcd2'),gorbin=('7c9632','566e26','a4ba4c','cdc27a'),gorath=('667c2e','40541e','8ca244','a09a5a'),velbin=('9ea37e','72775a','c4c8a0','dedcb8'),umbralis=('8c9884','5a6658','b4bca6','c8c8b4'),noctivar=('33267c','20185a','5038a0','8a6cc0'),zorbin=('7c9632','566e26','a4ba4c','cdc27a'),zefirin=('84a038','5c762a','aac254','d2c882'),aerolin=('6f9438','4a6a28','96b850','b8c078'),nerebin=('1c8290','12586c','36acb0','86d8d0'),verdanta=('5f8f34','3f7030','94b84a','f1e3b8'),florantia=('86ac48','5f9040','b8cf6a','f8e8c8'),brotelha=('86b64a','5f9a3e','b6d66a','f6e8bc'),vespero=('3f2c88','2b1d5e','5c42aa','b094d2'),umbrix=('2a1f5c','1c1542','41317e','9a7ebc'),solvexa=('d98a35','b2601f','eaa651','f3dcb2'),solvarion=('d39043','a5602a','e6ab5e','f0dab0'),aurelion=('e0922c','b8651a','f3b24a','f7dba0'),faiscote=('e2561a','b52a10','f58a2e','f8d8a4'),brasara=('ea6a1e','c03c12','f7962f','fbe0b0'),kyubara=('d8421a','a81f10','ec6a22','fbe9cc')).get(ESP)
+PAL=dict(lumenbra=('f8f0f6','e8dcf4','ffffff','c4aee4'),almalux=('f8f2fa','e4daf6','ffffff','a890e8'),tubalin=('22a4b8','147e9a','4cd0d4','f0f2ea'),tubaris=('2a90b4','1a6494','5cd4dc','c0f0ee'),carangui=('e2431c','b02a10','ff7a3a','ffc08a'),florbin=('6f9a34','4a7426','9cc050','ccc884'),silvaris=('6c9438','456a26','96b850','b8c078'),calangui=('ccd6e6','9fb0cc','eef4fb','f4e2b4'),calanguix=('bccbdf','8a9ebf','e6eef8','ead9a6'),albadrag=('e4e8f0','b4bfd6','fbfbff','f2dfac'),marelis=('1f7f8c','125262','3fb4b0','9adcd2'),gorbin=('7c9632','566e26','a4ba4c','cdc27a'),gorath=('667c2e','40541e','8ca244','a09a5a'),velbin=('9ea37e','72775a','c4c8a0','dedcb8'),umbralis=('8c9884','5a6658','b4bca6','c8c8b4'),noctivar=('33267c','20185a','5038a0','8a6cc0'),zorbin=('7c9632','566e26','a4ba4c','cdc27a'),zefirin=('84a038','5c762a','aac254','d2c882'),aerolin=('6f9438','4a6a28','96b850','b8c078'),nerebin=('1c8290','12586c','36acb0','86d8d0'),verdanta=('5f8f34','3f7030','94b84a','f1e3b8'),florantia=('86ac48','5f9040','b8cf6a','f8e8c8'),brotelha=('86b64a','5f9a3e','b6d66a','f6e8bc'),vespero=('3f2c88','2b1d5e','5c42aa','b094d2'),umbrix=('2a1f5c','1c1542','41317e','9a7ebc'),solvexa=('d98a35','b2601f','eaa651','f3dcb2'),solvarion=('d39043','a5602a','e6ab5e','f0dab0'),aurelion=('e0922c','b8651a','f3b24a','f7dba0'),faiscote=('e2561a','b52a10','f58a2e','f8d8a4'),brasara=('ea6a1e','c03c12','f7962f','fbe0b0'),kyubara=('d8421a','a81f10','ec6a22','fbe9cc')).get(ESP)
 def brilho(p,cabz):
     """desenhos que brilham no flanco das raposas"""
     if not RAP or cabz:return np.zeros(len(p))
@@ -257,7 +262,7 @@ def rast(uv,fi,T):
     return tid,bc
 tid,bc=rast(uv.astype('f8'),fi.astype('i8'),TEX);M=tid>=0;F_=fi[tid[M]];b_=bc[M].astype('f8');pt=(P[vm][F_]*b_[...,None]).sum(1);nt=nz((N[vm][F_]*b_[...,None]).sum(1));ft=fluxo(pt,nt)
 C,cl,bo,oc=cor(pt,nt,ft)
-if GOB:exec(open('pele.py').read())
+if GOB:exec(open('pele.py' if not LIV else 'pele2.py').read())
 else:
     g1=fios(pt,ft,.0070,.042,14);g2=fios(pt,ft,.0030,.026,14);g3=fios(pt,ft,.0014,.014,12);st=lambda g:np.clip((g-g.mean())/(g.std()*2.2),-1,1)
     nu=1-np.maximum(bo,oc*.6);alt=(st(g1)*.55+st(g2)*.5+st(g3)*.35)*nu
@@ -343,13 +348,13 @@ def grade(f,nu,nv,W,fech=True):
     global ULT;ULT=(X,f,nu,nv,fech)
     return X,n,C,W(X) if callable(W) else osso(W,len(X)),T
 # olhos: íris laranja-avermelhada, pupila em fenda, brilho
-OL=Pc();PC=Pc();MT_=Pc();IR=('f08a1c','b8300c') if not RAP else ('f6a62c','a8500e') if REP else ('d79cf6','7a34c0') if GOB and ESP!='aerolin' else ('d8602c','5a160c') if GOB else ('c8fff4','48d8d0') if ESP=='noctivar' else ('ffb020','c86a08');PUP=.115 if not RAP else {'noctivar':.0001,'zorbin':.24,'zefirin':.22,'aerolin':.20,'nerebin':.20,'florbin':.24,'silvaris':.16,'calangui':.44,'calanguix':.13,'albadrag':.11,'marelis':.18,'gorbin':.22,'gorath':.16,'velbin':.22,'umbralis':.14,'verdanta':.30,'florantia':.24,'brotelha':.36,'vespero':.32,'umbrix':.16,'faiscote':.24,'brasara':.17,'kyubara':.12}[ESP]
+OL=Pc();PC=Pc();MT_=Pc();IR=('f08a1c','b8300c') if not RAP else ('f6a62c','a8500e') if REP else LIVO[:2] if LIV else ('d79cf6','7a34c0') if GOB and ESP!='aerolin' else ('d8602c','5a160c') if GOB else ('c8fff4','48d8d0') if ESP=='noctivar' else ('ffb020','c86a08');PUP=.115 if not RAP else {'noctivar':.0001,'zorbin':.24,'zefirin':.22,'aerolin':.20,'nerebin':.20,'florbin':.24,'silvaris':.16,'calangui':.44,'calanguix':.13,'albadrag':.11,'lumenbra':.36,'almalux':.30,'tubalin':.42,'tubaris':.34,'carangui':.46,'marelis':.18,'gorbin':.22,'gorath':.16,'velbin':.22,'umbralis':.14,'verdanta':.30,'florantia':.24,'brotelha':.36,'vespero':.32,'umbrix':.16,'faiscote':.24,'brasara':.17,'kyubara':.12}[ESP]
 for sx in(-1,1):
-    c=OLHO*V([sx,1,1]);dr=nz(V([sx*.16,-.04,1.])) if not REP else nz(OD*V([sx,1,1]));e1=nz(np.cross([0,1,0],dr));e2=np.cross(dr,e1)
+    c=OLHO*V([sx,1,1]);dr=nz(V([sx*.16,-.04,1.])) if not RL else nz(OD*V([sx,1,1]));e1=nz(np.cross([0,1,0],dr));e2=np.cross(dr,e1)
     def f(u,v):
         th=u*np.pi*.62;ph=v*2*np.pi;x=np.sin(th)*np.cos(ph);y=np.sin(th)*np.sin(ph);z=np.cos(th);X=c+RO_*(x[:,None]*e1+y[:,None]*e2+z[:,None]*dr);r=np.sin(th)
         ray=.5+.5*np.sin(ph*23+3*np.sin(ph*5));ir=hx(IR[0])*(1-ss(.28,.70,r))[:,None]+hx(IR[1])*ss(.28,.70,r)[:,None];ir=ir*(.78+.34*ray*ss(.12,.4,r))[:,None]+hx('ffcf4a')*(ss(.34,.16,r)*.45)[:,None]
-        w=ss(.70,.76,r);C=ir*(1-w)[:,None]+hx('3a1207')*w[:,None];w=ss(.78,.83,r);C=C*(1-w)[:,None]+hx('b98a50' if not GOB else ('efe6e0' if not REP else '7a3a10'))*w[:,None]
+        w=ss(.70,.76,r);C=ir*(1-w)[:,None]+hx('3a1207')*w[:,None];w=ss(.78,.83,r);C=C*(1-w)[:,None]+hx('b98a50' if not GOB else ('efe6e0' if not RL else '7a3a10' if REP else LIVO[2]))*w[:,None]
         pu=ss(1.12,.86,np.hypot(x/PUP,y/.50));C=C*(1-pu)[:,None]+hx('0a0302')*pu[:,None];C=C*(1-.55*ss(.15,.6,y))[:,None]
         lx,ly=-.20,.24;br=ss(.15,.09,np.hypot(x-lx,y-ly))+.5*ss(.07,.03,np.hypot(x-.2,y+.24));C=C+(1-C)*np.clip(br,0,1)[:,None];return X,np.clip(C,0,1)
     OL.add(*grade(f,40,73,2),1)
@@ -471,7 +476,7 @@ exec(open('anima.py').read())
 sk=ossos()
 ims=[{'bufferView':pb(x),'mimeType':'image/jpeg'} for x in(JC,JN)+(TRM or ())]
 m=lambda r,me=0,**k:{'pbrMetallicRoughness':{'metallicFactor':me,'roughnessFactor':r,**k.pop('p',{})},**k}
-mats=[m(.82,p={'baseColorTexture':{'index':0}},normalTexture={'index':1,'scale':1},name='pele'),m(.78,doubleSided=True,name='pelo'),m(.5,name='quitina'),m(.10,name='olho',emissiveFactor=[.02,.006,0]),m(.16,name='veneno',emissiveFactor=[.16,.05,0]),m(.28,.25,name='ouro',emissiveFactor=[.05,.03,0]),m(1.,doubleSided=True,name='fogo',extensions={'KHR_materials_unlit':{}}),m(.8,doubleSided=True,name='pelo_quente',emissiveFactor=[.22,.070,.004] if ESP!='kyubara' else [.09,.020,.006]),m(.12,name='gema',emissiveFactor=[.045,.012,.11]),m(.22,name='brasa',emissiveFactor=[.55,.035,.02] if ESP=='noctivar' else [.03,.10,.12]),m(.66,p={'baseColorTexture':{'index':2}},normalTexture={'index':3,'scale':1},doubleSided=True,name='trama')][:11 if TRM else 10]
+mats=[m(.82 if not LIV or ESPI else .46,p={'baseColorTexture':{'index':0}},normalTexture={'index':1,'scale':1},name='pele'),m(.78,doubleSided=True,name='pelo'),m(.5,name='quitina'),m(.10,name='olho',emissiveFactor=[.02,.006,0]),m(.16,name='veneno',emissiveFactor=[.16,.05,0]),m(.28,.25,name='ouro',emissiveFactor=[.05,.03,0]),m(1.,doubleSided=True,name='fogo',extensions={'KHR_materials_unlit':{}}),m(.8,doubleSided=True,name='pelo_quente',emissiveFactor=[.22,.070,.004] if ESP!='kyubara' else [.09,.020,.006]),m(.12,name='gema',emissiveFactor=[.045,.012,.11]),m(.22,name='brasa',emissiveFactor=[.55,.035,.02] if ESP=='noctivar' else [.03,.10,.12]),m(.66,p={'baseColorTexture':{'index':2}},normalTexture={'index':3,'scale':1},doubleSided=True,name='trama')][:11 if TRM else 10]
 J={'asset':{'version':'2.0','generator':'esculpe.py'},'extensionsUsed':['KHR_mesh_quantization','KHR_materials_unlit'],'extensionsRequired':['KHR_mesh_quantization'],'scene':j.get('scene',0),'scenes':j['scenes'],'nodes':NOS,'skins':sk,'animations':an,'meshes':[{'primitives':ps}],'materials':mats,'textures':[{'source':0,'sampler':0},{'source':1,'sampler':0}]+([{'source':2,'sampler':0},{'source':3,'sampler':0}] if TRM else []),'samplers':[{'magFilter':9729,'minFilter':9987}],'images':ims,'accessors':acs,'bufferViews':bv,'buffers':[{'byteLength':sum(map(len,bufs))}]}
 x=json.dumps(J,separators=(',',':')).encode();x+=b' '*(-len(x)%4);y=b''.join(bufs);open(OUT,'wb').write(struct.pack('<III',0x46546c67,2,28+len(x)+len(y))+struct.pack('<II',len(x),0x4e4f534a)+x+struct.pack('<II',len(y),0x4e4942)+y)
 print(OUT,'tri',sum(len(q['I']) for q in PR),[len(q['I']) for q in PR],'vert',sum(len(q['P']) for q in PR),'MB',round((len(x)+len(y))/1e6,2),round(time.time()-t0,1),'s')

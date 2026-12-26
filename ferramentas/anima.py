@@ -33,6 +33,8 @@ def mov(cl,tipo,dd,t,T):
         if cl=='hit':x=x-14*env
         if cl=='defeat':x=x-22*ss(0,.7,t/T)*(1-b*.4)
         return qm(qe('z',z),qe('x',x))
+    if tipo=='pata':
+        sx,i,b=dd;fa=f*(2 if cl=='walk' else 1)+i*2.1+(sx>0)*3.14;am={'idle':1.2,'walk':9.,'attack':5.,'hit':5.,'defeat':0}[cl];z=am*np.maximum(np.sin(fa),-.2)*(1 if b==0 else -1.3)+(26*ss(0,.8,t/T)*(1 if b==0 else -1.8) if cl=='defeat' else 0);y=am*.8*np.cos(fa)*(b==0);return qm(qe('y',y),qe('z',sx*z))
     sx,b=dd;z={'idle':(3+2.5*b)*np.sin(f-b*.8),'walk':(6+4*b)*np.sin(f-b*.8),'attack':26*np.sin(f*1.-.3*b)*env*1.0+10*env,'hit':-16*env,'defeat':-(34 if b==0 else 48)*ss(0,.8,t/T)}[cl];return qm(qe('z',sx*z),qe('x',(-9 if cl!='defeat' else -9-20*ss(0,.8,t/T))*(1-b)*np.ones_like(z)))
 an=[]
 for a in j['animations']:
