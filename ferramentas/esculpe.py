@@ -270,7 +270,7 @@ def mechas(p,nn,d,len_,wd,lift,c0,c1,W,oc_,oo=None,seg=2,junta=10,cai=.30,sol=.0
     for k in range(1,seg-1):o=2+4*(k-1);F+=[t for e in range(3) for t in((o+e,o+e+1,o+e+5),(o+e,o+e+5,o+e+4))]
     o=2+4*(seg-2);F+=[(o,o+1,m-3),(o+1,o+2,m-2),(o+2,o+3,m-1)]
     b=np.arange(n_)[:,None]*m;T=np.concatenate([b+V([t_]) for t_ in F]);g=np.cross(Q[:,1]-Q[:,0],Q[:,3]-Q[:,0]);iv=(g*nn).sum(1)<0;T=np.where(np.tile(iv,len(F))[:,None],T[:,::-1],T)
-    J,W=top4(W);PR.append(dict(P=Q.reshape(-1,3),N=NQ.reshape(-1,3),C=lin(np.clip(cc.reshape(-1,3),0,1)),J=np.repeat(J,m,0),W=np.repeat(W,m,0),I=T,mat=mat))
+    J,W=top4(W);PR.append(dict(P=Q.reshape(-1,3),N=NQ.reshape(-1,3),C=lin(np.clip(cc.reshape(-1,3),0,1)),J=np.repeat(J,m,0),W=np.repeat(W,m,0),I=T.reshape(len(F),n_,3).transpose(1,0,2).reshape(-1,3),mat=mat,G=len(F)))
 def amostra(dens,n):
     f=rng.choice(len(I),n,p=dens/dens.sum());u=rng.random((n,2));fl=u.sum(1)>1;u[fl]=1-u[fl];return P[I[f,0]]+(P[I[f,1]]-P[I[f,0]])*u[:,:1]+(P[I[f,2]]-P[I[f,0]])*u[:,1:]
 if NPEL:
@@ -412,16 +412,22 @@ JT={}
 for q in PR:JT.setdefault((q['mat'],'UV' in q),[]).append(q)
 PR=[]
 for (m_,_),L_ in JT.items():
-    o=0;I_=[]
-    for q in L_:I_.append(q['I']+o);o+=len(q['P'])
-    PR.append({**{k_:np.concatenate([q[k_] for q in L_]) for k_ in L_[0] if k_ not in('I','mat')},'I':np.concatenate(I_),'mat':m_})
+    # mechas embaralhadas no fim da lista: o jogo pode desenhar só uma parte delas, sem trocar de modelo
+    o=0;I_=[];mc=[]
+    for q in L_:
+        i_=q['I']+o;o+=len(q['P'])
+        if q.get('G'):mc+=list(i_.reshape(-1,q['G'],3))
+        else:I_.append(i_)
+    nuc=sum(map(len,I_))
+    if mc:I_+=[mc[k] for k in np.random.default_rng(5).permutation(len(mc))]
+    PR.append({**{k_:np.concatenate([q[k_] for q in L_]) for k_ in L_[0] if k_ not in('I','mat','G')},'I':np.concatenate(I_),'mat':m_,'nuc':nuc if mc else None})
 for q in PR:
     A={'POSITION':pa(q['P'].astype('<f4'),5126,'VEC3',mm=True)};n8=np.c_[np.round(nz(q['N'])*127),np.zeros(len(q['P']))].astype('i1')
     A['NORMAL']=pa(n8,5120,'VEC3',True);bv[acs[-1]['bufferView']]['byteStride']=4
     if 'C' in q:A['COLOR_0']=pa(np.c_[np.round(np.clip(q['C'],0,1)*65535),np.full(len(q['P']),65535)].astype('<u2'),5123,'VEC4',True)
     if 'UV' in q:A['TEXCOORD_0']=pa(q['UV'].astype('<f4'),5126,'VEC2')
     A['JOINTS_0']=pa(q['J'],5121,'VEC4');A['WEIGHTS_0']=pa(q['W'],5121,'VEC4',True)
-    i=q['I'].ravel();g=len(q['P'])>65535;ps.append({'attributes':A,'indices':pa(i.astype('<u4' if g else '<u2'),5125 if g else 5123,'SCALAR',alvo=34963),'material':q['mat']})
+    i=q['I'].ravel();g=len(q['P'])>65535;ps.append({'attributes':A,'indices':pa(i.astype('<u4' if g else '<u2'),5125 if g else 5123,'SCALAR',alvo=34963),'material':q['mat'],**({'extras':{'nucleo':int(q['nuc'])}} if q.get('nuc') is not None else {})})
 def cop(k):
     a=j['accessors'][k];x=ac(j,B,k);acs.append({**{z:a[z] for z in a if z not in('bufferView','byteOffset')},'bufferView':pb(x.tobytes())});return len(acs)-1
 mp={};c_=lambda k:mp.setdefault(k,None) or mp.update({k:cop(k)}) or mp[k]
