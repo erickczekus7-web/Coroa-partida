@@ -21,7 +21,7 @@ def un(a,b,k):h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k/4
 def tira(a,b,k):return -un(-a,b,k)
 def rot(ax,g):
     g=np.radians(g);c,s=np.cos(g),np.sin(g);return {'x':V([[1,0,0],[0,c,-s],[0,s,c]]),'y':V([[c,0,s],[0,1,0],[-s,0,c]]),'z':V([[c,-s,0],[s,c,0],[0,0,1]])}[ax]
-RO=rot('y',28)@rot('z',-24)@rot('x',-8);OR=V([.128,.806,.338])
+RO=rot('y',28)@rot('z',-24)@rot('x',-8);OR=V([.119,.803,.340])
 RA=rot('y',14)@rot('z',20);OA=V([.0690,.6995,.478]);OLHO=V([.0630,.6985,.4465]);RO_=.0400;OE=(.0335,.0195,.05)
 KH=1.27;C0=V([0,.655,.31]);SH=V([0,-.052,-.004])
 Tf=lambda p:C0+(p-C0)*KH+SH
@@ -53,7 +53,7 @@ def sdh(p):
     o=elip(p,OA,OE,RA);h=tira(h,o,.006)
     m=elip(p,(0,.586,.496),(.046,.026,.075));h=tira(h,m,.012)
     jw=elip(p,(0,.553,.462),(.048,.023,.060),rot('x',9));jw=un(jw,elip(p,(0,.548,.498),(.030,.020,.022)),.02);jw=tira(jw,elip(p,(0,.577,.475),(.034,.02,.058)),.008)
-    return un(h,jw,.012)
+    jw=un(jw,caps(p,(.030,.560,.440),(.050,.598,.365),.024,.040),.03);jw=un(jw,caps(p,(0,.553,.430),(0,.585,.350),.028,.050),.03);return un(h,jw,.022)
 lo,hi=V([-.30,-.02,-.4]),V([.30,.96,.64]);n=np.ceil((hi-lo)/VOX).astype(int);ax=[lo[i]+np.arange(n[i])*VOX for i in range(3)]
 G=np.stack(np.meshgrid(*ax,indexing='ij'),-1).astype('f4');D=np.concatenate([sdf(G[i:i+16]) for i in range(0,len(G),16)]);del G
 P,I,_,_=marching_cubes(D,0,spacing=(VOX,)*3);P=(P+lo).astype('f8');P[:,1]=np.maximum(P[:,1],0)
@@ -72,7 +72,7 @@ KT=cKDTree(op)
 def pesos(p):
     w_=wcab(p)[:,None];p=p*(1-w_)+Ti(p)*w_
     d,i=KT.query(p,k=12);w=1/(d+.012)**2;w/=w.sum(1,keepdims=True);W=(OW[i]*w[...,None]).sum(1)
-    W[:,2]+=W[:,3];W[:,3]=0;q=ss(.592,.576,p[:,1])*ss(.40,.445,p[:,2])*ss(.09,.06,np.abs(p[:,0]));W*=(1-q)[:,None];W[:,3]=q
+    W[:,2]+=W[:,3];W[:,3]=0;q=ss(.592,.576,p[:,1])*ss(.375,.445,p[:,2])*ss(.09,.06,np.abs(p[:,0]));W*=(1-q)[:,None];W[:,3]=q
     # cabeça rígida, para o rosto não dobrar
     c=ss(.36,.42,p[:,2])*ss(.56,.62,p[:,1]);W[:,:]=W*(1-c)[:,None];W[:,2]+=c*(1-q);W[:,3]+=c*q
     return W/W.sum(1,keepdims=True)
@@ -206,7 +206,7 @@ if NPEL:
     top=wc*ss(.05,.02,q[:,0])*ss(.80,.83,ce[:,1])*(ce[:,2]>.27);nuca=(1-wc)*ss(.12,.2,ce[:,2])*ss(.40,.30,ce[:,2])*ss(.5,.6,ce[:,1])
     L=.017+.0*ar;L=L*(1-.45*ss(.35,.2,ce[:,1]));L=np.where(ce[:,1]<.09,.007,L);L=L*(1-cabe)+.011*cabe;L=np.where((ce[:,2]>.452)&(wc>.5),.0062,L)
     cot=ss(.02,-.01,np.abs(ce[:,1]-.22)-.03)*ss(.17,.14,ce[:,2])*(ce[:,2]>.05);bar=ss(-.2,-.7,N[I[:,0]][:,1])*ss(.30,.34,ce[:,1])*(ce[:,2]<.25)*(ce[:,1]<.5)
-    L=L+.026*bj+.036*pe*ss(.41,.37,ce[:,2])+.006*pe+.030*top+.014*nuca+.012*cot+.012*bar;oe=orelha(hc)*wc;oc_=conc(hc)*wc;L=np.where(oe>.3,.010,L);L=np.where(oc_>.5,.030,L)
+    L=L+.040*bj+.044*pe*ss(.41,.37,ce[:,2])+.006*pe+.030*top+.014*nuca+.012*cot+.012*bar;oe=orelha(hc)*wc;oc_=conc(hc)*wc;L=np.where(oe>.3,.010,L);L=np.where(oc_>.5,.030,L)
     dens=ar*(1+1.6*np.maximum(bj,pe)+1.2*cabe+3*top+.8*oe);dens*=(olhod(hc)>.0065)|(hc[:,2]<.42)|(wc<.5);dens*=~((bocad(hc)<.007)&(hc[:,2]>.42)&(wc>.5));dens*=ce[:,1]>.03
     dens*=(np.linalg.norm(hc-V([0,.66,.545]),axis=1)>.022)|(wc<.5);dens*=1+1.3*wc*(hc[:,2]>.43);dens*=np.where(oc_>.5,ss(-.012,-.045,(np.abs(hc[:,0])-OR[0])),1)
     f=rng.choice(len(I),NPEL,p=dens/dens.sum());u=rng.random((NPEL,2));fl=u.sum(1)>1;u[fl]=1-u[fl];p=P[I[f,0]]+(P[I[f,1]]-P[I[f,0]])*u[:,:1]+(P[I[f,2]]-P[I[f,0]])*u[:,1:]
@@ -215,7 +215,7 @@ if NPEL:
     cen=p[rng.choice(NPEL,NPEL//10,replace=False)];_,ic=cKDTree(cen).query(p);puxa=cen[ic]-p;puxa-=nn*(puxa*nn).sum(1,keepdims=True)
     fino=(Ti(p)[:,2]>.44)&(wp>.5)
     d=nz(d+rng.normal(0,.085,(NPEL,3)));len_=L[f]*1.18*rng.uniform(.78,1.2,NPEL);wd=np.where(fino,rng.uniform(.0026,.0042,NPEL),rng.uniform(.0044,.0074,NPEL))*ESPES*np.clip(len_/.018,.6,1.35)**.5
-    lift=np.where(L[f]>.03,.30,.17)*rng.uniform(.5,1.4,NPEL);d1=nz(d+nn*lift[:,None]);sxo=np.sign(p[oo,0]);d1[oo]=nz(np.stack([-sxo*.15+rng.normal(0,.25,oo.sum()),.75+0*sxo,.55+0*sxo],1))
+    lift=np.where((L[f]>.026)&(wp>.5),.52,np.where(L[f]>.03,.30,.17))*rng.uniform(.5,1.4,NPEL);d1=nz(d+nn*lift[:,None]);sxo=np.sign(p[oo,0]);d1[oo]=nz(np.stack([-sxo*.15+rng.normal(0,.25,oo.sum()),.75+0*sxo,.55+0*sxo],1))
     d2=nz(d1+V([0,-.30,0])*np.clip(len_/.03,0,1)[:,None]-nn*.13);sd=nz(np.cross(d1,nn)+rng.normal(0,.16,(NPEL,3)))
     r=p-nn*.0015;mi=r+d1*(len_*.42)[:,None]+puxa*.22;w=wd[:,None]*.5;ti=mi+d2*(len_*.60)[:,None]+puxa*.38;j1,j2,j3=[rng.uniform(.72,1.05,NPEL)[:,None] for _ in range(3)];vv=ti-mi;ab=rng.uniform(.9,1.7,(NPEL,1))
     Q=np.stack([r-sd*w,r+sd*w,mi-sd*w*1.05,mi-sd*w*.36,mi+sd*w*.36,mi+sd*w*1.05,mi+vv*j1-sd*w*ab,mi+vv*j2*1.1+sd*w*(ab-1.3)*.6,mi+vv*j3+sd*w*ab],1)
