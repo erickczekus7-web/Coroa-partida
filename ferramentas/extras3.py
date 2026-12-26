@@ -4,11 +4,14 @@ def _qm(a,b):x1,y1,z1,w1=a;x2,y2,z2,w2=b;return V([w1*x2+x1*w2+y1*z2-z1*y2,w1*y2
 def _mq(q):x,y,z,w=q;return V([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
 def _q2(a,b):a=nz(V(a,float));b=nz(V(b,float));q=np.append(np.cross(a,b),1+a@b);return q/np.linalg.norm(q)
 if ESP=='zefirin':
-    q1=_qm(_qe('y',-48.),_qe('x',-4.));R1=_mq(q1);H4,H5,H6,H7=JW[4],JW[5],JW[6],JW[7];M4=MAO*V([-1,1,1]);pos=lambda p:JW[1]+R1@(p-JW[1]);S6,S4=pos(H6),pos(H4);DF=nz(V([-.10,.10,1.]))
-    l_=R1.T@DF;q6=_q2(H7-H6,l_);R6=_mq(q6);q7=_q2(MAO-H7,R6.T@l_);RG=R1@R6@_mq(q7);HB=S6+DF*(np.linalg.norm(H7-H6)+np.linalg.norm(MAO-H7));PUXA=.265;ALV=HB+DF*(.032*gb-PUXA)
-    a_,b_=np.linalg.norm(H5-H4),np.linalg.norm(M4-H5);D_=ALV-S4-V([0,.0,.0]);d_=min(np.linalg.norm(D_),(a_+b_)*.985);u_=nz(D_);co=(a_*a_+d_*d_-b_*b_)/(2*a_*d_);po=V([-1.,.35,-.8]);po=nz(po-u_*(po@u_));EL=S4+u_*a_*co+po*a_*np.sqrt(max(1-co*co,0));FM=S4+u_*d_
-    q4=_q2(H5-H4,R1.T@(EL-S4));R4=_mq(q4);q5=_q2(M4-H5,R4.T@R1.T@(FM-EL));UPB=RG.T@nz(V([-.62,1,0]))
-    PZF={1:q1,2:_qm(_qe('y',36.),_qe('x',4.)),4:q4,5:q5,6:q6,7:q7,8:_qm(_qe('z',-8.),_qe('x',16.)),9:_qe('x',62.),10:_qm(_qe('z',13.),_qe('x',-24.)),11:_qe('x',16.)}
+    q1=_qm(_qe('y',-56.),_qe('x',-4.));R1=_mq(q1);H4,H5,H6,H7=JW[4],JW[5],JW[6],JW[7];M4=MAO*V([-1,1,1]);pos=lambda p:JW[1]+R1@(p-JW[1]);S6,S4=pos(H6),pos(H4)
+    def _ik(H0,H1,Mm,S0,alvo_,polo):  # dois ossos: ombro, cotovelo, mão
+        a_,b_=np.linalg.norm(H1-H0),np.linalg.norm(Mm-H1);D_=alvo_-S0;d_=min(np.linalg.norm(D_),(a_+b_)*.985);u_=nz(D_);co=np.clip((a_*a_+d_*d_-b_*b_)/(2*a_*d_),-1,1);po=V(polo,float);po=nz(po-u_*(po@u_));EL=S0+u_*a_*co+po*a_*np.sqrt(max(1-co*co,0));FM=S0+u_*d_
+        qa=_q2(H1-H0,R1.T@(EL-S0));Ra=_mq(qa);qb=_q2(Mm-H1,Ra.T@R1.T@(FM-EL));return qa,qb,R1@Ra@_mq(qb),FM,EL
+    FR_=R1@V([0,0,1.]);AD=nz(V([-.04,.03,1.]));ALV=(S6+S4)/2+FR_*.118+V([0,.018,0])  # corda puxada: na frente do peito, sob o queixo
+    c_=ALV-S6;L_=-(c_@AD)+np.sqrt(max((c_@AD)**2-c_@c_+(.97*(np.linalg.norm(H7-H6)+np.linalg.norm(MAO-H7)))**2,0));HB=ALV+AD*L_
+    q6,q7,RG,HB,_e=_ik(H6,H7,MAO,S6,HB,(.6,-.8,0));q4,q5,_r,FM,EL=_ik(H4,H5,M4,S4,ALV-AD*.012+FR_*.008,(-.9,.25,-.8));PUXA=L_+.032*gb;DARC=RG.T@AD;UPB=RG.T@nz(V([-1.0,1,0]));print('arco',S4,S6,'mao',FM,'alvo',ALV,'cot',EL,'puxa',PUXA)
+    PZF={1:q1,2:_qm(_qe('y',58.),_qe('x',4.)),4:q4,5:q5,6:q6,7:q7,8:_qm(_qe('z',-8.),_qe('x',16.)),9:_qe('x',62.),10:_qm(_qe('z',13.),_qe('x',-24.)),11:_qe('x',16.)}
 GE=Pc();BZ=Pc();um=lambda W:(lambda X:np.tile(W,(len(X),1)))
 def quad(a,b,t):W=np.zeros(NJ);W[a]=1-t;W[b]+=t;return W
 def pcad(X):  # cauda: ossos 12-14
@@ -78,8 +81,8 @@ def chapeu(y0,R_,cs_,az=0.,ax=15.,npt=34,ach=1.,ponta_=1.,desl=(0,0),fr_=None): 
     def lm(u,v):  # lamelas por baixo, da borda até a testa
         A=ab(np.ones_like(u),v);w=np.cos(v*2*np.pi*30);t=1-u*.50;h=-.020*np.sin(np.pi*u*.5)-.075*u;X=A*V([1,0,1])*t[:,None]+np.outer(A[:,1]*(1-u)+h*R_*2.+.028*R_*w*np.sin(np.pi*np.clip(u*.92+.04,0,1)),V([0,1.,0]));return Tf(c0_+X@RT.T),pal(('6a3a90','b884cc','f0d6f0'),.5+.5*w)*(1-.35*u)[:,None]
     MB.add(*grade(lm,7,151 if DET>.5 else 121,2,fech=False))
-def arco(sx,ang0,esc,cs_g,brilho_,puxa=None):
-    b=BR_[sx][1];m0=esp(MAO,sx);d=nz(m0-JW[b]);up=ang0;up=nz(V(up,float)-d*(V(up,float)@d));h=m0+d*.032*gb
+def arco(sx,ang0,esc,cs_g,brilho_,puxa=None,dfl=None):
+    b=BR_[sx][1];m0=esp(MAO,sx);d=nz(m0-JW[b]) if dfl is None else dfl;up=ang0;up=nz(V(up,float)-d*(V(up,float)@d));h=m0+d*.032*gb
     for s_ in(1,-1):
         P_=[h,h+up*s_*.10*esc+d*.030*esc,h+up*s_*.22*esc+d*.022*esc,h+up*s_*.33*esc-d*.045*esc,h+up*s_*.40*esc-d*.030*esc,h+up*s_*.43*esc+d*.010*esc];MD.add(*tubo(P_,lambda u:(.0150-.0095*u)*esc*(1+.16*np.sin(u*34)),lambda u,v,X:pal(cs_g,ruido(X*1.,60.)),b,30,11))
         lat=np.cross(d,up);MD.add(*tubo([P_[1]+lat*.016*esc*np.cos(k)+(d*np.sin(k))*.016*esc+up*s_*(k*.011)*esc for k in np.linspace(0,11,14)],lambda u:.0042*esc+0*u,lambda u,v,X:pal(cs_g,ruido(X,40.)),b,40,7))
@@ -96,7 +99,7 @@ if ESP=='zorbin':
     FG.add(*esf(esp(MAO,1)+V([.075,.085,-.01]),(.0165,)*3,lambda X,q:pal(('6a24d8','c090ff','f4e6ff'),ruido(X,60.)+.2*q[:,1]),7,9,11))
     FG.add(*esf(esp(MAO,1)+V([.045,.135,-.01]),(.0290,)*3,lambda X,q:pal(('6a24d8','c090ff','f4e6ff'),ruido(X,60.)+.2*q[:,1]),7,11,13))
 if ESP=='zefirin':
-    chapeu(.808,.186,ROXO,-6,11,34,1.30,1.05);arco(1,UPB,.95,('4a2c18','8a5a34','b88458'),1,PUXA)
+    chapeu(.808,.186,ROXO,-6,11,34,1.30,1.05);arco(1,UPB,.95,('4a2c18','8a5a34','b88458'),1,PUXA,DARC)
     qv=V([-.045,.430,-.085]);qd=nz(V([-.35,.9,-.18]));MD.add(*tubo([qv,qv+qd*.09,qv+qd*.185],lambda u:.0300+.004*u,lambda u,v,X:pal(('4a2c1c','7a4c2c','a06c40'),ruido(X,50.))*(.75+.4*ss(.1,.04,np.abs(np.mod(u*3,1)-.5)))[:,None],1,16,17))
     for k in range(6):
         a=k*1.05;b=qv+qd*.165+V([np.cos(a),0,np.sin(a)])*.015;MD.add(*tubo([b,b+qd*.045,b+qd*.09],lambda u:.0026+0*u,lambda u,v,X:pal(('8a6a48','c0a070'),u),1,5,7))
