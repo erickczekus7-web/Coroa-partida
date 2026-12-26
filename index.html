@@ -705,20 +705,29 @@ let pre=0;(function gera(){if(pre<49){if(!fight)sprite(pre++);setTimeout(gera,15
 (function loop(t){requestAnimationFrame(loop);if(window.PAUSA_DESENHO)return;if(M3D.arena){if(!fight)M3D.arena.fecha();if(!fight&&!baixa&&t>2500)M3D.arena.pre(regiao(S.x,S.y))}andar(t||0);draw();transicao();evolucao();capa()})();
 idle(S.team.length?'Bem-vindo de volta.':'Vá até a Abadessa, logo acima, e toque em Interagir.');
 // ===== Tela cheia ao deitar o celular. Se o sistema recusar no giro, entra no primeiro toque. =====
-window.TELACHEIA=(()=>{const A={auto:1},toque=matchMedia('(pointer:coarse)').matches&&!matchMedia('(display-mode:fullscreen)').matches,o=screen.orientation;let armado=0,minha=0,avisou=0;try{A.auto=+(localStorage.getItem('coroa_tc')??1)}catch(e){}
+window.TELACHEIA=(()=>{const A={auto:1},toque=matchMedia('(pointer:coarse)').matches,o=screen.orientation;let armado=0,minha=0,avisou=0;try{A.auto=+(localStorage.getItem('coroa_tc')??1)}catch(e){}
 const deitado=()=>o&&o.type?o.type.startsWith('landscape'):matchMedia('(orientation:landscape)').matches;
 const entra=async()=>{if(document.fullscreenElement)return 1;try{await document.documentElement.requestFullscreen({navigationUI:'hide'});minha=1;return 1}catch(e){return 0}};
 const gira=()=>{if(!A.auto||!toque)return;if(deitado()){if(document.fullscreenElement)return;armado=1;entra()}else{armado=0;if(minha&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}};
 // quem sair da tela cheia por conta própria só volta a ela no próximo giro
-document.addEventListener('fullscreenchange',()=>{armado=0;if(!document.fullscreenElement)minha=0});
+document.addEventListener('fullscreenchange',()=>{armado=0;if(!document.fullscreenElement)minha=0;mostra()});
 if(o&&o.addEventListener)o.addEventListener('change',gira);else matchMedia('(orientation:landscape)').addEventListener('change',gira);
-addEventListener('pointerup',async()=>{if(!armado||!A.auto||!deitado())return;armado=0;if(await entra()||avisou)return;avisou=1;const e=document.createElement('div');e.textContent='Este aplicativo não liberou a tela cheia.';e.style.cssText='position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:130;background:#15102aee;color:#f6e7c1;padding:10px 16px;border-radius:14px;font:14px sans-serif;pointer-events:none';document.body.append(e);setTimeout(()=>e.remove(),4000)},true);
+addEventListener('pointerup',async()=>{if(!armado||!A.auto||!deitado())return;armado=0;if(await entra()||avisou)return;avisou=1;avisa()},true);
+function avisa(){const e=document.createElement('div');e.textContent='Este aplicativo não liberou a tela cheia.';e.style.cssText='position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:130;background:#15102aee;color:#f6e7c1;padding:10px 16px;border-radius:14px;font:14px sans-serif;pointer-events:none';document.body.append(e);setTimeout(()=>e.remove(),4000)}
+// botão ao lado do menu: só aparece fora da tela cheia
+const bt=document.createElement('button');bt.id='tc';bt.setAttribute('aria-label','Tela cheia');bt.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto;pointer-events:none"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>';
+bt.style.cssText='position:fixed;right:calc(56px + env(safe-area-inset-right,0px));top:calc(2px + env(safe-area-inset-top,0px));z-index:125;width:46px;height:42px;padding:0;margin:0;border:2px solid #c9a44c;border-radius:12px;background:#4a1630;color:#f6e7c1';
+const mostra=()=>{bt.hidden=!!document.fullscreenElement;bt.style.display=bt.hidden?'none':'block'};
+bt.onclick=async()=>{armado=0;if(!await entra())return avisa();try{await o?.lock?.('landscape')}catch(e){}};document.body.append(bt);mostra();
+// instalar ou trocar de app derruba a tela cheia: o próximo toque no jogo a traz de volta
+A.arma=()=>{if(A.auto&&toque&&!document.fullscreenElement)armado=1};
+let tinha=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)tinha=!!document.fullscreenElement;else if(tinha)setTimeout(A.arma,400)});addEventListener('appinstalled',()=>A.arma());
 if(A.auto&&toque&&deitado())armado=1;
 A.muda=()=>{A.auto^=1;guarda('coroa_tc',A.auto);armado=0};return A})();
 // ===== Botão de instalar (some depois de instalado ou se fechar) =====
 SITE.pronto=()=>{if(document.getElementById('inst')||matchMedia('(display-mode:fullscreen),(display-mode:standalone)').matches)return;const d=document.createElement('div');d.id='inst';d.style.cssText='position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:140;display:flex;gap:6px;white-space:nowrap';
 const b=(t,f)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;x.style.cssText='padding:12px 18px;border-radius:22px;border:2px solid #c9a44c;background:#4a1630;color:#f6e7c1;font:15px sans-serif';d.append(x)};
-b('Instalar na tela inicial',async()=>{const p=SITE.pedido;SITE.pedido=null;d.remove();if(p){p.prompt();await p.userChoice}});b('Agora não',()=>d.remove());document.body.append(d)};if(SITE.pedido)SITE.pronto();
+b('Instalar na tela inicial',async()=>{const p=SITE.pedido;SITE.pedido=null;d.remove();if(p){p.prompt();await p.userChoice;setTimeout(TELACHEIA.arma,300)}});b('Agora não',()=>d.remove());document.body.append(d)};if(SITE.pedido)SITE.pronto();
 // ===== Painel de teste (só nesta cópia). No modo de teste nada é gravado. =====
 (()=>{const bt=document.createElement('button');bt.textContent='🧪 Teste 3D';bt.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top,0px));z-index:120;padding:8px 12px;border-radius:18px;border:2px solid #c9a44c;background:#4a1630;color:#f6e7c1;font:14px sans-serif';
 const pn=document.createElement('div');pn.style.cssText='position:fixed;inset:0;z-index:119;background:#15102af2;color:#f6e7c1;overflow:auto;padding:52px 12px 24px;display:none;text-align:center;font:14px sans-serif';document.body.append(pn,bt);
