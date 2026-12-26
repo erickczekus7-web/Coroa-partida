@@ -1,0 +1,28 @@
+{
+ "versao": "2026.12.26-1",
+ "arquivos": {
+  "icones/192.png": "6248ae15d3ff",
+  "icones/512.png": "a6cbf7be53ac",
+  "lib/GLTFLoader.js": "5c15967ba830",
+  "lib/three.min.js": "9274bbcec8d9",
+  "modelos/arenas/0.glb": "73f4bb967d2b",
+  "modelos/arenas/1.glb": "5b8994a7bb12",
+  "modelos/arenas/2.glb": "d9d82d2752b3",
+  "modelos/arenas/3.glb": "97bd1c729a5b",
+  "modelos/criaturas/000.glb": "992f74090797",
+  "modelos/criaturas/000_b.glb": "b861434bf727",
+  "modelos/criaturas/000_l.glb": "01a3b43beb81",
+  "modelos/criaturas/000_m.glb": "065525345847",
+  "modelos/criaturas/002.glb": "251ffb01ea1d",
+  "modelos/criaturas/002_l.glb": "7fa7982abd57",
+  "modelos/criaturas/005.glb": "6e37106379a2",
+  "modelos/criaturas/005_l.glb": "95fe516fa68b",
+  "modelos/criaturas/006.glb": "63382087e7fd",
+  "modelos/criaturas/006_l.glb": "5c1f74ef1560",
+  "modelos/criaturas/007.glb": "77b549f0645f",
+  "modelos/criaturas/007_l.glb": "c00e349498ca",
+  "modelos/criaturas/008.glb": "1775f904f716",
+  "modelos/criaturas/008_l.glb": "ab0f9a565fde",
+  "manifest.webmanifest": "dc3321e5456f"
+ }
+}
