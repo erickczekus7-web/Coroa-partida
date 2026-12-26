@@ -8,7 +8,8 @@ pz=SP['pose'];POSE={1:qe('x',3.4*pz),2:qe('x',-3.0*pz)}
 for a_,b_,sx in((4,5,-1),(6,7,1)):q=qm(qe('z',sx*13*pz),qe('x',-38*pz));POSE[a_]=q;POSE[b_]=qm(inv(q),qe('x',-3*pz))
 for a_,b_,sx in((8,9,-1),(10,11,1)):q=qm(qe('z',sx*9*pz),qe('x',26*pz));POSE[a_]=q;POSE[b_]=qm(inv(q),qe('x',-3*pz))
 DESCE=V([0,-.0275*pz,0])
-if MOR:POSE={1:qe('x',7.),2:qe('x',-8.),4:qm(qe('z',-14.),qe('x',-8.)),6:qm(qe('z',14.),qe('x',-8.)),5:qe('x',-16.),7:qe('x',-16.)}
+if ESP in MED:POSE=PZ3()
+elif MOR:POSE={1:qe('x',7.),2:qe('x',-8.),4:qm(qe('z',-14.),qe('x',-8.)),6:qm(qe('z',14.),qe('x',-8.)),5:qe('x',-16.),7:qe('x',-16.)}
 NOS=[dict(n) for n in j['nodes']];JI=list(j['skins'][0]['joints']);pv={}
 for nome,pai,piv,tipo,dd in NOVOS:
     k=len(JI);pp=V([0,.42,0]) if pai==1 else pv[pai];pv[k]=V(piv,float);NOS.append(dict(name=nome,translation=[float(x) for x in pv[k]-pp]));no=len(NOS)-1;JI.append(no);p_=JI[pai];NOS[p_]=dict(NOS[p_]);NOS[p_]['children']=list(NOS[p_].get('children',[]))+[no]

@@ -3,7 +3,7 @@ FG=Pc();TF=Pc();CQ=Pc();FR=NPEL/34000;NOVOS=[] # NOVOS: (nome, pai, pivô, tipo,
 def pal(cs_,u):
     u=np.clip(u,0,1)*(len(cs_)-1);i=np.minimum(u.astype(int),len(cs_)-2);t=(u-i)[:,None];A=V([hx(c) for c in cs_]);return A[i]*(1-t)+A[i+1]*t
 CHC=('ff6a14','ffb42c','ffe05a','ffc83c','ff8a1c')
-def chama(base,dr,L,R,W,n=3):
+def chama(base,dr,L,R,W,n=3,CHC=CHC):
     base=V(base,float);dr=nz(V(dr,float));lado=nz(np.cross(dr,V([.3,.1,.9])));o2=np.cross(dr,lado)
     for k in range(n):
         a=k*2.4+rng.random();lz=lado*np.cos(a)+o2*np.sin(a);l=L*(1 if k==0 else rng.uniform(.5,.75));q=R*(1 if k==0 else .7);b=base+lz*R*(0 if k==0 else .55)
@@ -62,24 +62,27 @@ if SP['juba']==2:
     d=nz(rd*(.95-.35*ba)[:,None]+V([0,-1,.10])*(.75*ba)[:,None]+V([0,-.10,-1])*(.62-.42*fr-.30*ba)[:,None]+nn*.25)
     k=np.clip(fr*.9+rng.normal(0,.16,m),0,1);c0_=pal(('7c160a','b83410','e8861e'),k*.8);c1_=pal(('d8481a','f28a22','ffc44a'),np.clip(k+rng.normal(.05,.12,m),0,1))
     mechas(p,nn,d,(.165-.030*fr+.020*ba)*rng.uniform(.6,1.25,m),rng.uniform(.010,.0165,m)*ESPES**.7,(.42+.15*fr)*rng.uniform(.6,1.3,m),c0_,c1_,pesos(p),.86+.18*rng.random(m),seg=4,junta=16,cai=.20,sol=.11)
-if ESP=='aurelion':
+ASP=dict(aurelion=dict(A=((.075,.560,.045),(.235,.800,-.055),(.345,1.010,-.115)),k=1.,da=0,ver=('ef8a24','e4561c','b8241a','8e1414'),our=('ffc24e','f59a2c','e4601e'),mi=('ffd470','f7ac38','ee7a22'),br=('d98a2c','f0a63a')),
+ zefirin=dict(A=((.040,.520,-.055),(.165,.690,-.120),(.240,.850,-.155)),k=.66,da=-4,ver=('6a4ac8','4a62e0','4aa8ee','a4ecfc'),our=('8a5cd8','5c5ce0','58a8f0'),mi=('a87ae6','7a62e0','5a86ec'),br=('5a48b8','7a5ad0')),
+ aerolin=dict(A=((.050,.725,-.065),(.250,.900,-.140),(.370,.860,-.190)),k=.92,da=-60,ver=('3a2a98','3c56d0','3aa0dc','a8f0f4'),our=('6a3ac0','4a48c8','3a8ad8'),mi=('8a4ad0','6248c8','3f78d8'),br=('3a2c80','5a40a8'))).get(ESP)
+if ASP:
     for e_,sx in enumerate((-1,1)):
-        A=[espelha(q,sx) for q in((.075,.560,.045),(.235,.800,-.055),(.345,1.010,-.115))];b0=15+2*e_;NOVOS.append((f'asa{e_}a',1,A[0],'asa',(sx,0)));NOVOS.append((f'asa{e_}b',b0,A[1],'asa',(sx,1)))
+        A=[espelha(q,sx) for q in ASP['A']];b0=15+2*e_;NOVOS.append((f'asa{e_}a',1,A[0],'asa',(sx,0)));NOVOS.append((f'asa{e_}b',b0,A[1],'asa',(sx,1)))
         def wa(X):t=ss(-.05,.05,(X-A[1])@nz(A[2]-A[0]));W=np.zeros((len(X),NJ));W[:,b0]=1-t;W[:,b0+1]=t;return W
-        TF.add(*tubo([A[0]-V([sx*.03,.03,0]),A[0],A[1],A[2]],lambda u:.030*(1-.5*u),lambda u,v,X:pal(('d98a2c','f0a63a'),ruido(X,60.)),wa,18,13));nw=nz(V([0,.16,1.]))
+        TF.add(*tubo([A[0]-V([sx*.03,.03,0]),A[0],A[1],A[2]],lambda u:.030*ASP['k']*(1-.5*u),lambda u,v,X:pal(ASP['br'],ruido(X,60.)),wa,18,13));nw=nz(V([0,.16,1.]))
         def pena(raiz,dr,L,W_,cs_,bw,desl):
-            dr=nz(dr);lat=nz(np.cross(nw,dr));nn=np.cross(dr,lat)
+            L=L*ASP['k'];W_=W_*ASP['k'];desl=desl*ASP['k'];dr=nz(dr);lat=nz(np.cross(nw,dr));nn=np.cross(dr,lat)
             def f(u,v):
                 x=(v*2-1);w=W_*np.sin(np.pi*np.clip(.10+.90*u,0,1)**.72)**.55;X=raiz+nw*desl+np.outer(u*L,dr)+np.outer(x*w,lat)-np.outer((x*x*w*.35)+u*u*L*.10,nn)*1.+np.outer(-u*u*L*.07*sx,lat)
-                g=pal(cs_,u**1.1+.05*np.abs(x));g=g*(1-.20*(.5+.5*np.sin(u*95-np.abs(x)*9)))[:,None]*(1-.22*ss(.55,1,np.abs(x)))[:,None];r_=ss(.13,.03,np.abs(x))*ss(1,.7,u);return X,np.clip(g*(1-r_[:,None]*.6)+hx('ffe2a0')*(r_*.6)[:,None],0,1)
+                g=pal(cs_,u**1.1+.05*np.abs(x));g=g*(1-.20*(.5+.5*np.sin(u*95-np.abs(x)*9)))[:,None]*(1-.22*ss(.55,1,np.abs(x)))[:,None];r_=ss(.13,.03,np.abs(x))*ss(1,.7,u);return X,np.clip(g*(1-r_[:,None]*.6)+hx('ffe2a0' if ESP=='aurelion' else 'd8f4ff')*(r_*.6)[:,None],0,1)
             TF.add(*grade(f,15,9,lambda X:np.tile(bw,(len(X),1)),fech=False))
-        ang=lambda g:V([np.cos(np.radians(g))*sx,np.sin(np.radians(g)),-.16]);w1=lambda t:(lambda W:W/W.sum())(np.eye(NJ)[b0]*(1-t)+np.eye(NJ)[b0+1]*t)
-        ver=('ef8a24','e4561c','b8241a','8e1414');our=('ffc24e','f59a2c','e4601e')
+        ang=lambda g:V([np.cos(np.radians(g+ASP['da']))*sx,np.sin(np.radians(g+ASP['da'])),-.16]);w1=lambda t:(lambda W:W/W.sum())(np.eye(NJ)[b0]*(1-t)+np.eye(NJ)[b0+1]*t)
+        ver=ASP['ver'];our=ASP['our']
         for i_ in range(11):t=i_/10;pena(A[1]*(1-t)+A[2]*t,ang(2+82*t),.33+.19*np.sin(t*2.2),.034,ver,w1(.35+.65*t),-.012-.0015*i_)
         for i_ in range(9):t=i_/8;pena(A[0]*(1-t)+A[1]*t,ang(-52+54*t),.20+.13*t,.036,ver,w1(.3*t),-.010-.0015*i_)
         for lado_ in(1,-1):
             for i_ in range(14):t=i_/13;q=(A[0]*(1-2*t)+A[1]*2*t) if t<.5 else A[1]*(2-2*t)+A[2]*(2*t-1);pena(q-nz(ang(-48+126*t))*.03,ang(-48+126*t),.22+.08*t,.032,our,w1(t),lado_*.014)
-            for i_ in range(13):t=i_/12;q=(A[0]*(1-2*t)+A[1]*2*t) if t<.5 else A[1]*(2-2*t)+A[2]*(2*t-1);pena(q-nz(ang(-40+116*t))*.045,ang(-40+116*t),.15+.03*t,.029,('ffd470','f7ac38','ee7a22'),w1(t),lado_*.026)
+            for i_ in range(13):t=i_/12;q=(A[0]*(1-2*t)+A[1]*2*t) if t<.5 else A[1]*(2-2*t)+A[2]*(2*t-1);pena(q-nz(ang(-40+116*t))*.045,ang(-40+116*t),.15+.03*t,.029,ASP['mi'],w1(t),lado_*.026)
 if TF.L:TF.fim(1)
 if CQ.L:CQ.fim(7)
 if FG.L:FG.fim(6)

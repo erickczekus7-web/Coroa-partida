@@ -1,5 +1,5 @@
 {
- "versao": "2026.12.26-11",
+ "versao": "2026.12.26-12",
  "arquivos": {
   "icones/192.png": "6248ae15d3ff",
   "icones/512.png": "a6cbf7be53ac",
@@ -53,6 +53,26 @@
   "modelos/criaturas/010_b.glb": "151c78ccbac4",
   "modelos/criaturas/010_l.glb": "e350e750a61d",
   "modelos/criaturas/010_m.glb": "998c90a0c930",
+  "modelos/criaturas/011.glb": "026a62a403d6",
+  "modelos/criaturas/011_b.glb": "f21dd47571c2",
+  "modelos/criaturas/011_l.glb": "a712536a93f9",
+  "modelos/criaturas/011_m.glb": "966fdf63e7bf",
+  "modelos/criaturas/012.glb": "7a7fdb82654a",
+  "modelos/criaturas/012_b.glb": "667bb6dcffc2",
+  "modelos/criaturas/012_l.glb": "18db0433301a",
+  "modelos/criaturas/012_m.glb": "0403c8923290",
+  "modelos/criaturas/013.glb": "f34acb83d811",
+  "modelos/criaturas/013_b.glb": "a413a72434b7",
+  "modelos/criaturas/013_l.glb": "0c0ce8b8fe7a",
+  "modelos/criaturas/013_m.glb": "a5da008a1453",
+  "modelos/criaturas/014.glb": "809932089fa3",
+  "modelos/criaturas/014_b.glb": "f07de55faca1",
+  "modelos/criaturas/014_l.glb": "b6bfa2632abc",
+  "modelos/criaturas/014_m.glb": "37be785875b3",
+  "modelos/criaturas/015.glb": "3eb395c89397",
+  "modelos/criaturas/015_b.glb": "fb154c7ed413",
+  "modelos/criaturas/015_l.glb": "8bab8bffdddd",
+  "modelos/criaturas/015_m.glb": "0ca990b859d5",
   "manifest.webmanifest": "dc3321e5456f"
  }
 }

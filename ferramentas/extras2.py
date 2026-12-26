@@ -86,7 +86,7 @@ if CER:
             cv_=CubicSpline([0,.35,.7,1],V([(0,.535,-.290),(0,.530,-.400),(0,.400,-.490),(0,.215,-.520)]))
             for k in range(int(80+50*(DET>.5))):
                 u=rng.random()**.85;a=rng.random()*2*np.pi;t=nz(cv_(u,1));lt=V([1.,0,0]);up=np.cross(lt,t);o=lt*np.cos(a)+up*np.sin(a);rd=.030*(1-.35*u);W=np.zeros(NJ);bb=float(ss(.2,.6,np.array(u)));W[15]=1-bb;W[16]=bb;folha(cv_(u)+o*rd,t+o*.42,o,rng.uniform(.075,.120)*(1-.25*u),rng.uniform(.022,.032),(VD,VC,VD,('2c6a2c','5a9a34','a8c84a'))[k%4],W)
-if MOR:
+if MOR and ESP not in MED:
     # gola vermelha
     cg=V([0,.600,.022]);m=int(5200*FR**.75);g=rng.random(m)*2*np.pi;h_=rng.random(m);o=np.stack([np.sin(g),0*g,np.cos(g)],1);p=cg+o*V([.084,0,.080])+np.stack([0*g,.050-.080*h_,0*g],1);nn=nz(o+V([0,.35,0]));al=rng.uniform(.6,1.25,m)
     WG=np.zeros((m,NJ));WG[:,2]=ss(.7,.1,h_);WG[:,1]=1-WG[:,2];atras=ss(.2,-.7,o[:,2]);d=nz(o*.95+V([0,-1.,0])*(.85-1.05*atras)[:,None]+V([0,.0,-.35])*atras[:,None])
@@ -137,6 +137,7 @@ if MOR:
             m0=MAO*V([sx,1,1])+V([0,-.012,.012]);LN=[m0+V([sx*.010,.070,-.030]),m0,m0+V([sx*.050,-.100,.060]),m0+V([sx*.052,-.215,.150]),m0+V([sx*.004,-.268,.262])];cl_=CubicSpline(np.linspace(0,1,5),V(LN))
             def lam(u,v):t=.16+.84*u;X=cl_(t);tg=nz(cl_(t,1));lt=nz(np.cross(tg,V([sx*1.,0,.2])));nn=np.cross(tg,lt);w=.0215*np.sin(np.pi*np.clip(.18+.82*u,0,1))**.6;ph=v*2*np.pi;Y=X+(np.cos(ph)*w)[:,None]*lt+(np.sin(ph)*w*.24)[:,None]*nn;return Y,pal(('b09a78','ece2c8','fffaf0'),.35+.65*np.abs(np.cos(ph))*ss(0,.4,u))
             GR.add(*grade(lam,26,15,i5));MD.add(*tubo([cl_(t) for t in(0,.08,.16,.20)],lambda u:.0105+0*u,CO,i5,12,11))
+if ESP in MED:exec(open('extras3.py').read())
 if GR.L:GR.fim(2)
 if MB.L:MB.fim(1)
 if MD.L:MD.fim(2)
