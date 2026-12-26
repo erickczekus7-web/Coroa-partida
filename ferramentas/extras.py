@@ -62,7 +62,7 @@ if SP['juba']==2:
     d=nz(rd*(.95-.35*ba)[:,None]+V([0,-1,.10])*(.75*ba)[:,None]+V([0,-.10,-1])*(.62-.42*fr-.30*ba)[:,None]+nn*.25)
     k=np.clip(fr*.9+rng.normal(0,.16,m),0,1);c0_=pal(('7c160a','b83410','e8861e'),k*.8);c1_=pal(('d8481a','f28a22','ffc44a'),np.clip(k+rng.normal(.05,.12,m),0,1))
     mechas(p,nn,d,(.165-.030*fr+.020*ba)*rng.uniform(.6,1.25,m),rng.uniform(.010,.0165,m)*ESPES**.7,(.42+.15*fr)*rng.uniform(.6,1.3,m),c0_,c1_,pesos(p),.86+.18*rng.random(m),seg=4,junta=16,cai=.20,sol=.11)
-if SP['asas']:
+if ESP=='aurelion':
     for e_,sx in enumerate((-1,1)):
         A=[espelha(q,sx) for q in((.075,.560,.045),(.235,.800,-.055),(.345,1.010,-.115))];b0=15+2*e_;NOVOS.append((f'asa{e_}a',1,A[0],'asa',(sx,0)));NOVOS.append((f'asa{e_}b',b0,A[1],'asa',(sx,1)))
         def wa(X):t=ss(-.05,.05,(X-A[1])@nz(A[2]-A[0]));W=np.zeros((len(X),NJ));W[:,b0]=1-t;W[:,b0+1]=t;return W

@@ -1,4 +1,4 @@
-# uso: python3 esculpe.py saida.glb VOXEL TEXTURA MECHAS ESPESSURA ESPECIE ; tudo.sh gera as seis nas quatro qualidades ; orig.glb = 000_esqueleto.glb
+# uso: python3 esculpe.py saida.glb VOXEL TEXTURA MECHAS ESPESSURA ESPECIE ; tudo.sh [numeros] gera nas quatro qualidades ; orig.glb = 000_esqueleto.glb
 import numpy as np,json,struct,sys,cv2,xatlas,time
 from numba import njit,prange
 from scipy.spatial import cKDTree
@@ -14,8 +14,13 @@ SP=dict(fam='fel',KH=1.27,SH=(0,-.052,-.004),gp=1.,gt=1.,ore='red',ORC=(.119,.80
  aurelion=dict(KH=1.10,SH=(0,-.010,.010),gp=1.12,gt=1.10,ORC=(.112,.800,.350),ORR=(.046,.048,.022),pose=.25,juba=2,asas=1,man=0),
  faiscote=dict(fam='rap',KH=1.24,SH=(0,-.045,-.004),gp=.80,gt=.92,ore='pont',ORC=(.086,.835,.325),ORR=(.052,.108,.022),rab=3,tornoz=1,pose=.8),
  brasara=dict(fam='rap',KH=1.06,SH=(0,-.020,.006),gp=.74,gt=.90,ore='pont',ORC=(.080,.832,.325),ORR=(.047,.108,.021),rab=5,pose=.55),
+ verdanta=dict(fam='cer',KH=.84,SH=(0,.152,-.010),gp=1.,ore='pont',ORC=(.128,.768,.318),ORR=(.034,.100,.021),OZ=-56,rab=1,pose=0.,man=1),
+ florantia=dict(fam='cer',KH=.78,SH=(0,.212,-.014),gp=.94,ore='pont',ORC=(.128,.735,.322),ORR=(.034,.108,.021),OZ=-106,rab=5,pose=0.,man=1),
+ brotelha=dict(fam='cer',KH=1.18,SH=(0,.075,-.020),gp=1.16,ore='pont',ORC=(.138,.785,.318),ORR=(.044,.104,.022),OZ=-50,rab=1,pose=0.,man=1),
+ vespero=dict(fam='mor',KH=1.36,SH=(0,.090,-.310),ore='pont',ORC=(.100,.868,.330),ORR=(.068,.150,.022),OZ=-24,pose=0.,asas=1),
+ umbrix=dict(fam='mor',KH=1.14,SH=(0,.080,-.300),ore='pont',ORC=(.102,.862,.330),ORR=(.060,.150,.021),OZ=-27,pose=0.,asas=1),
  kyubara=dict(fam='rap',KH=.96,SH=(0,.045,-.010),gp=.72,gt=.90,ore='pont',ORC=(.076,.832,.325),ORR=(.044,.110,.020),rab=9,tornoz=1,pose=0.))[ESP])
-RAP=SP['fam']=='rap';GX=.74 if RAP and ESP!='faiscote' else .84 if RAP else 1.04 if ESP=='aurelion' else 1.;NRB=SP['rab'];NJ=15+2*NRB+4*SP['asas'];gp,gt=SP['gp'],SP['gt']
+CER=SP['fam']=='cer';MOR=SP['fam']=='mor';RAP=SP['fam']!='fel';PERN={'verdanta':.17,'florantia':.30,'brotelha':.13}.get(ESP,0);GX=.74 if RAP and ESP!='faiscote' else .84 if RAP else 1.04 if ESP=='aurelion' else 1.;NRB=SP['rab'];NJ=15+2*NRB+4*SP['asas'];gp,gt=SP['gp'],SP['gt']
 DET=1 if VOX<.008 else .68 if VOX<.012 else .48;dt=lambda n:n if DET==1 else max(6,int(n*DET)+1)
 rng=np.random.default_rng(7);t0=time.time()
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
@@ -31,20 +36,20 @@ def un(a,b,k):h=np.maximum(k-np.abs(a-b),0)/k;return np.minimum(a,b)-h*h*k/4
 def tira(a,b,k):return -un(-a,b,k)
 def rot(ax,g):
     g=np.radians(g);c,s=np.cos(g),np.sin(g);return {'x':V([[1,0,0],[0,c,-s],[0,s,c]]),'y':V([[c,0,s],[0,1,0],[-s,0,c]]),'z':V([[c,-s,0],[s,c,0],[0,0,1]])}[ax]
-RO=rot('y',28)@rot('z',-24)@rot('x',-8) if SP['ore']=='red' else rot('y',22)@rot('z',-24 if RAP else -30)@rot('x',-6);OR=V(SP['ORC'])
-RA=rot('y',14)@rot('z',20);OA=V([.0690,.6995,.478]) if not RAP else V([.0680,.7000,.468]);OLHO=V([.0630,.6985,.4465]) if not RAP else V([.0605,.6990,.4300]);RO_=.0400;OE=(.0335,.0195,.05) if not RAP else {'faiscote':(.0315,.0275,.05),'brasara':(.0315,.0225,.05),'kyubara':(.0325,.0155,.05)}[ESP]
+RO=rot('y',28)@rot('z',-24)@rot('x',-8) if SP['ore']=='red' else rot('y',22)@rot('z',SP.get('OZ',-24 if RAP else -30))@rot('x',-6);OR=V(SP['ORC'])
+RA=rot('y',14)@rot('z',20);OA=V([.0690,.6995,.478]) if not RAP else V([.0680,.7000,.468]);OLHO=V([.0630,.6985,.4465]) if not RAP else V([.0605,.6990,.4300]);RO_=.0400;OE=(.0335,.0195,.05) if not RAP else {'verdanta':(.0290,.0235,.05),'florantia':(.0290,.0185,.05),'brotelha':(.0350,.0320,.05),'vespero':(.0340,.0305,.05),'umbrix':(.0330,.0185,.05),'faiscote':(.0315,.0275,.05),'brasara':(.0315,.0225,.05),'kyubara':(.0325,.0155,.05)}[ESP]
 KH=SP['KH'];C0=V([0,.655,.31]);SH=V(SP['SH'])
 Tf=lambda p:C0+(p-C0)*KH+SH
 Ti=lambda p:C0+(p-SH-C0)/KH
 def osd(q,g=0.):
     a,b,c=SP['ORR']
     if SP['ore']=='red':return elip(q,OR,(a+g,b+g,c+g*2),RO)
-    q=(q-V(OR,'f4'))@RO.astype('f4');t=np.clip((q[...,1]+.6*b)/(1.6*b),0,1);w=(a+g)*(1-t**1.7)+.003;z=(c+g)*(1-.6*t)+.002
+    q=(q-V(OR,'f4'))@RO.astype('f4');t=np.clip((q[...,1]+.6*b)/(1.6*b),0,1);w=((a+g)*(1-t**1.7) if not CER else (a+g)*np.maximum(np.sin(np.pi*np.clip(.16+.84*t,0,1)**1.15),0)**.85)+.003;z=(c+g)*(1-.6*t)+.002
     return np.maximum((np.sqrt((q[...,0]/w)**2+(q[...,2]/z)**2)-1)*np.minimum(w,z)*.9,np.maximum(q[...,1]-b-g,-.75*b-q[...,1]))
 def ocd(q,g=0.):
     a,b,c=SP['ORR']
     if SP['ore']=='red':return elip(q,OR+RO@V([0,.004,.026-g*.3]),(a*.73+g*.0,b*.75,c*.93+g*.2),RO)
-    q=(q-V(OR,'f4')-(RO@V([0,-.002,c*1.05])).astype('f4'))@RO.astype('f4');t=np.clip((q[...,1]+.6*b)/(1.6*b),0,1);w=(a*.74+g)*(1-t**1.7)+.0015;z=c*1.05+g
+    q=(q-V(OR,'f4')-(RO@V([0,-.002,c*1.05])).astype('f4'))@RO.astype('f4');t=np.clip((q[...,1]+.6*b)/(1.6*b),0,1);w=((a*.74+g)*(1-t**1.7) if not CER else (a*.74+g)*np.maximum(np.sin(np.pi*np.clip(.14+.86*t,0,1)**1.15),0)**.85)+.0015;z=c*1.05+g
     return np.maximum((np.sqrt((q[...,0]/w)**2+(q[...,2]/z)**2)-1)*np.minimum(w,z)*.9,np.maximum(q[...,1]-b*.86,-.5*b-q[...,1]))
 def sdf(p):
     p=p.astype('f4').copy();p[...,0]=np.abs(p[...,0]);return un(sdc(p),sdh(Ti(p).astype('f4'))*KH,.05).astype('f4')
@@ -81,7 +86,8 @@ def sdh(p):
     m=elip(p,(0,.586,.496),(.046,.026,.075));h=tira(h,m,.012)
     jw=elip(p,(0,.553,.462),(.048,.023,.060),rot('x',9));jw=un(jw,elip(p,(0,.548,.498),(.030,.020,.022)),.02);jw=tira(jw,elip(p,(0,.577,.475),(.034,.02,.058)),.008)
     jw=un(jw,caps(p,(.030,.560,.440),(.050,.598,.365),.024,.040),.03);jw=un(jw,caps(p,(0,.553,.430),(0,.585,.350),.028,.050),.03);return un(h,jw,.022)
-lo,hi=V([-.30,-.02,-.4]),V([.30,1.04,.70]);n=np.ceil((hi-lo)/VOX).astype(int);ax=[lo[i]+np.arange(n[i])*VOX for i in range(3)]
+exec(open('fam_a.py').read())
+lo,hi=V([-.30,-.02,-.4]),V([.30,1.30,.70]);n=np.ceil((hi-lo)/VOX).astype(int);ax=[lo[i]+np.arange(n[i])*VOX for i in range(3)]
 G=np.stack(np.meshgrid(*ax,indexing='ij'),-1).astype('f4');D=np.concatenate([sdf(G[i:i+16]) for i in range(0,len(G),16)]);del G
 P,I,_,_=marching_cubes(D,0,spacing=(VOX,)*3);P=(P+lo).astype('f8');P[:,1]=np.maximum(P[:,1],0)
 def norm(p,e=.0015):
@@ -116,9 +122,9 @@ def fluxo(p,n):
     e=orelha(hp)*wc;s=np.stack([sx*.5,1+z0,-.1+z0],1);f=f*(1-e)[:,None]+s*e[:,None]
     f=f-n*(f*n).sum(1,keepdims=True);return nz(f)
 def orelha(p):
-    q=p.copy();q[:,0]=np.abs(q[:,0]);return ss(.012,-.004,osd(q,.004))*ss(.765,.79,q[:,1])
+    q=p.copy();q[:,0]=np.abs(q[:,0]);return ss(.012,-.004,osd(q,.004))*(ss(.765,.79,q[:,1]) if not CER else ss(.088,.104,q[:,0]))
 def conc(p):
-    q=p.copy();q[:,0]=np.abs(q[:,0]);return ss(.012 if SP['ore']=='red' else .006,.001,ocd(q,.001))*ss(.765,.782,q[:,1])
+    q=p.copy();q[:,0]=np.abs(q[:,0]);return ss(.012 if SP['ore']=='red' else .006,.001,ocd(q,.001))*(ss(.765,.782,q[:,1]) if not CER else ss(.096,.110,q[:,0]))
 def olhod(p):
     q=p.copy();q[:,0]=np.abs(q[:,0]);return elip(q,OA,OE,RA)
 def bocad(p):return elip(p,(0,.582,.49),(.042,.0225,.068)) if not RAP else elip(p,(0,.6185,.522),(.040,.0085,.052))
@@ -158,7 +164,7 @@ man=V(man);MT=cKDTree(man[:,:3])
 hx=lambda s:V([int(s[i:i+2],16) for i in(0,2,4)])/255.
 def cor(p,n,fl):
     wc=wcab(p);a=corz(p,n,0);b=corz(Ti(p),n,1);return tuple(x*(1-wc if x.ndim==1 else (1-wc)[:,None])+y*(wc if y.ndim==1 else wc[:,None]) for x,y in zip(a,b))
-PAL=dict(solvexa=('d98a35','b2601f','eaa651','f3dcb2'),solvarion=('d39043','a5602a','e6ab5e','f0dab0'),aurelion=('e0922c','b8651a','f3b24a','f7dba0'),faiscote=('e2561a','b52a10','f58a2e','f8d8a4'),brasara=('ea6a1e','c03c12','f7962f','fbe0b0'),kyubara=('d8421a','a81f10','ec6a22','fbe9cc')).get(ESP)
+PAL=dict(verdanta=('5f8f34','3f7030','94b84a','f1e3b8'),florantia=('86ac48','5f9040','b8cf6a','f8e8c8'),brotelha=('86b64a','5f9a3e','b6d66a','f6e8bc'),vespero=('3f2c88','2b1d5e','5c42aa','b094d2'),umbrix=('2a1f5c','1c1542','41317e','9a7ebc'),solvexa=('d98a35','b2601f','eaa651','f3dcb2'),solvarion=('d39043','a5602a','e6ab5e','f0dab0'),aurelion=('e0922c','b8651a','f3b24a','f7dba0'),faiscote=('e2561a','b52a10','f58a2e','f8d8a4'),brasara=('ea6a1e','c03c12','f7962f','fbe0b0'),kyubara=('d8421a','a81f10','ec6a22','fbe9cc')).get(ESP)
 def brilho(p,cabz):
     """desenhos que brilham no flanco das raposas"""
     if not RAP or cabz:return np.zeros(len(p))
@@ -214,6 +220,7 @@ def oclusao(p,n):
     a=np.zeros(len(p))
     for h,w in((.012,.25),(.03,.35),(.07,.4)):a+=w*np.clip(sdf(p+n*h)/h,0,1)
     return .42+.58*np.clip(a*1.15,0,1)
+exec(open('fam_b.py').read())
 # ---------- textura ----------
 at=xatlas.Atlas();wc_=wcab(P);esc_=1+.75*wc_*ss(.33,.45,Ti(P)[:,2])+.0;PA=P*(1-wc_)[:,None]+Tf(C0+(Ti(P)-C0)*esc_[:,None])*wc_[:,None]
 at.add_mesh(PA.astype('f4'),I.astype('u4'),N.astype('f4'));co=xatlas.ChartOptions();co.max_iterations=1;po=xatlas.PackOptions();po.resolution=TEX;po.padding=4;po.bilinear=True;po.bruteForce=False
@@ -282,18 +289,20 @@ if NPEL:
     L=L+.040*bj+.044*pe*ss(.41,.37,ce[:,2])+.006*pe+.030*top+.014*nuca+.012*cot+.012*bar;oe=orelha(hc)*wc;oc_=conc(hc)*wc;L=np.where(oe>.3,.010,L);L=np.where(oc_>.5,.030,L)
     dens=ar*(1+1.6*np.maximum(bj,pe)+1.2*cabe+3*top+.8*oe);dens*=(olhod(hc)>.0065)|(hc[:,2]<.42)|(wc<.5);dens*=~((bocad(hc)<.007)&(hc[:,2]>.42)&(wc>.5));dens*=ce[:,1]>.03*GX
     dens*=(np.linalg.norm(hc-V([0,.66-.005*RAP,.545+.038*RAP]),axis=1)>.022)|(wc<.5);dens*=1+1.3*wc*(hc[:,2]>.43);dens*=1-.92*np.maximum(brilho(cw,0)*(wc<.5),0);dens*=np.where(oc_>.5,ss(-.012,-.045,(np.abs(hc[:,0])-OR[0])),1)
+    exec(open('fam_c.py').read())
     f=rng.choice(len(I),NPEL,p=dens/dens.sum());u=rng.random((NPEL,2));fl=u.sum(1)>1;u[fl]=1-u[fl];p=P[I[f,0]]+(P[I[f,1]]-P[I[f,0]])*u[:,:1]+(P[I[f,2]]-P[I[f,0]])*u[:,1:]
     nn=norm(p);d=fluxo(p,nn);wp=wcab(p);oo=conc(Ti(p))*wp>.5
     fino=(Ti(p)[:,2]>.44)&(wp>.5)
     len_=L[f]*1.18*rng.uniform(.78,1.2,NPEL);wd=np.where(fino,rng.uniform(.0026,.0042,NPEL),rng.uniform(.0044,.0074,NPEL))*ESPES*np.clip(len_/.018,.6,1.35)**.5
     lift=np.where((L[f]>.026)&(wp>.5),.52,np.where(L[f]>.03,.30,.17))*rng.uniform(.5,1.4,NPEL)
-    c,_,_,_=cor(p,nn,d);c=np.where(oo[:,None],hx('ecd2a4'),c)
+    c,_,_,_=cor(p,nn,d);c=np.where(oo[:,None],hx('ecd2a4' if not MOR else PAL[1]),c)
     mechas(p,nn,d,len_,wd,lift,c,c,pesos(p),oclusao(p,nn)**.7,oo)
 # ---------- peças: olhos, nariz, dentes, garras, bigodes, cauda, pulseiras ----------
 class Pc:
     def __init__(s):s.L=[]
     def add(s,P,N,C,W,I,cab=0):s.L.append((Tf(P) if cab else P,N,C,W,I))
     def fim(s,mat):
+        if not s.L:return
         o=0;A=[[],[],[],[],[]]
         for P,N,C,W,I in s.L:
             for k,x in enumerate((P,N,C,W,I+o)):A[k].append(x)
@@ -310,7 +319,7 @@ def grade(f,nu,nv,W,fech=True):
     if ((X-m)*n).sum()<0:n=-n;T=T[:,::-1]
     return X,n,C,W(X) if callable(W) else osso(W,len(X)),T
 # olhos: íris laranja-avermelhada, pupila em fenda, brilho
-OL=Pc();PC=Pc();MT_=Pc();IR=('f08a1c','b8300c') if not RAP else ('ffb020','c86a08');PUP=.115 if not RAP else {'faiscote':.24,'brasara':.17,'kyubara':.12}[ESP]
+OL=Pc();PC=Pc();MT_=Pc();IR=('f08a1c','b8300c') if not RAP else ('ffb020','c86a08');PUP=.115 if not RAP else {'verdanta':.30,'florantia':.24,'brotelha':.36,'vespero':.32,'umbrix':.16,'faiscote':.24,'brasara':.17,'kyubara':.12}[ESP]
 for sx in(-1,1):
     c=OLHO*V([sx,1,1]);dr=nz(V([sx*.16,-.04,1.]));e1=nz(np.cross([0,1,0],dr));e2=np.cross(dr,e1)
     def f(u,v):
@@ -336,8 +345,8 @@ if not RAP:
     # língua e dentes
     OL.add(*esf((0,.571,.476),(.025,.0085,.040),lambda X,q:np.tile(hx('b8505a'),(len(X),1))*(1-.35*ss(.004,.001,np.abs(X[:,0])))[:,None],3,16,25,rot('x',6)),1);OL.fim(3)
 else:
-    def cn2(X,q):c=np.tile(hx('2c1210'),(len(X),1));w=ss(.0045,.0025,np.hypot((np.abs(X[:,0])-.0080)*.8,X[:,1]-.6505));return c*(1-.8*w)[:,None]*(.85+.3*ruido(X,900.)[:,None])
-    OL.L=[];OL.add(*esf((0,.6535,.5785),(.0150,.0112,.0110),cn2,2,30,41,fn=fnar),1);OL.add(*esf((0,.6085,.496),(.0165,.0035,.042),lambda X,q:np.tile(hx('c0525c'),(len(X),1)),3,14,21,rot('x',-3)),1);OL.fim(3)
+    def cn2(X,q):c=np.tile(hx('2c1210'),(len(X),1));w=ss(.0045,.0025,np.hypot((np.abs(X[:,0])-.0080)*.8,X[:,1]-(.6505 if not CER else .640)));return c*(1-.8*w)[:,None]*(.85+.3*ruido(X,900.)[:,None])
+    OL.L=[];OL.add(*esf((0,.6535,.5785) if not(CER or MOR) else (0,.6415,.5745) if CER else (0,.6535,.5385),(.0150,.0112,.0110) if not CER else (.0205,.0145,.0110),cn2,2,30,41,fn=fnar),1);CER or OL.add(*esf((0,.6085,.496 if not MOR else .470),(.0165,.0035,.042),lambda X,q:np.tile(hx('c0525c'),(len(X),1)),3,14,21,rot('x',-3)),1);OL.fim(3)
 def tubo(pts,raio,corf,W,nu=20,nv=13,ach=1):
     pts=V(pts,float);from scipy.interpolate import CubicSpline;s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(pts,axis=0),axis=1))];s/=s[-1];cs=CubicSpline(s,pts)
     def f(u,v):
@@ -346,9 +355,10 @@ def tubo(pts,raio,corf,W,nu=20,nv=13,ach=1):
 gr=lambda a,b:lambda u,v,X:hx(a)*(1-u)[:,None]+hx(b)*u[:,None]
 con=lambda r:lambda u:r*np.sqrt(np.clip(1-u,0,1))*(1-.35*u)
 for sx in(-1,1):
-    if RAP:
-        PC.add(*tubo([(sx*.0135,.6285,.553),(sx*.0140,.6205,.5555),(sx*.0132,.6120,.5535)],con(.0034),gr('d9c08a','fffaf0'),2,12,9),1)
-        PC.add(*tubo([(sx*.0105,.6105,.545),(sx*.0108,.6165,.5465),(sx*.0103,.6225,.5455)],con(.0026),gr('d9c08a','fffaf0'),3,10,9),1)
+    if CER:pass
+    elif RAP:
+        DZ=-.036*MOR;PC.add(*tubo([(sx*.0135,.6285,.553+DZ),(sx*.0140,.6205,.5555+DZ),(sx*.0132,.6120,.5535+DZ)],con(.0034),gr('d9c08a','fffaf0'),2,12,9),1)
+        PC.add(*tubo([(sx*.0105,.6105,.545+DZ),(sx*.0108,.6165,.5465+DZ),(sx*.0103,.6225,.5455+DZ)],con(.0026),gr('d9c08a','fffaf0'),3,10,9),1)
     else:
         PC.add(*tubo([(sx*.0305,.613,.526),(sx*.0320,.590,.533),(sx*.0295,.566,.529)],con(.0078),gr('d9c08a','fffaf0'),2),1)
         PC.add(*tubo([(sx*.0225,.560,.505),(sx*.0238,.578,.510),(sx*.0225,.594,.509)],con(.0054),gr('d9c08a','fffaf0'),3),1)
@@ -356,11 +366,11 @@ for sx in(-1,1):
             PC.add(*tubo([(sx*(.004+k*.0068),.609,.541-k*.001),(sx*(.004+k*.0068),.6035,.542-k*.001),(sx*(.004+k*.0068),.598,.541-k*.001)],con(.0033),gr('dcc797','fffaf0'),2,8,9),1)
             PC.add(*tubo([(sx*(.0035+k*.0055),.560,.512),(sx*(.0035+k*.0055),.5665,.513),(sx*(.0035+k*.0055),.572,.512)],con(.0028),gr('dcc797','fffaf0'),3,8,9),1)
     # garras
-    for z,b in((.268,(5,7)),(-.165,(9,11))):
+    for z,b in((.268,(5,7)),(-.165,(9,11))) if not(CER or MOR) else ():
         for x,dz in((-.049,-.012),(-.0175,.008),(.0175,.008),(.049,-.012)):
             z0=z+.060*GX+dz+.027*GX;PC.add(*tubo([(sx*.169+x*GX,.037*GX,z0-.004),(sx*.169+x*1.05*GX,.032*GX,z0+.018*GX),(sx*.169+x*1.05*GX,.010*GX,z0+.030*GX)],con(.0080*GX),gr(*(('8a6a48','f3e6c8') if not RAP else ('4a2018','2a0e0a'))),b[sx>0],14,11))
     # bigodes
-    for k,(y,g) in enumerate(((.634,.16),(.627,.02),(.62,-.12),(.631,.32))):
+    for k,(y,g) in () if CER or MOR else enumerate(((.634,.16),(.627,.02),(.62,-.12),(.631,.32))):
         a=V([sx*(.044+.004*(k%2)),y,.526]) if not RAP else V([sx*(.0225+.003*(k%2)),y+.008,.545]);PC.add(*tubo([a,a+V([sx*.055,.055*g+.004,-.004]),a+V([sx*.118,.118*g-.012,-.03])],lambda u:.0011*(1-u)+.0002,gr('f6ead0','fffdf6'),2,9,6),1)
 from scipy.interpolate import CubicSpline
 if not RAP:
@@ -389,7 +399,9 @@ if not RAP:
     MT_.add(*tubo([(0,1.050,-.028),(0,1.010,.012),(0,.955,.020),(0,.905,-.004)],lambda u:.0235*(1-u)**.8+.0004,gr('f2a12a','4a1c0c'),wd_,26,21));MT_.fim(4)
     PC.fim(2)
 else:PC.fim(2)
-exec(open('extras.py').read())
+exec(open('extras.py').read().replace('if RAP:',"if SP['fam']=='rap':"))
+GR=Pc();MB=Pc()
+if CER or MOR:exec(open('extras2.py').read())
 OU=Pc()
 if ESP in('solvexa','solvarion'):
   for sx,b in((-1,5),(1,7)):

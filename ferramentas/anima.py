@@ -8,12 +8,20 @@ pz=SP['pose'];POSE={1:qe('x',3.4*pz),2:qe('x',-3.0*pz)}
 for a_,b_,sx in((4,5,-1),(6,7,1)):q=qm(qe('z',sx*13*pz),qe('x',-38*pz));POSE[a_]=q;POSE[b_]=qm(inv(q),qe('x',-3*pz))
 for a_,b_,sx in((8,9,-1),(10,11,1)):q=qm(qe('z',sx*9*pz),qe('x',26*pz));POSE[a_]=q;POSE[b_]=qm(inv(q),qe('x',-3*pz))
 DESCE=V([0,-.0275*pz,0])
+if MOR:POSE={1:qe('x',7.),2:qe('x',-8.),4:qm(qe('z',-14.),qe('x',-8.)),6:qm(qe('z',14.),qe('x',-8.)),5:qe('x',-16.),7:qe('x',-16.)}
 NOS=[dict(n) for n in j['nodes']];JI=list(j['skins'][0]['joints']);pv={}
 for nome,pai,piv,tipo,dd in NOVOS:
     k=len(JI);pp=V([0,.42,0]) if pai==1 else pv[pai];pv[k]=V(piv,float);NOS.append(dict(name=nome,translation=[float(x) for x in pv[k]-pp]));no=len(NOS)-1;JI.append(no);p_=JI[pai];NOS[p_]=dict(NOS[p_]);NOS[p_]['children']=list(NOS[p_].get('children',[]))+[no]
+if CER or MOR:
+    PAI_=[0,0,1,2,1,4,1,6,1,8,1,10,1,12,13]
+    if CER:
+        JW=V([[0,0,0],[0,.42,0],[0,.56,.27],[0,0,0],[-.13,.40,.19],[-.16,.22,.18],[.13,.40,.19],[.16,.22,.18],[-.13,.41,-.22],[-.17,.25,-.15],[.13,.41,-.22],[.17,.25,-.15],[0,.50,-.33],[0,.50,-.36],[0,.50,-.40]]);JW[:,0]*=FX;JW[2]=V([0,.56,.22]);JW[3]=Tf(V([0,.60,.42]))
+    for k in range(2,15):NOS[JI[k]]=dict(NOS[JI[k]],translation=[float(x) for x in JW[k]-JW[PAI_[k]]])
 assert len(JI)==NJ,(len(JI),NJ)
 def ossos():
-    b=ac(j,B,j['skins'][0]['inverseBindMatrices']).astype('<f4').reshape(-1,16)
+    b=ac(j,B,j['skins'][0]['inverseBindMatrices']).astype('<f4').reshape(-1,16).copy()
+    if CER or MOR:
+        for k in range(15):b[k]=np.eye(4,dtype='<f4').reshape(16);b[k,12:15]=-JW[k]
     for k in sorted(pv):m_=np.eye(4,dtype='<f4');m_[3,:3]=-pv[k];b=np.vstack([b,m_.reshape(1,16)])
     return [{**j['skins'][0],'joints':JI,'inverseBindMatrices':pa(b.astype('<f4'),5126,'MAT4',alvo=None)}]
 def mov(cl,tipo,dd,t,T):
