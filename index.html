@@ -530,10 +530,17 @@ const reg=m=>{if(!S.caught.includes(m.i))S.caught.push(m.i)};
 
 let jx=0,jy=0,antes=0,toque='',passo=0,teclas={};
 function stop(){jx=jy=correr=0;teclas={};const n=$('#n');if(n)n.style.transform=''}
+// quadrados do mapa que os pés tocam; soltar() leva ao lugar livre mais próximo se o herói estiver dentro de árvore, água ou casa
+const pes=(x,y)=>[[-.28,.05],[.28,.05],[-.28,.4],[.28,.4]].map(([u,w])=>[Math.round(x+u),Math.round(y+w)]);
+const chao=(a,b)=>!!M[b]&&M[b][a]!=null&&![2,3,5].includes(M[b][a])&&!LOC.some(l=>l[0]==a&&l[1]==b);
+let ligado=null;function soltar(){if(pes(px,py).every(([a,b])=>chao(a,b)))return;
+if(!ligado){ligado=new Set(['8,39']);for(const k of ligado){const[a,b]=k.split(',').map(Number);for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]])if(chao(a+u,b+v))ligado.add((a+u)+','+(b+v))}}
+let m=1e9,q=[8,39];for(const k of ligado){const[a,b]=k.split(',').map(Number),d=Math.hypot(a-px,b-py);if(d<m){m=d;q=[a,b]}}[px,py]=q;S.x=px;S.y=py;trilha=[]}
 function andar(t){let dt=Math.min(50,t-antes||16)/1000;antes=t;if($('#g')&&getComputedStyle($('#g')).display!='none')return;if(busy)return mira();if(dentro){if(dentro.tela!=null)return passeio(dt);px=Math.max(1,Math.min(9,px+jx*4*dt));py=Math.max(dentro.v?2.3:4.9,Math.min(7.6,py+jy*4*dt));return mira()}if(!jx&&!jy)return mira();
 let v=(correr?(S.mont>=0?4.2:5.2):3.4)*(S.mont>=0?CAV[S.mont][2]:1)*dt,batida='';
-const livreP=(x,y)=>{for(let[u,w]of[[-.28,.05],[.28,.05],[-.28,.4],[.28,.4]]){let a=Math.round(x+u),b=Math.round(y+w),k=a+','+b;
-if(LOC.some(l=>l[0]==a&&l[1]==b)||NPC.some(n=>n.x==a&&n.y==b)||[2,3,5].includes(M[b][a])){batida=k;return false}}return true};
+soltar();const junto=pes(px,py).some(([a,b])=>NPC.some(n=>n.x==a&&n.y==b));
+const livreP=(x,y)=>{for(let[a,b]of pes(x,y)){let k=a+','+b;
+if(LOC.some(l=>l[0]==a&&l[1]==b)||!junto&&NPC.some(n=>n.x==a&&n.y==b)||[2,3,5].includes(M[b][a])){batida=k;return false}}return true};
 if(jx&&livreP(px+jx*v,py))px+=jx*v;if(jy&&livreP(px,py+jy*v))py+=jy*v;
 if(Math.abs(jx)>.2)face=jx<0?-1:1;
 if(t-passo>(correr?190:300)){passo=t;tom(S.mont>=0?120:90,.05,'triangle',.05)}
@@ -644,7 +651,7 @@ const tomba=o=>o.m.hp<=0&&!baixa&&M3D.pronto(o.m.i,o.foe?1:0);
 if(tomba(e)||tomba(p)&&e.m.hp>0){F.queda=1.05;Z=[];hold=-1;return}
 desfecho(dt)}
 function desfecho(dt){if(e.m.hp<=0)return caiu();if(!boss&&e.m.hp<max(e.m)*.25&&Math.random()<.02*dt)return idle(`${NOMES[e.m.i]} fugiu da arena.`);
-if(p.m.hp<=0){let m=S.team.find(m=>m.hp>0);if(!m){toca([330,262,196,131]);S.ouro=S.ouro*.8|0;S.team.forEach(m=>m.hp=max(m));S.x=px=6;S.y=py=41;return idle('Sua equipe caiu. Os monges cuidaram dela, em troca de 20% do seu ouro.')}diz('Outro companheiro entra na luta.');if(baixa||!M3D.pronto(p.m.i,0))mortos.push({x:p.x,y:p.y,i:p.m.i,l:1});entra(m)}}
+if(p.m.hp<=0){let m=S.team.find(m=>m.hp>0);if(!m){toca([330,262,196,131]);S.ouro=S.ouro*.8|0;S.team.forEach(m=>m.hp=max(m));dentro=null;S.x=px=5;S.y=py=40;soltar();return idle('Sua equipe caiu. Os monges cuidaram dela, em troca de 20% do seu ouro.')}diz('Outro companheiro entra na luta.');if(baixa||!M3D.pronto(p.m.i,0))mortos.push({x:p.x,y:p.y,i:p.m.i,l:1});entra(m)}}
 function limites(){let dx=e.x-p.x,dy=e.y-p.y,L=Math.hypot(dx,dy)||1;const t3=em3(),mn=t3?86:60;if(L<mn&&!F.cap&&!(p.dash>0)){e.x+=dx/L*(mn-L);e.y+=dy/L*(mn-L)}for(let o of[p,e])if(t3){const a=o.x-560,b=(o.y-400)*1.36,q=Math.hypot(a,b);if(q>520){o.x=560+a/q*520;o.y=400+b/q*520/1.36}}else{o.x=Math.max(40,Math.min(728,o.x));o.y=Math.max(130,Math.min(385,o.y))}}
 const barra=(x,m,n)=>{let o=m==p.m?p:e,v=HPV.get(m)??m.hp,en=Math.max(0,1-Math.max(0,...Object.values(o.cd))/4);HPV.set(m,v+(m.hp-v)*.12);let q=X.createLinearGradient(0,360,0,428);q.addColorStop(0,'#4a3468b8');q.addColorStop(1,'#14102ccc');box(x,360,270,68,q,0);X.strokeStyle='#d8b45a';X.lineWidth=3;X.strokeRect(x+2,362,266,64);for(let u of[x+3,x+267])for(let w of[363,425])el(X,u,w,5,5,'#f5c64a',2);
 X.fillStyle='#fff';X.font='bold 16px serif';X.textAlign='left';X.fillText(`${NOMES[m.i]}  Nv ${m.l}`,x+12,382);X.textAlign='right';X.fillText(`${Math.round(v)}/${max(m)}`,x+258,382);box(x+12,390,246,11,'#241a40',0);box(x+12,390,246*v/max(m),11,n,0);X.font='11px serif';X.textAlign='left';X.fillText('Energia',x+12,417);box(x+60,409,198,8,'#241a40',0);box(x+60,409,198*en,8,'#58c8ff',0)};
