@@ -1,6 +1,6 @@
 {
- "versao": "2026.12.26-17",
- "armazem": "",
+ "versao": "2026.12.26-18",
+ "armazem": "https://coroa-modelos.erickczekus7.workers.dev/",
  "arquivos": {
   "modelos/arenas/0.glb": "b9501cd55d4b",
   "modelos/arenas/1.glb": "f034560ae090",
