@@ -407,6 +407,14 @@ def pb(x,alvo=None):
 def pa(x,ct,tp,norm=False,mm=False,alvo=34962):
     a={'bufferView':pb(x.tobytes(),alvo),'componentType':ct,'count':len(x) if x.ndim>1 else x.size,'type':tp};norm and a.update(normalized=True);mm and a.update(min=x.min(0).tolist() if x.ndim>1 else [float(x.min())],max=x.max(0).tolist() if x.ndim>1 else [float(x.max())]);acs.append(a);return len(acs)-1
 ps=[]
+# junta as peças de mesmo material: menos chamadas de desenho no celular
+JT={}
+for q in PR:JT.setdefault((q['mat'],'UV' in q),[]).append(q)
+PR=[]
+for (m_,_),L_ in JT.items():
+    o=0;I_=[]
+    for q in L_:I_.append(q['I']+o);o+=len(q['P'])
+    PR.append({**{k_:np.concatenate([q[k_] for q in L_]) for k_ in L_[0] if k_ not in('I','mat')},'I':np.concatenate(I_),'mat':m_})
 for q in PR:
     A={'POSITION':pa(q['P'].astype('<f4'),5126,'VEC3',mm=True)};n8=np.c_[np.round(nz(q['N'])*127),np.zeros(len(q['P']))].astype('i1')
     A['NORMAL']=pa(n8,5120,'VEC3',True);bv[acs[-1]['bufferView']]['byteStride']=4
