@@ -25,11 +25,16 @@ if MOR:
         SEG=TSEG+[(b,JW[b],JW[b+1],.035) for b in(4,6,8,10)]
         for b,sx in((5,-1),(7,1)):SEG+=[(b,JW[b],MAO*V([sx,1,1]),.03),(b,MAO*V([sx,1,1]),MAO*V([sx,1,1])*1.+nz((MAO-JW[7])*V([sx,1,1]))*.07,.03)]
         for b,sx in((9,-1),(11,1)):a_=ANK*V([sx,1,1]);SEG+=[(b,JW[b],a_,.03),(b,a_*V([1,0,1])+V([0,.03,.01]),a_*V([1,0,1])+V([0,.025,.10]),.03)]
+    if REP:
+        SEG+=CSEG
+        if ESP=='calangui':
+            SEG=[(1,(0,.24,-.10),(0,.255,.12),.09)]+CSEG+[(2,(0,.31,.17),(0,.37,.22),.08)]
+            for b,sx,F0 in((4,-1,FT),(6,1,FT),(8,-1,HT),(10,1,HT)):F1=F0*V([sx,1,1]);SEG+=[(b,JW[b],JW[b+1],.035),(b+1,JW[b+1],F1,.028),(b+1,F1,F1+V([sx*.02,-.03,.05]),.03)]
     def pesos(p):
         W=np.zeros((len(p),NJ))
         for b,a,c,r in SEG:
             a,c=V(a,float),V(c,float);ba=c-a;h=np.clip((p-a)@ba/(ba@ba),0,1);d=np.maximum(np.linalg.norm(p-a-h[:,None]*ba,axis=1)-r*.6,.002);W[:,b]=np.maximum(W[:,b],1/d**3.2)
-        W/=W.sum(1,keepdims=True);w_=wcab(p);w_=np.maximum(w_,ss(*(NK if ESP in MED else(.60,.68)),p[:,1])*(np.abs(p[:,0])<.10));h=Ti(p);q=(ss(.619,.603,h[:,1]) if not GOB else ss(.630,.612,h[:,1]))*ss(.375,.445,h[:,2])*ss(.09,.06,np.abs(h[:,0]))*wcab(p);W*=(1-w_)[:,None];W[:,2]+=w_*(1-q);W[:,3]+=w_*q;return W/W.sum(1,keepdims=True)
+        W/=W.sum(1,keepdims=True);w_=wcab(p);w_=np.maximum(w_,ss(*(NK if ESP in MED else(.60,.68)),p[:,1])*(np.abs(p[:,0])<.10));h=Ti(p);q=(ss(.619,.603,h[:,1]) if not GOB else ss(.630,.612,h[:,1]) if not REP else ss(.004,-.004,h[:,1]-YB(h[:,2])))*ss(.375,.445,h[:,2])*(ss(.09,.06,np.abs(h[:,0])) if not REP else 1.)*wcab(p);W*=(1-w_)[:,None];W[:,2]+=w_*(1-q);W[:,3]+=w_*q;return W/W.sum(1,keepdims=True)
     def fluxo(p,n):
         wc=wcab(p);hp=Ti(p);z0=0*p[:,0];sx=np.sign(p[:,0]);f=np.stack([sx*.12,-1+z0,-.12+z0],1);cab=hp-V([0,.665,.555]);cab[:,1]-=.03*ss(.68,.6,hp[:,1]);f=f*(1-wc)[:,None]+nz(cab)*wc[:,None];e=orelha(hp)*wc;s=np.stack([sx*.4,1+z0,-.1+z0],1);f=f*(1-e)[:,None]+s*e[:,None];return nz(f-n*(f*n).sum(1,keepdims=True))
     def corz(p,n,cabz):
@@ -56,3 +61,30 @@ if GOB:
         for x0,y0,z0_,dx,dy in((.0,.742,.474,.0,1.),(.013,.744,.472,.25,1.),(.040,.765,.455,1.,.25),(.036,.777,.450,1.,.18)):e=q-V([x0,y0,z0_]);u=nz(V([dx,dy,-.3]));t=np.clip(e@u,-.012,.012);e=e-n*np.clip((e*n).sum(1),-.03,.03)[:,None];c=mix(c,PAL[1],ss(.0040,.0012,np.linalg.norm(e-t[:,None]*u,axis=1))*.7)
         oc=conc(p);L_=(q-OR)@RO[:,1];lx=(q-OR)@RO[:,0];c=mix(c,'c08a52' if not mar else '2a6fb0',oc*.92)
         yb=.6265+(3.025 if ESP in ADU else 5.8)*p[:,0]**2;b=ss(.0075,.0035,np.abs(p[:,1]-yb))*(ax_<.056)*(p[:,2]>.44);c=mix(c,PAL[1],ss(.016,.006,np.abs(p[:,1]-yb))*(ax_<.062)*(p[:,2]>.44)*.6);c=mix(c,'3a1016',b*.95);return np.clip(c,0,1),0*b,b,oc
+
+if REP:
+    def pintas_(p):
+        global PTR
+        if 'PTR' not in globals():
+            r_=np.random.default_rng(5);a=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1);c=P[I[r_.choice(len(I),5000,p=a/a.sum()),0]];n=norm(c);s=.054 if ESP!='albadrag' else .07;L=[]
+            for q,m in zip(c,n):
+                if m[1]>-.25 and abs(q[0])>.012 and all(np.linalg.norm(q-z)>s for z in L):L.append(q)
+            PTR=(cKDTree(V(L)),r_.uniform(.0085,.0165,len(L)))
+        d,i=PTR[0].query(p,workers=-1);return ss(1.08,.86,d/PTR[1][i]*(1+.25*(ruido(p,60.)-.5)))
+    def ventre(p,n):
+        ax_=np.abs(p[:,0]);tl=ss(CAUV[1,2]+.04,CAUV[1,2]-.10,p[:,2])
+        if ESP=='calangui':return ss(.15,.60,-n[:,1]+.55*n[:,2]*(p[:,2]>.12))*ss(.125,.085,ax_)*(p[:,1]>.07)
+        f=ss(.30,.62,n[:,2])*ss(.095 if ESP=='calanguix' else .125,.070 if ESP=='calanguix' else .095,ax_)*(p[:,1]>yq-.09)*(p[:,2]>-.02);return np.maximum(f,ss(.25,.6,-n[:,1])*tl*ss(.08,.05,ax_)*(p[:,2]<-.10))
+    def corz(p,n,cabz):
+        ax_=np.abs(p[:,0]);r1=ruido(p,14.);r2=ruido(p,55.,9.);c=np.tile(hx(PAL[0]),(len(p),1));mix=lambda c,k,w:c*(1-w)[:,None]+hx(k)*w[:,None];z0=np.zeros(len(p));c=mix(c,PAL[1],ss(.40,.75,r1)*.40+.38*ss(.1,-.8,n[:,1]));c=mix(c,PAL[2],ss(.5,.8,ruido(p,9.,4.))*.55)
+        if not cabz:
+            v=ventre(p,n);c=mix(c,PAL[3],v)
+            if ESP!='albadrag':pt_=pintas_(p)*(1-v)*ss(.0 if ESP=='calangui' else -.35,.25,n[:,1]+(.5 if ESP=='calanguix' else 0))*(p[:,1]>.12);c=mix(c,'e8a63a',pt_*.95)
+            else:c=mix(c,'f0b050',ss(.55,.85,ruido(p,11.,8.))*.35+.45*ss(.14,.05,p[:,1]))
+            c=mix(c,PAL[1],ss(.09,.03,p[:,1])*.35*(ESP!='albadrag'));return np.clip(c,0,1),v,z0,z0
+        yb=YB(p[:,2]);c=mix(c,PAL[3],ss(.012,-.006,p[:,1]-yb+.010*(r1-.5))*.92);od=olhod(p);q=p.copy();q[:,0]=ax_
+        c=mix(c,'2a1a16',ss(.0060,.0010,od)*.9*(p[:,2]>.34));c=mix(c,PAL[1],ss(.022,.006,od)*.5)
+        if ESP=='calangui':c=mix(c,'f49a80',ss(.034,.006,np.linalg.norm(q-V([.118,.672,.452]),axis=1))*.55);na=V([.030,.690,.545])
+        elif ESP=='calanguix':na=V([.021,.688,.602]);c=mix(c,'e8a63a',ss(.64,.70,ruido(p,30.,3.))*(p[:,1]>.70)*.7)
+        else:na=V([.026,.680,.616]);c=mix(c,'f0b050',ss(.55,.85,ruido(p,16.,8.))*.35*(p[:,1]>.68))
+        c=mix(c,'2a1a1a',ss(.0085,.0045,np.linalg.norm((q-na)*V([1,1.3,.8]),axis=1))*.9);b=ss(.0065,.0035,np.abs(p[:,1]-yb))*(p[:,2]>.375);c=mix(c,'3a1a18',b*.92);return np.clip(c,0,1),0*b,b,z0
