@@ -7,7 +7,7 @@ def _doma(W,k,b):W*=(1-k)[:,None];W[:,b]+=k
 def pesos(p):
     W=pesos_base(p);q=_ag(p)
     if CGX:
-        k=ss(.030,.0,np.minimum(elip(p,KC,KR),elip(p,(0,.285,-.05),(.255,.085,.225))));k=np.maximum(k,ss(.02,.0,rolos(q,ESPS[ESPS[:,8]<29],.006))*(q[:,1]>.22));L=np.minimum.reduce([caps(q,a,b,.046,.054) for a,b,c,e in PER]);k=k*(1-ss(.27,.33,q[:,0])*ss(.02,.0,L));_doma(W,k,2)
+        k=ss(.030,.0,np.minimum(elip(p,KC,KR),elip(p,(0,.285,-.05),(.255,.085,.225))));k=np.maximum(k,ss(.02,.0,rolos(q,ESPS[(ESPS[:,8]<6)|(ESPS[:,8]>11)],.006))*(q[:,1]>.22));L=np.minimum.reduce([caps(q,a,b,.046,.054) for a,b,c,e in PER]);k=k*(1-ss(.27,.33,q[:,0])*ss(.02,.0,L));k=np.maximum(k,ss(.012,.0,np.minimum(placas7(q),aba7(q)))*ss(-.004,.012,L));_doma(W,k,2)
         for s_,dd,b0 in((-1,braco_e(p*V([-1,1,1])),4),(1,braco_d(p),6)):
             d_=dd;m=ss(.016,.0,d_)*(p[:,0]*s_>.24);a,b,c=BR7[s_];t=ss(-.02,.02,(p-b)@nz(c-b));_doma(W,m*(1-t),b0);_doma(W,m*t,b0+1)
     if RAN:
@@ -60,13 +60,14 @@ def corz(p,n,cabz):
     if CGX:
         c=mix(c,PAL[2],ss(.0,.95,n[:,1]+.25*n[:,2])*.66);c=mix(c,PAL[1],ss(.25,-.7,n[:,1])*.80);c=mix(c,PAL[1],ss(.55,.85,ruido(p,7.,5.))*.32);c=mix(c,'ff8a3c',ss(.60,.9,ruido(p,17.,8.))*ss(.1,.8,n[:,1])*.40);c=mix(c,PAL[2],ss(.1,.8,g1)*.28)
         S_=[ESPS];d,u,_,_=rolou(q,ESPS,.006);k=ss(.012,.0,d);c=mix(c,'8a1408',k*ss(.45,.05,u)*.35);c=mix(c,'ffb468',k*ss(.55,1.,u)*.80)
+        dp,tp_=placas7(q,1);k=ss(.008,.0,dp)*(p[:,1]>.33);c=mix(c,'8a1408',k*ss(.30,-.1,tp_)*.60);c=mix(c,'ff9a48',k*ss(.55,1.,tp_)*.55);c=mix(c,'ffca80',k*ss(.86,1.02,tp_)*.65);da,ta=aba7(q,1);k=ss(.008,.0,da)*(ax_>.12);c=mix(c,'ffb468',k*ss(.55,1.05,ta)*.62)
         for S_,s_ in((PINS,-1),(FOIS,1)):d,u,_,_=rolou(p*V([s_,1,1]),S_,.012);k=ss(.014,.0,d)*(p[:,0]*s_>.28);c=mix(c,'8a1408',k*ss(.25,.55,ruido(p,15.,3.))*.25);c=mix(c,'2a0a08' if s_<0 else 'ffb468',k*ss(.80,1.,u)*.75)
         for a,b,d_,e in PER:
             for w_,m in((np.linalg.norm(q-b,axis=1)-.050,.016),(np.linalg.norm(q-d_,axis=1)-.036,.013)):c=mix(c,'5a0c06',ss(m*.5,m*.1,np.abs(w_+.012))*.75*(ax_>.33));c=mix(c,'ff9a50',ss(m,m*.2,np.abs(w_-.002))*.55*(ax_>.33))
             c=mix(c,'3a0a08',ss(.085,.0,np.linalg.norm(q-e,axis=1))*.85)
         for s_,(a,b,c_) in BR7.items():
             c=mix(c,'5a0c06',ss(.010,.002,np.abs(np.linalg.norm(p-b,axis=1)-.052))*(p[:,0]*s_>.28)*.6)
-        c=mix(c,'3a0806',ss(.010,.003,np.abs(p[:,1]-(.312-.9*ax_**2*3)))*(ax_<.10)*(p[:,2]>.20)*.85);c=mix(c,'4a0a06',ss(.020,.0,np.abs(p[:,1]-.300))*(ax_<.30)*.5);rn=runas(p,n);c=mix(c,'5a0a04',ss(.0,.3,rn)*(1-rn)*.6);c=mix(c,'ffc050',rn)
+        c=mix(c,'3a0806',ss(.010,.003,np.abs(p[:,1]-(.312-.9*ax_**2*3)))*(ax_<.10)*(p[:,2]>.20)*.85);c=mix(c,'4a0a06',ss(.020,.0,np.abs(p[:,1]-.300))*(ax_<.30)*.5);rn=runas(p,n)*(1-ss(.62,.85,tp_)*ss(.008,.0,dp));c=mix(c,'5a0a04',ss(.0,.3,rn)*(1-rn)*.6);c=mix(c,'ffc050',rn)
     if RAN:
         be=ss(.30,-.25,n[:,1]-.45*ss(.10,.30,p[:,2])*0)*ss(.405,.36,p[:,1])*ss(.235,.17,ax_)*(p[:,2]>-.36);be=np.maximum(be,ss(.010,-.010,p[:,1]-yb_(p)+.012+.012*(r2-.5))*ss(.06,.14,p[:,2])*ss(.205,.16,ax_)*(p[:,1]>.20));lb=ss(.10,.14,ax_)*ss(.20,.10,p[:,1]);be=be*(1-lb)
         c=mix(c,PAL[1],ss(.1,-.7,n[:,1])*.55);c=mix(c,PAL[2],ss(.35,1.,n[:,1])*.62);c=mix(c,PAL[2],ss(.1,.8,g1)*.30);c=mix(c,PAL[1],ss(-.1,-.8,g1)*.30);c=mix(c,PAL[3],be*.95);c=mix(c,'e0b070',be*ss(.1,.8,g1)*.35)

@@ -53,7 +53,7 @@ if GNO:
         q=V(pts,float);t=np.linspace(0,1,len(q));C_=CubicSpline(t,q[:,:3]);R_=lambda u:np.maximum(np.interp(u,t,q[:,3]),.0012);na=.30 if aba else 0.
         def f(u,v):
             g=v*2*np.pi;w=np.clip((u-na)/(1-na),0,1);T_=nz(C_(w,1));m=ss(.25,.0,w)[:,None];T_=nz(T_*(1-m)+V([0,1.,0])*m+1e-9);e1=nz(np.cross(T_,V([0,.12,1.])));e2=np.cross(e1,T_);r=R_(w)*(1+dob*np.sin(w*34+1.2*np.sin(g+w*4))*ss(.18,.45,w)+.02*np.sin(g*3+w*9));X=C_(w)+(np.cos(g)*r)[:,None]*e1+(np.sin(g)*r)[:,None]*-e2
-            if aba:k=np.clip(1-u/na,0,1);ro=aba[0]*k;o=np.cos(g)[:,None]*e1-np.sin(g)[:,None]*e2;sob=aba[1]*np.sin(g*2+aba[2])+aba[3];X=X+(u<na)[:,None]*(o*(ro)[:,None]*(1+.06*np.sin(g*5))[:,None]+V([0,1.,0])*(k**1.6*sob+k*(aba[4] if len(aba)>4 else 0)*np.maximum(o[:,2],-.4))[:,None])
+            if aba:k=np.clip(1-u/na,0,1);ro=aba[0]*k;o=np.cos(g)[:,None]*e1-np.sin(g)[:,None]*e2;sob=aba[1]*np.sin(g*2+aba[2])+aba[3];X=X+(u<na)[:,None]*(o*(ro)[:,None]*(1+.06*np.sin(g*5)-(aba[5] if len(aba)>5 else 0)*np.maximum(o[:,2],0)**2)[:,None]+V([0,1.,0])*(k**1.6*sob+k*(aba[4] if len(aba)>4 else 0)*np.maximum(o[:,2],-.4))[:,None])
             n_=ruido(X,24.);g_=c_couro(cs_)(u,v,X)*(.82+.30*n_)[:,None]
             if remendo:co=ss(.035,.018,np.abs(np.mod(v+.12*np.sin(w*5),1)-.36))*ss(.10,.2,w)*ss(.9,.75,w);g_=g_*(1-.55*co*(np.abs(np.mod(w*26,1)-.5)<.32))[:,None]
             return X,np.clip(g_*(1-.30*ss(.05,.0,u))[:,None],0,1)
@@ -128,14 +128,16 @@ if GNO:
         if MG:anelp(b+(c-b)*t0,-d,BRR[2]*1.02,BRR[2]*1.02,Wn(b5),260,l=.036,lg=.0095)
     if PI:
         for s_ in(-1,1):a,b,c=BR7[s_];anelp(a*.96+b*.04,b-a,.050,.050,Wn(4 if s_<0 else 6),240,l=.026,lg=.0085)
-        gp=gorro([(0,.742,.012,.176),(0,.800,.004,.158),(-.010,.875,-.012,.128),(-.030,.945,-.034,.092),(-.072,1.000,-.052,.062),(-.130,1.020,-.060,.044),(-.178,.992,-.058,.030),(-.212,.985,-.050,.018),(-.238,1.010,-.045,.003)],(.118,.034,.6,-.004,.078),dob=.055)
+        gp=gorro([(0,.742,.012,.176),(0,.800,.004,.158),(-.010,.875,-.012,.128),(-.030,.945,-.034,.092),(-.072,1.000,-.052,.062),(-.130,1.020,-.060,.044),(-.178,.992,-.058,.030),(-.212,.985,-.050,.018),(-.238,1.010,-.045,.003)],(.124,.034,.6,-.004,.125,.42),dob=.055)
         for w,v,r_ in((.17,.84,.028),(.33,.72,.020),(.13,.62,.020)):q=gp(w,v);q0=V([0,q[1]-.02,.0]);engr(q+nz(q-q0)*.004,q-q0,r_,2)
-        tira([gp(.09,v)*V([1.02,1,1.03]) for v in np.linspace(0,1,17)],.014,2);q=gp(.09,.75);toro(q+V([0,0,.012]),(0,.1,1),.018,.0044,2,LAT_)
+        tira([gp(.15,v)*V([1.02,1,1.03]) for v in np.linspace(0,1,17)],.014,2);q=gp(.15,.82);toro(q+V([0,0,.012]),(0,.1,1),.018,.0044,2,LAT_)
         fr=lambda a,b:cr_((a-.5)*2.3,.46+.16*b,1.02);cabelo(520,fr,lambda q:V([q[0]*3.2+.25,-.62,.40]),.040,.0150,lift=.55)
         cabelo(420,lambda a,b:cr_((1 if a<.5 else -1)*(1.35+1.7*abs(a-.5)*2),.42*b-.05,1.02),lambda q:V([q[0]*2.4,-.9,q[2]*1.5]),.085,.0150)
         rf_=np.random.default_rng(8)
         for k in range(17):
             a=-1.25+2.5*k/16+rf_.normal(0,.05);l=rf_.uniform(.060,.098)*(1 if abs(a)>.75 or abs(a)<.14 else .74);dx=(.030 if a>-.25 else -.034)+rf_.normal(0,.014)+a*.012;b,o=cr_(a,.43+rf_.normal(0,.03),1.0);o=nz(o);t_=nz(np.cross([0,1,0],o));g_=rf_.uniform(.010,.030);mecha_g([b,b+o*(.018+g_*.5)+t_*dx*.3+V([0,-l*.20,0]),b+o*(.022+g_)+t_*dx*.9+V([0,-l*.58,0]),b+o*(.016+g_*1.3)+t_*dx*1.9+V([0,-l,0])],rf_.uniform(.0150,.0215),2,AZC,.55)
+        for x,l,dx,rr_ in((.036,.150,-.004,.0130),(.052,.205,.026,.0195),(.071,.178,.052,.0170),(.086,.215,.050,.0150),(.101,.152,.078,.0145)):  # mecha rebelde por cima da aba
+            l=l*.76;z0=.150-.5*x*x;mecha_g([V([x,.728,z0+.020]),V([x,.745,z0+.074]),V([x+dx*.08,.745+l*.30,z0+.120]),V([x+dx*.35,.745+l*.62,z0+.134]),V([x+dx*.95,.745+l*.90,z0+.112]),V([x+dx*1.55,.745+l*.90,z0+.118])],rr_,2,AZC,.60)
         for k in range(12):  # pontas para fora nos lados e atrás
             a=(1 if k%2 else -1)*(1.50+.25*(k//2));l=rf_.uniform(.080,.120);b,o=cr_(a,.20+rf_.normal(0,.08),1.0);o=nz(o);mecha_g([b,b+o*.026+V([0,-l*.35,0]),b+o*.040+V([0,-l*.75,0]),b+o*.070+V([0,-l*.98,0])],.0200,2,AZC,.5)
         # bolsa e ferramentas
