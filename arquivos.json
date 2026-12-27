@@ -1,5 +1,5 @@
 {
- "versao": "2026.12.27-38",
+ "versao": "2026.12.27-39",
  "armazem": "https://coroa-modelos.erickczekus7.workers.dev/",
  "arquivos": {
   "modelos/arenas/0.glb": "b9501cd55d4b",
@@ -203,10 +203,11 @@
   "modelos/criaturas/048_l.glb": "3ce574347450",
   "modelos/criaturas/048_m.glb": "cf2fb0b29999",
   "lib/GLTFLoader.js": "5c15967ba830",
-  "lib/efeitos.js": "257a1c3273bb",
+  "lib/efeitos.js": "02ec4e50f0cf",
   "lib/fflate.js": "f1207c7b7730",
   "lib/golpes.js": "d66763464e78",
   "lib/meshopt_decoder.js": "fabafaaa29cb",
+  "lib/sons.js": "42b68f8e6efb",
   "lib/three.min.js": "9274bbcec8d9",
   "icones/192.png": "6248ae15d3ff",
   "icones/512.png": "a6cbf7be53ac",
