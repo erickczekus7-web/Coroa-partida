@@ -194,8 +194,8 @@ def loja_():
             z=-.7+.35*k
             if k%2:tubo([(-.15,.02,z),(-.12,1.62,z)],[.018,.018],'8a6a44',6);tubo([(-.12,1.60,z),(-.12,1.84,z)],[.045,.002],'c8d2dc',4,can=ROUGH,liso=True)
             else:viga((-.18,.15,z),(-.15,.92,z),.075,.018,'c8d2dc',(1,0,0),can=ROUGH,ch=.8,seg=2,w2=.085);viga((-.15,.94,z-.13),(-.15,.94,z+.13),.035,.04,OURO,can=ROUGH,seg=1);tubo([(-.15,.95,z),(-.15,1.14,z)],[.02,.02],'4a2c1c',6);bola((-.15,1.17,z),.032,OURO,1)
-    P,N,I=malha_glb('chefes.glb','baldo');m=(P[:,1]<.80)&(P[:,0]>-.165)&(P[:,2]>-.12);t=m[I].all(1);c=hx('9aa6b4')*(.65+.5*fb(P,16.,2.,4))[:,None]
-    with em(9.05,.0,6.7,-.75):P=P*1.25;add(P+V([0,.02,0]),N,c,I[t],'solido',P[:,:2],ROUGH);tubo([(0,0,-.02),(0,1.05,-.02),(0,1.16,-.02)],[.05,.05,.07],CARV,8)
+    P,N,I=malha_glb('armadura.glb','armadura');c=cor_glb('armadura.glb','armadura')  # armadura completa num pedestal
+    with em(9.0,.0,6.35,-.80):caixa((0,.07,0),(.40,.07,.34),'7a4e2a',can=ROUGH,ch=.25);caixa((0,.165,0),(.34,.03,.28),CARV,can=ROUGH,ch=.3);[bola((a*.30,.07,.345),.022,OURO,1) for a in(-1,0,1)];caixa((0,.075,.342),(.13,.035,.008),OURO,can=ROUGH,ch=.3);add(P*1.22+V([0,.195,0]),N,np.clip(c*1.06,0,1),I,'solido',P[:,:2],ROUGH)
     for k,(x,c) in enumerate(((3.1,'7a8a4a'),(3.9,'9a6ab0'),(6.1,'c8a04a'),(6.9,'6a8a5a'))):  # ervas penduradas na viga
         tubo([(x,2.62,2.5),(x,2.45,2.5)],[.006,.006],'c8b48a',3,liso=True);folhas((x,2.28,2.5),(.09,.20,.09),(c,'d8c890'),34,.12,0.,-1.)
     viga((0,2.68,2.5),(10,2.68,2.5),.16,.18,CARV,seg=24);viga((0,2.68,5.6),(0.5,2.68,5.6),.16,.18,CARV);viga((9.5,2.68,5.6),(10,2.68,5.6),.16,.18,CARV)

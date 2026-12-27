@@ -115,6 +115,34 @@ def aldeao(p,q):
     yield 'tunica',np.minimum(tronco(p,1.08,.012),saia(p,.545,.345,.086,.122,.82,9,.008,3.));yield 'manga',np.maximum(braco(q,(.042,.038,.034))-.002*np.sin(q[...,1]*170+q[...,0]*50),.545-q[...,1]);yield 'pele_mao',np.maximum(braco(q,(.03,.027,.020)),q[...,1]-.60)
     yield 'calca',perna(q);yield 'bota',bota(q,.17);yield 'cinto',np.maximum(tronco(p,1.08,.012,k=.012),np.abs(y-.520)-.011);yield 'ouro',cx(p,(0,.520,.092),(.014,.014,.005),.003)
     yield 'couro',np.minimum(un(cx(p,(-.108,.470,.020),(.020,.034,.032),.012),cx(p,(-.112,.488,.020),(.021,.018,.035),.010),.006),np.maximum(tronco(p,1.08,.012,k=.009),np.abs((p[...,0]*.75+(y-.62)*.66))-.010))
+def cavalarico(p,q):  # tratador: boné de couro, camisa arregaçada, lenço, avental de couro e corda a tiracolo
+    yield 'pele',cabeca(p,q,'e8b08c','m');yield 'pele_mao',maos(q);y=p[...,1]
+    c=np.maximum(cabelo(p,1.2),np.minimum(p[...,2]-.030,.930-y));c=np.maximum(c,.846-y);c=un(c,np.minimum(caps(q,(.066,.892,.030),(.064,.852,.034),.012,.007),9),.008)
+    for s,a in((1,.030),(1,.052),(-1,.018),(-1,.046)):c=un(c,mecha(p,((s*a,.950,.060),(s*a*1.15,.925,.078),(s*a*1.3,.905,.076)),.013),.008)
+    bg=np.minimum(caps(q,(.004,.8600,.084),(.030,.856,.070),.0070,.0055),caps(q,(.030,.856,.070),(.040,.846,.062),.0055,.002));yield 'cabelo',np.minimum(np.maximum(c,y-.932+.5*np.maximum(p[...,2]-.055,0)),bg)
+    bo=un(eli(p,(0,.962,-.012),(.090,.036,.094)),np.maximum(cabelo(p,0.),.930-y)-.004,.02);bo=np.maximum(bo,.930-y);ab=np.maximum(np.abs(y-.937+.35*np.maximum(p[...,2]-.075,0))-.0050,np.hypot(p[...,0]/1.05,p[...,2]-.050)-.074);ab=np.maximum(ab,.045-p[...,2]);yield 'boina',np.minimum(un(bo,ab,.008),eli(p,(0,.999,-.012),(.010,.007,.010)))
+    yield 'tunica',np.minimum(tronco(p,1.10,.004),saia(p,.545,.420,.088,.110,.80,9,.005,3.))
+    yield 'manga',np.maximum(braco(q,(.043,.041,.037))-.0025*np.sin(q[...,1]*170+q[...,0]*50),.600-q[...,1]);yield 'manga',np.maximum(np.abs(braco(q,(.040,.040,.037)))-.0075,np.abs(q[...,1]-.604)-.012);yield 'pele_mao',np.maximum(braco(q,(.031,.028,.021)),q[...,1]-.62)
+    yield 'bracal',np.maximum(braco(q,(.031,.030,.026)),np.abs(q[...,1]-(MA[1]+.034))-.026)
+    le=un(toro(p,(0,.768,.004),.060,.017,.9,1.),eli(p,(0,.742,.066),(.034,.034,.016)),.02);yield 'laco',un(le,np.minimum(caps(p,(.004,.738,.078),(.026,.690,.086),.010,.004),caps(p,(-.004,.738,.078),(-.018,.694,.088),.010,.004)),.008)
+    e=np.maximum(np.minimum(tronco(p,1.10,.004,k=.009),saia(p,.570,.215,.096,.140,.88,8,.006,2.)-.008),np.abs(p[...,0])-.052-.045*ss(.68,.56,y));e=np.maximum(np.maximum(e,.03-p[...,2]),np.maximum(y-.700,.220-y));yield 'avental',np.minimum(e,np.minimum(cx(p,(0,.440,.122),(.040,.030,.007),.006),9))
+    yield 'cinto',np.maximum(tronco(p,1.10,.004,k=.014),np.abs(y-.532)-.012);yield 'ouro',cx(p,(0,.532,.092),(.016,.014,.006),.003)
+    u=(p[...,0]*.80+(y-.655)*.60);l=p[...,0]*-.6+y*.8;t=tronco(p,1.10,.004,k=.017);ro=9.
+    for k in range(3):ro=np.minimum(ro,np.hypot(t-.002*(k%2),u-.0175*k+.010+.0018*np.sin(l*40+k*2))-.0098+.0010*np.sin(l*300+u*260))
+    yield 'cordao',np.maximum(ro,.505-y)
+    yield 'calca',np.maximum(perna(q,.043),y-.450);yield 'bota',bota(q,.235,.040)
+def armadura(p,q):  # armadura vazia em exposição, elmo fechado
+    y=p[...,1]
+    for n,d in baldo(p,q):
+        if n in('pele','cabelo','capa','lamina','couro','ouro_l'):continue
+        if n=='pele_mao':yield 'manopla',maos(q)-.003;continue
+        if n=='elmo':
+            v=np.abs(eli(p,(0,.893,.004),(.083,.074,.100)))-.0065;v=np.maximum(np.maximum(v,y-.932),.020-p[...,2]);bico=caps(p,(0,.900,.090),(0,.850,.108),.020,.012);v=un(v,np.maximum(bico,-eli(p,(0,.89,.0),(.078,.08,.092))),.018)
+            f=np.maximum(np.abs(y-.904)-.0052,np.maximum(np.abs(q[...,0]-.036)-.026,.03-p[...,2]));v=np.maximum(v,-f)
+            for k in range(5):v=np.maximum(v,-caps(q,(.016+.011*k,.868-.004*k,.05),(.016+.011*k,.846-.002*k,.16),.0030))
+            d=np.minimum(d,v);d=np.minimum(d,eli(q,(.084,.905,.004),(.010,.015,.015)));d=np.minimum(d,np.maximum(np.maximum(np.abs(eli(p,(0,.80,.0),(.070,.055,.068)))-.007,y-.830),.755-y));yield 'escuro',np.maximum(eli(p,(0,.905,-.004),(.077,.088,.085)),.80-y)
+        yield n,d
+    yield from espadao(p)
 def alde_(p,q):
     yield 'pele',cabeca(p,q,'efc09c','f');yield 'pele_mao',maos(q);y=p[...,1]
     c=np.maximum(cabelo(p,.8),np.minimum(p[...,2]-.018,.935-y));c=np.maximum(c,.842-y)
@@ -234,7 +262,7 @@ def baldo(p,q):
     yield from espadao(p)
     # escudo no braço esquerdo
     k=(CO_+MA)*.5+V((.046,-.030,.012));u=(p-k.astype('f4'))@V(rot('y',68)@rot('x',0),'f4');sx,sy,sz=u[...,0],u[...,1],u[...,2];lar=.092*(1-ss(-.02,-.150,sy)**1.5*.98);d=np.maximum(np.maximum(np.abs(sx)-lar,np.abs(sy+.015)-.128),np.abs(sz+1.9*sx*sx)-.0075);yield 'escudo',d;yield 'ouro_e',np.maximum(np.abs(np.maximum(np.abs(sx)-lar,np.abs(sy+.015)-.128))-.0075,np.abs(sz+1.9*sx*sx)-.0115)
-MO=dict(freira=freira,isolda=isolda,morvane=morvane,guarda=guarda,baldo=baldo,bruxa=bruxa,heroi=heroi,abadessa=abadessa,aldeao=aldeao,alde_=alde_,mercador=mercador,campones=campones)
+MO=dict(cavalarico=cavalarico,armadura=armadura,freira=freira,isolda=isolda,morvane=morvane,guarda=guarda,baldo=baldo,bruxa=bruxa,heroi=heroi,abadessa=abadessa,aldeao=aldeao,alde_=alde_,mercador=mercador,campones=campones)
 # ---- ossos de cada peça ----
 def pesos(nome,P):
     W=np.zeros((len(P),len(NO)));y=P[:,1];x=P[:,0];E=x>0
@@ -251,7 +279,7 @@ def pesos(nome,P):
         q=P.copy();q[:,0]=np.abs(x);u=((q-OM)@(CO_-OM))/((CO_-OM)@(CO_-OM));v=((q-CO_)@(MA-CO_))/((MA-CO_)@(MA-CO_));a=ss(-.18,.22,u);j=ss(-.14,.16,v);h=ss(.90,1.08,v)
         def f(m,n):W[m,IO['peito']]+=(1-a)[m];W[m,IO['braco'+n]]+=(a*(1-j))[m];W[m,IO['ante'+n]]+=(a*j*(1-h))[m];W[m,IO['mao'+n]]+=(a*j*h)[m]
         lados(f)
-    if nome in('cabelo','elmo','pluma','chapeu','palha','fita','boina','pena','touca') and nome!='laco':
+    if nome in('cabelo','elmo','escuro','pluma','chapeu','palha','fita','boina','pena','touca') and nome!='laco':
         c=ss(.800,.835,y);c=np.where(nome=='touca',ss(.80,.86,y),c);W[:,IO['cabeca']]=c;W[:,IO['peito']]=1-c
     elif nome=='pele':c=ss(.805,.832,y);d=ss(.755,.785,y);W[:,IO['cabeca']]=c;W[:,IO['pescoco']]=(1-c)*d;W[:,IO['peito']]=(1-c)*(1-d)
     elif nome in('pele_mao','manopla','manga','manga_b','manga_h','manga_v','bracal'):bracos()
@@ -274,11 +302,14 @@ def pesos(nome,P):
     if nome=='couro':W[:]=0;tr();m=x<-.16;W[m]=0;W[m,IO['maoD']]=1
     return W/np.maximum(W.sum(1,keepdims=True),1e-9)
 # ---- pintura ----
-CB=dict(freira='7a5232',isolda='c8923a',morvane='1c1620',guarda='3a3440',baldo='8f8a86',bruxa='2f7a4e',heroi='5a3218',aldeao='7a4a24',alde_='d8a24a',mercador='4a3020',campones='2c1c16',abadessa='999999');PL=dict(freira='f0c4a2',isolda='f0c4a4',morvane='d6c2c0',guarda='a89c98',baldo='e0a884',bruxa='c9c69c',heroi=PELE,abadessa='e8bd9c',aldeao='d99c74',alde_='efc09c',mercador='dfa380',campones='c98d66');OLH=dict(freira='4a7a4a',isolda='2f7fa8',morvane='d02818',guarda='c03828',baldo='4a6a8a',bruxa='b8c020',heroi='4a7a3a',abadessa='4a6a9a',aldeao='5a3a20',alde_='3a78b0',mercador='5a3a20',campones='4a2a18')
+CB=dict(cavalarico='a04a1c',armadura='8f8a86',freira='7a5232',isolda='c8923a',morvane='1c1620',guarda='3a3440',baldo='8f8a86',bruxa='2f7a4e',heroi='5a3218',aldeao='7a4a24',alde_='d8a24a',mercador='4a3020',campones='2c1c16',abadessa='999999');PL=dict(cavalarico='e8b08c',armadura='e0a884',freira='f0c4a2',isolda='f0c4a4',morvane='d6c2c0',guarda='a89c98',baldo='e0a884',bruxa='c9c69c',heroi=PELE,abadessa='e8bd9c',aldeao='d99c74',alde_='efc09c',mercador='dfa380',campones='c98d66');OLH=dict(cavalarico='3a7a8a',armadura='4a6a8a',freira='4a7a4a',isolda='2f7fa8',morvane='d02818',guarda='c03828',baldo='4a6a8a',bruxa='b8c020',heroi='4a7a3a',abadessa='4a6a9a',aldeao='5a3a20',alde_='3a78b0',mercador='5a3a20',campones='4a2a18')
 def mix(c,k,w):k=hx(k) if isinstance(k,str) else k;return c*(1-w[:,None])+k*w[:,None]
 def pinta(q,nome,P,N):
     n=len(P);x,y,z=P.T;ax=np.abs(x);r1=ru(P,30.,1.,3);r2=ru(P,110.,2.,2);tec=.5+.5*np.sin(y*1500)*np.sin((x+z)*1500)
-    base=dict(tunica={'heroi':'e2d3ae','aldeao':'748c38'}.get(q,'888888'),colete='6b4226',manga={'isolda':'2d5a78','heroi':'e2d3ae','aldeao':'748c38'}.get(q,'888888'),bracal='5a3620',calca={'heroi':'4a4238','aldeao':'6b5238','mercador':'5c4632'}.get(q,'5a4a3a'),bota={'heroi':'4c2f1c','abadessa':'5a4030','mercador':'3a2a22'}.get(q,'5e4028'),cinto='4a2c18',couro='7a4c28',bainha='54301c',ouro='e2ae3c',aco='aab4c0',capa={'baldo':'2c4478','isolda':'2d6a8f','morvane':'7a1230','guarda':'4a1c5c'}.get(q,'a81c40'),habito='f1ece2',manga_h='f1ece2',veu='3f7a62' if q=='freira' else '42568c',touca='fffdf8',estola='4a8a6a' if q=='freira' else '3f6fb5',cordao='d8b254',madeira='7a5230',palha='dcb560',fita={'aldeao':'8a3a2a','alde_':'c8344a','bruxa':'8a3a9a'}.get(q,'aa3333'),vestido={'alde_':'b4642c','campones':'8e4668'}.get(q,'888888'),manga_v='9c5274',blusa='f4ecda',avental='f3ead6',laco='f3ead6',gibao='41598f',camisa='efe4cc',boina='8c2f3c',pena='f3f0e6',xale='6a5a8a',cesto='b8803c',fruta='c8322a',lamina_i='d4dee8',flamula='2f7fa8',gema='b050ff',manto_m='2c2038',couraca_m='4a4458',elmo='9aa6b4',couraca='94a0b0',manopla='8a96a6',greva='808c9c',lamina='c8d2dc',ouro_l='e2ae3c',ouro_e='e2ae3c',escudo='2f4f86',cota='6a7078',pluma='b8283a',chapeu='35204c',manto='402a5c',manga_b='402a5c',musgo='55683a',pocao='58e070',pocao2='c050e0',cristal='7dff9a',cabelo=CB[q],pele=PL[q],pele_mao=PL[q])[nome]
+    if nome=='cordao' and q=='cavalarico':
+        t=.5+.5*np.sin((x*-.6+y*.8)*300+(x*.8+(y-.655)*.6)*260);return mix(np.tile(hx('b8965e'),(n,1))*(.80+.30*r1+.1*r2)[:,None],'6a4a26',.6*ss(.55,1.,t))
+    if nome=='escuro':return np.tile(hx('08070a'),(n,1))
+    base=dict(tunica={'cavalarico':'e4d8bc','heroi':'e2d3ae','aldeao':'748c38'}.get(q,'888888'),colete='6b4226',manga={'cavalarico':'e4d8bc','isolda':'2d5a78','heroi':'e2d3ae','aldeao':'748c38'}.get(q,'888888'),bracal='5a3620',calca={'cavalarico':'4c5a6a','heroi':'4a4238','aldeao':'6b5238','mercador':'5c4632'}.get(q,'5a4a3a'),bota={'heroi':'4c2f1c','abadessa':'5a4030','mercador':'3a2a22'}.get(q,'5e4028'),cinto='4a2c18',couro='7a4c28',bainha='54301c',ouro='e2ae3c',aco='aab4c0',capa={'baldo':'2c4478','isolda':'2d6a8f','morvane':'7a1230','guarda':'4a1c5c'}.get(q,'a81c40'),habito='f1ece2',manga_h='f1ece2',veu='3f7a62' if q=='freira' else '42568c',touca='fffdf8',estola='4a8a6a' if q=='freira' else '3f6fb5',cordao='d8b254',madeira='7a5230',palha='dcb560',fita={'aldeao':'8a3a2a','alde_':'c8344a','bruxa':'8a3a9a'}.get(q,'aa3333'),vestido={'alde_':'b4642c','campones':'8e4668'}.get(q,'888888'),manga_v='9c5274',blusa='f4ecda',avental='7e4a26' if q=='cavalarico' else 'f3ead6',laco='b8342c' if q=='cavalarico' else 'f3ead6',gibao='41598f',camisa='efe4cc',boina='7a4a26' if q=='cavalarico' else '8c2f3c',pena='f3f0e6',xale='6a5a8a',cesto='b8803c',fruta='c8322a',lamina_i='d4dee8',flamula='2f7fa8',gema='b050ff',manto_m='2c2038',couraca_m='4a4458',elmo='9aa6b4',couraca='94a0b0',manopla='8a96a6',greva='808c9c',lamina='c8d2dc',ouro_l='e2ae3c',ouro_e='e2ae3c',escudo='2f4f86',cota='6a7078',pluma='b8283a',chapeu='35204c',manto='402a5c',manga_b='402a5c',musgo='55683a',pocao='58e070',pocao2='c050e0',cristal='7dff9a',cabelo=CB[q],pele=PL[q],pele_mao=PL[q])[nome]
     c=np.tile(hx(base),(n,1))
     if nome in('pele','pele_mao'):
         c=c*(.95+.10*r1)[:,None];c=mix(c,'d8644a',.16*(nome=='pele_mao')*ss(MA[1]-.02,MA[1]-.05,y))
@@ -298,7 +329,7 @@ def pinta(q,nome,P,N):
     if q=='guarda':base=dict(elmo='4a4456',couraca='423c50',manopla='3c3648',greva='38323f',aco='4a4456',pluma='7a2aa8',escudo='3a1a4c',cota='302c36',lamina='8a86a0').get(nome,base);c=np.tile(hx(base),(n,1))
     if q=='morvane' and nome=='lamina':base='6a5a8a';c=np.tile(hx(base),(n,1))
     if nome in('couraca','elmo','manopla','greva','lamina','couraca_m','lamina_i'):
-        c=c*(.70+.36*r1+.14*r2)[:,None];c=mix(c,'f2f7ff',(.55 if q in('baldo','isolda') else .26)*ss(.30,.95,N[:,1]*.75+N[:,2]*.35));c=mix(c,'3a4250',.45*ss(.62,.80,ru(P,60.,5.,2))*ss(.2,-.5,N[:,1]))
+        c=c*(.70+.36*r1+.14*r2)[:,None];c=mix(c,'f2f7ff',(.62 if q in('baldo','isolda','armadura') else .26)*ss(.30,.95,N[:,1]*.75+N[:,2]*.35));c=mix(c,'3a4250',.45*ss(.62,.80,ru(P,60.,5.,2))*ss(.2,-.5,N[:,1]))
         if nome=='couraca':c=mix(c,'d8a83c',ss(.0045,.003,np.abs(y-.553))+ss(.0045,.003,np.abs(y-.430))*(z>0));c=mix(c,'5a6472',ss(.0030,.0015,np.abs(ax-.055-.03*np.sin(y*16)))*(y>.56)*(z>0)*.7)
         if nome=='elmo':c=mix(c,'d8a83c',ss(.013,.011,np.abs(y-.934))*(np.abs(z)<2))
         if nome in('manopla','greva'):c=mix(c,'4a5462',.6*ss(.0022,.001,np.abs(((y+.3*ax)%.052)-.026)))
@@ -343,6 +374,10 @@ def pinta(q,nome,P,N):
     if nome=='vestido':
         bo={'alde_':('f0c878','.'),'campones':('d8a8c0','.')}[q][0];c=mix(c,bo,.9*(ss(.004,.002,np.abs(y-.092))+ss(.0045,.002,np.abs(y-.112+.006*np.sin(np.arctan2(x,z)*60)))))
         if q=='alde_':c=mix(c,'4a2414',(y>.585)*(y<.70)*(z>0)*ss(.024,.021,ax+.0*(y))*.9);c=mix(c,'f4e4c0',(y>.590)*(y<.695)*(z>0)*(ax<.018)*ss(.0026,.0012,np.minimum(np.abs(((y+x*.9)%.026)-.013),np.abs(((y-x*.9)%.026)-.013))))
+    if q=='cavalarico' and nome in('avental','boina'):
+        c=c*(.82+.36*r1)[:,None];c=mix(c,'b07a48',.35*ss(.5,.8,ru(P,18.,4.,2)))
+        if nome=='boina':return mix(c,'4a2a14',.8*ss(.0022,.001,np.abs((np.arctan2(x,z+.012)*6/np.pi+.5)%1-.5)*.03)*(y>.945))
+        b=np.minimum(.052+.045*ss(.68,.56,y)-ax,y-.220);c=mix(c,'e0c090',ss(.0022,.001,np.abs(b-.009))*(np.sin(y*900+x*900)>-.3));c=mix(c,'4a2a14',.8*ss(.0025,.001,np.abs(np.maximum(ax-.036,np.abs(y-.440)-.026)))*(y<.48));return c
     if nome=='avental':c=mix(c,'b8433c' if q=='alde_' else '4a6a9a',.85*(ss(.003,.0015,np.abs(y-.145))+ss(.003,.0015,np.abs(y-.157))));c=mix(c,'c8bca0',.30*ss(.5,.95,.5-.5*np.sin(np.arctan2(x,z)*9+ru(P*V([1,.25,1]),9.,1.)*2.2+1)))
     if nome=='manto_m':g=np.arctan2(x,z);c=mix(c,'120c1a',.5*ss(.4,.95,.5-.5*np.sin(g*9+ru(P*V([1,.25,1]),9.,3.)*2.2+3)));c=mix(c,'c8963a',.95*(ss(.004,.002,np.abs(y-.070))+ss(.004,.002,np.abs(y-.052))));c=mix(c,'8a2a4a',.8*(z>0)*(y<.55)*ss(.040,.036,ax));c=mix(c,'c8963a',.9*(z>0)*(y<.55)*ss(.003,.0015,np.abs(ax-.040)))
     if nome=='gema':return mix(np.tile(hx(base),(n,1)),'ffffff',.5*ss(.3,.9,N[:,1]))
@@ -356,6 +391,7 @@ def pinta(q,nome,P,N):
     if nome=='gibao':c=mix(c,'d8b050',.95*ss(.0045,.0025,np.abs(y-.394)));c=mix(c,'26365e',.45*ss(.3,.9,np.sin(x*180+y*180)*np.sin(x*180-y*180)))
     if nome=='tunica':
         bo='a0342c' if q=='heroi' else 'c8a850';y1=.335 if q=='heroi' else .345;c=mix(c,bo,ss(y1+.026,y1+.023,y)*ss(y1+.010,y1+.013,y))
+        if q=='cavalarico':c=mix(c,'8a7450',ss(.004,.002,ax)*(y>.70)*(z>0))
         if q=='aldeao':c=mix(c,'4a5c20',ss(.004,.002,ax)*(y>.62)*(z>0));c=mix(c,'8a7a50',(ru(P,4.,9.)>.62)*(ru(P*V([1,1,1]),4.,2.)>.55)*.0)
     if nome=='manga' and q=='aldeao':c=mix(c,'c8a850',ss(.566,.562,y))
     return c
