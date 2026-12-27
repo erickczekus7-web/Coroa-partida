@@ -1,29 +1,29 @@
 # peças de Carangax, Pirolin, Pirotek, Mogulão e Lumbraxa (roda dentro de extras3.py)
 OM=Pc();FE=('3a3a44','7a7e8c','d0d6e0');LAT_=('5a3210','c07a24','ffd878');COB=('4a1c0c','a8522a','f0a06a');BAM=('5a3a12','b07a2c','e8bc60')
-c_couro=lambda cs_=('24110a','5e3018','9a5c30'):lambda u,v,X:np.clip(pal(cs_,.12+.50*ruido(X,30.)+.30*ruido(X,120.,3.))*(.80+.24*ruido(X,300.,5.))[:,None]*(1-.20*ss(.035,.0,np.abs(ruido(X,42.,9.)-.5)))[:,None],0,1)
+c_couro=lambda cs_=('24110a','5e3018','9a5c30'):lambda u,v,X:np.clip(pal(cs_,.36+.24*(ruido(X,14.)-.5)*2+.10*(ruido(X,60.,3.)-.5)*2)*(1.02+.14*(ruido(X,330.,5.)-.5)*2)[:,None]*(1-.16*ss(.022,.0,np.abs(ruido(X,34.,9.)-.5)))[:,None],0,1)
 if CGX:
     for k in range(4):n_=15+2*k;s_,i=((-1,1)[k%2],1+k//2);NOVOS.append((f'rabo{k}a',1,ES(PER[i][0],s_),'pata',(s_,i,0)));NOVOS.append((f'rabo{k}b',n_,ES(PER[i][1],s_),'pata',(s_,i,1)))
     # foice de osso
-    t_=np.linspace(0,1,7);IN=CubicSpline(t_,V([(.470,.960,.215),(.560,.880,.236),(.620,.780,.256),(.636,.660,.284),(.622,.530,.320),(.575,.390,.364),(.500,.270,.410)]));EX=CubicSpline(t_,V([(.472,.985,.214),(.660,.970,.222),(.800,.865,.244),(.850,.705,.274),(.822,.535,.312),(.710,.365,.362),(.494,.250,.412)]))
+    t_=np.linspace(0,1,7);ENC=lambda q:V([BR7[1][2]+(V(x)-V([.560,.640,.280]))*V([.80,.76,.9])+V([.055,-.045,.02]) for x in q]);IN=CubicSpline(t_,ENC([(.470,.960,.215),(.560,.880,.236),(.620,.780,.256),(.636,.660,.284),(.622,.530,.320),(.575,.390,.364),(.500,.270,.410)]));EX=CubicSpline(t_,ENC([(.472,.985,.214),(.660,.970,.222),(.800,.865,.244),(.850,.705,.274),(.822,.535,.312),(.710,.365,.362),(.494,.250,.412)]))
     def foice(u,v):
         a,b=IN(u),EX(u);ph=v*2*np.pi;x=np.cos(ph);x=np.sign(x)*np.abs(x)**.8;m=(a+b)/2;h=(b-a)/2;w=np.linalg.norm(h,axis=1);nn=nz(np.cross(h,IN(u,1)));e=.027*np.minimum(1,w/.05)**.8*(1-np.abs(x)**1.3)+.0006;se=1+.045*np.sin(u*64)*ss(.0,.8,-x)+.05*np.abs(np.sin(u*40))*ss(.3,1.,x);X=m+h*(x*se)[:,None]+nn*(np.sign(np.sin(ph))*e*np.abs(np.sin(ph))**.25)[:,None]
         fb=ruido(np.stack([x*9+u*3,u*5,0*u],1),2.);g=pal(('9a6a34','e0b878','fff0cc'),.30+.30*fb+.35*np.abs(x)**2);q_=np.abs(np.sin(u*17+2.6*np.sin(x*3.2+u*9)+x*2.));lin_=ss(.36,.12,q_)*ss(.82,.55,np.abs(x))*ss(.04,.14,u)*ss(.96,.86,u);g=g*(1-lin_*.85)[:,None]+hx('c8401c')*(lin_*.85)[:,None];ra=ss(.12,.02,np.abs(np.mod(u*22+x*2.2,1)-.5));return X,np.clip(g*(1-.28*ra*ss(.35,.9,np.abs(x)))[:,None]*(.86+.24*ruido(X,150.))[:,None],0,1)
     MD.add(*grade(foice,64,33,Wn(7)));c0_=BR7[1][2]
-    MD.add(*tubo([c0_+V([-.020,-.030,-.010]),c0_+V([.020,.030,.006]),c0_+V([.060,.070,.016])],lambda u:.060*(1-.55*u*u),lambda u,v,X:pal(('6a1208','c83018','ff8a4a'),.2+.5*ruido(X,30.)+.3*np.abs(np.sin(u*18)))*(.7+.4*ruido(X,120.))[:,None],Wn(7),16,21))
+    pass
     for sx in(-1,1):MD.add(*tubo([V([sx*.030,.330,.275]),V([sx*.055,.335,.34]),V([sx*.095,.310,.39]),V([sx*.13,.265,.41])],lambda u:.0050*(1-u)+.0008,lambda u,v,X:pal(('8a1a0c','ff8a4a'),u),Wn(2),18,7))
     bolhas([((.30,.10,.42),.018),((-.30,.06,.46),.014),((-.62,.62,.10),.020),((.40,.86,-.10),.016),((-.10,.80,-.10),.013)])
 if RAN:
     # língua com ponta de dente
     WL_=lambda X:np.tile(.38*np.eye(NJ)[3]+.62*np.eye(NJ)[2],(len(X),1))
-    LG=[V(q) for q in((0,.402,.225),(.004,.396,.300),(.012,.392,.370),(.010,.372,.440),(-.010,.335,.500),(-.030,.300,.540))]
-    MD.add(*tubo(LG,lambda u:.026*(1-.42*u)+.004*np.sin(u*14),lambda u,v,X:np.clip(pal(('b8304a','ee6a86','ffa8b4'),.25+.45*ruido(X,60.)+.3*np.abs(np.sin(v*2*np.pi)))*(1-.35*ss(.08,.0,np.abs(np.mod(v,1)-.25)))[:,None]*(.88+.2*ruido(X,190.))[:,None],0,1),WL_,30,21,.52))
+    LG=[V(q) for q in((0,.404,.180),(.004,.396,.300),(.012,.392,.370),(.010,.372,.440),(-.010,.335,.500),(-.030,.300,.540))]
+    MD.add(*tubo(LG,lambda u:.031*(1-.45*u)+.004*np.sin(u*14),lambda u,v,X:np.clip(pal(('b8304a','ee6a86','ffa8b4'),.25+.45*ruido(X,60.)+.3*np.abs(np.sin(v*2*np.pi)))*(1-.35*ss(.08,.0,np.abs(np.mod(v,1)-.25)))[:,None]*(.88+.2*ruido(X,190.))[:,None],0,1),WL_,30,21,.52))
     d_=nz(V([-.12,-.22,1.]));p0=LG[-1]-d_*.035
     MD.add(*tubo([p0,p0+d_*.030,p0+d_*.085+V([0,.006,0]),p0+d_*.150+V([0,.004,0]),p0+d_*.225+V([0,-.012,0])],lambda u:np.interp(u,[0,.10,.30,.62,1],[.006,.030,.036,.023,.0008]),lambda u,v,X:np.clip(pal(('8a6a3c','dcc090','fff6dc'),.30+.65*u+.25*(ruido(X,50.)-.5))*(1-.30*ss(.10,.02,np.abs(np.mod(v*9,1)-.5)))[:,None]*(.86+.22*ruido(X,160.))[:,None],0,1),WL_,26,21,.62))
     for s_ in(-1,1):b=p0+d_*.045+V([s_*.020,.004,0]);MD.add(*tubo([b,b+V([s_*.022,.010,.0])-d_*.010,b+V([s_*.034,.022,0])-d_*.034],con(.0125),gr('dcc090','fff6dc'),WL_,9,9))
     # chapéu de folha
-    HL=V((0,.572,.070))
+    HL=V((0,.612,.045))
     def folhao(u,v):
-        g=v*2*np.pi;r=u*.178*(1+.13*np.cos(g)**8*(np.cos(g)>0)*1.6+.05*np.sin(g*2)+.030*np.sin(g*9)*u);x=np.sin(g)*r*1.02;z=np.cos(g)*r*1.08;y=.052*(1-u**2.2)-.030*ss(.75,1.,u)*np.cos(g*2)*.6+.004*np.cos(g*14)*u;X=HL+np.stack([x,y+z*.10,z],1);n_=np.abs(np.sin(np.arctan2(np.abs(x)+1e-6,z+.10)*7));ne=np.maximum(ss(.20,.05,n_)*ss(.1,.3,u),ss(.010,.004,np.abs(x)));return X,np.clip(pal(('1e5a14','4a9a1e','8ed03a'),.25+.45*ruido(X,26.)+.35*u)*(.80+.28*ruido(X,150.))[:,None]*(1-.30*ss(.90,1.,u))[:,None]+hx('d8f08a')*(ne*.42)[:,None],0,1)
+        g=v*2*np.pi;r=u*.180*(1+.13*np.cos(g)**8*(np.cos(g)>0)*1.6+.05*np.sin(g*2)+.030*np.sin(g*9)*u);x=np.sin(g)*r*1.02;z=np.cos(g)*r*1.08;y=.052*(1-u**2.2)-.012*ss(.75,1.,u)*np.cos(g*2)+.004*np.cos(g*14)*u;X=HL+np.stack([x,y+z*.10,z],1);n_=np.abs(np.sin(np.arctan2(np.abs(x)+1e-6,z+.10)*7));ne=np.maximum(ss(.20,.05,n_)*ss(.1,.3,u),ss(.010,.004,np.abs(x)));return X,np.clip(pal(('1e5a14','4a9a1e','8ed03a'),.25+.22*ruido(X,20.)+.45*u)*(.90+.14*ruido(X,150.))[:,None]*(1-.30*ss(.90,1.,u))[:,None]+hx('d8f08a')*(ne*.70)[:,None],0,1)
     MB.add(*grade(folhao,17,61,Wn(2),fech=True));MB.add(*grade(lambda u,v:(lambda X,c:(X-V([0,.0075,0])*(1-.5*u)[:,None],c*.55))(*folhao(u,v)),17,61,Wn(2),fech=True))
     MD.add(*tubo([HL+V([0,.045,-.01]),HL+V([.006,.080,-.018]),HL+V([.028,.112,-.030])],lambda u:.0085*(1-.45*u),c_madeira(('3a4a14','6a8a2a','a8c050')),Wn(2),12,9))
     bolhas([((.33,.20,.24),.012),((-.34,.14,.20),.015),((.30,.66,-.10),.013)])
@@ -72,7 +72,7 @@ if GNO:
         else:U=[0,.02,.05,.10,.12,.5,.82,.84,.94,1.];R_=[.3,.80,.92,.94,.90,.95,1.0,1.10,1.14,1.12]
         rf=lambda u:np.interp(u,U,R_)*r;nb=9 if PI else 11;BC=BAM if not PI else ('4a4a14','8a8a30','c8b860')
         def f(u,v):
-            g=v*2*np.pi;gom=np.abs(np.sin(g*nb/2));X=a+np.outer(u*L_,d)+((np.cos(g)*rf(u))[:,None]*e1+(np.sin(g)*rf(u))[:,None]*e2)*(.965+.035*gom**.5)[:,None];fb=ruido(np.stack([np.cos(g)*30,np.sin(g)*30,u*5],1),1.);c_=pal(BC,.15+.55*fb+.25*gom)*(.60+.45*gom**.35)[:,None]*(.86+.24*ruido(X,150.))[:,None];no=ss(.012,.003,np.abs(np.mod(u*5.3+.13*np.floor(v*nb),1)-.5)*.2);c_=c_*(1-.45*no)[:,None]
+            g=v*2*np.pi;gom=np.abs(np.sin(g*nb/2));X=a+np.outer(u*L_,d)+((np.cos(g)*rf(u))[:,None]*e1+(np.sin(g)*rf(u))[:,None]*e2)*(.965+.035*gom**.5)[:,None];fb=ruido(np.stack([np.cos(g)*30,np.sin(g)*30,u*5],1),1.);c_=pal(BC,.26+.34*fb+.28*gom)*(.60+.45*gom**.35)[:,None]*(.86+.24*ruido(X,150.))[:,None];no=ss(.012,.003,np.abs(np.mod(u*5.3+.13*np.floor(v*nb),1)-.5)*.2);c_=c_*(1-.32*no)[:,None]
             if ESP=='pirotek':k=ss(.79,.80,u);c_=c_*(1-k)[:,None]+pal(COB,.25+.5*ruido(X,40.)+.2*ruido(X,140.))*k[:,None]
             return X,np.clip(c_,0,1)
         MD.add(*grade(f,60 if DET>.5 else 30,49 if DET>.5 else 27,W))
@@ -120,44 +120,54 @@ if GNO:
         rr_=rj*1.18;anelp(cp-dj*.028,-dj,rr_,rr_,Wn(b9),230 if not MG else 330,l=.030 if PI else .036,lg=.0095);engr(cp+dj*.060+V([s_*.35,0,.94])*rr_*1.05,(s_*.35,0,1),.013*(1 if not MG else 1.5),b9)
         s2=sdf;sdf=lambda p,s_=s_:braco_(p.astype('f4'),s_).astype('f4');La=np.linalg.norm(c-b);t0,t1=(.46,.72) if PI else (.42,.86);veste(b,c,t0,t1,0,360,.009,c_couro() if PI else c_faixa(('2a140c','70401f','a8703c'),4. if PK else 5.),b5,nu=16,nv=31,rmax=BRR[2]*1.5,borda=.005);sdf=s2
         toro(b+(c-b)*(t0+.03),d,BRR[3]*(1.22 if PI else 1.42),.0050,b5,LAT_)
+        if not PI:
+            u_=nz(b-a);cs7=a+u_*BRR[0]*.18;e1_=nz(np.cross(u_,V([.12,.1,1.])));e2_=np.cross(u_,e1_)
+            def om_(t,cs7=cs7,e1_=e1_,e2_=e2_,s_=s_):
+                g=t*6.283;o=e1_*np.cos(g)+e2_*np.sin(g);R_=np.linspace(.02,.30,141);d_=braco_((cs7+o*R_[:,None]).astype('f4'),s_);k=np.nonzero(d_>0)[0];return cs7+o*(R_[k[0]] if len(k) else .2)
+            toro_=[om_(t) for t in np.linspace(0,1,25)];MD.add(*tubo(toro_,lambda u:.013+0*u,c_couro(),1,37,9));peliça(om_,lambda t:nz(om_(t)-cs7),Wn(1),420 if MG else 320,l=.044 if MG else .034,lg=.0105)
         if MG:anelp(b+(c-b)*t0,-d,BRR[2]*1.02,BRR[2]*1.02,Wn(b5),260,l=.036,lg=.0095)
     if PI:
         for s_ in(-1,1):a,b,c=BR7[s_];anelp(a*.96+b*.04,b-a,.050,.050,Wn(4 if s_<0 else 6),240,l=.026,lg=.0085)
-        gp=gorro([(0,.742,.012,.176),(0,.800,.004,.158),(-.010,.875,-.012,.128),(-.030,.945,-.034,.092),(-.072,1.000,-.052,.062),(-.130,1.020,-.060,.044),(-.178,.992,-.058,.030),(-.212,.985,-.050,.018),(-.238,1.010,-.045,.003)],(.105,.026,.6,-.004,.050),dob=.055)
+        gp=gorro([(0,.742,.012,.176),(0,.800,.004,.158),(-.010,.875,-.012,.128),(-.030,.945,-.034,.092),(-.072,1.000,-.052,.062),(-.130,1.020,-.060,.044),(-.178,.992,-.058,.030),(-.212,.985,-.050,.018),(-.238,1.010,-.045,.003)],(.118,.034,.6,-.004,.078),dob=.055)
         for w,v,r_ in((.17,.84,.028),(.33,.72,.020),(.13,.62,.020)):q=gp(w,v);q0=V([0,q[1]-.02,.0]);engr(q+nz(q-q0)*.004,q-q0,r_,2)
         tira([gp(.09,v)*V([1.02,1,1.03]) for v in np.linspace(0,1,17)],.014,2);q=gp(.09,.75);toro(q+V([0,0,.012]),(0,.1,1),.018,.0044,2,LAT_)
         fr=lambda a,b:cr_((a-.5)*2.3,.46+.16*b,1.02);cabelo(520,fr,lambda q:V([q[0]*3.2+.25,-.62,.40]),.040,.0150,lift=.55)
         cabelo(420,lambda a,b:cr_((1 if a<.5 else -1)*(1.35+1.7*abs(a-.5)*2),.42*b-.05,1.02),lambda q:V([q[0]*2.4,-.9,q[2]*1.5]),.085,.0150)
-        for a,l,dx in((-.95,.110,-.05),(-.55,.120,-.03),(-.18,.105,.05),(.15,.120,.065),(.50,.115,.06),(.85,.105,.05)):l=l*.42;b,o=cr_(a,.42,.98);o=nz(o);mecha_g([b,b+o*.022+V([dx*.3,-l*.24,.004]),b+o*.028+V([dx*.8,-l*.52,.008]),b+o*.020+V([dx*1.4,-l*.80,.008])],.0270)
+        rf_=np.random.default_rng(8)
+        for k in range(17):
+            a=-1.25+2.5*k/16+rf_.normal(0,.05);l=rf_.uniform(.060,.098)*(1 if abs(a)>.75 or abs(a)<.14 else .74);dx=(.030 if a>-.25 else -.034)+rf_.normal(0,.014)+a*.012;b,o=cr_(a,.43+rf_.normal(0,.03),1.0);o=nz(o);t_=nz(np.cross([0,1,0],o));g_=rf_.uniform(.010,.030);mecha_g([b,b+o*(.018+g_*.5)+t_*dx*.3+V([0,-l*.20,0]),b+o*(.022+g_)+t_*dx*.9+V([0,-l*.58,0]),b+o*(.016+g_*1.3)+t_*dx*1.9+V([0,-l,0])],rf_.uniform(.0150,.0215),2,AZC,.55)
+        for k in range(12):  # pontas para fora nos lados e atrás
+            a=(1 if k%2 else -1)*(1.50+.25*(k//2));l=rf_.uniform(.080,.120);b,o=cr_(a,.20+rf_.normal(0,.08),1.0);o=nz(o);mecha_g([b,b+o*.026+V([0,-l*.35,0]),b+o*.040+V([0,-l*.75,0]),b+o*.070+V([0,-l*.98,0])],.0200,2,AZC,.5)
         # bolsa e ferramentas
-        BG_=V((-.200,.262,-.030))
+        BG_=V((-.222,.262,-.035))
         def fb_(q):q=np.sign(q)*np.abs(q)**.72;return q
-        MD.add(*esf(BG_,(.062,.066,.078),lambda X,q:np.clip(c_couro()(q[:,1]*.5+.5,q[:,0]*.5+.5,X)*(1-.5*ss(.05,.01,np.abs(q[:,1]-.18+.2*np.abs(q[:,2]))))[:,None],0,1),Wn(1),22,29,fn=fb_));MD.add(*esf(BG_+V([-.012,.030,0]),(.058,.044,.084),lambda X,q:c_couro(('341a0e','7a4420','b47844'))(q[:,1]*.5+.5,q[:,0]*.5+.5,X),Wn(1),14,25,fn=fb_));engr(BG_+V([-.070,.010,.0]),(-1,.1,.1),.020,1);engr(BG_+V([-.030,-.030,.078]),(-.3,0,1),.015,1);tira([BG_+V([.03,.05,.03]),V([-.130,.345,.060]),V([-.110,.352,.090])],.009)
-        for k,(x,z,l,tp) in enumerate(((-.020,-.050,.150,0),(.004,-.018,.185,0),(-.022,.022,.130,1),(.012,.050,.120,2))):
-            b=BG_+V([x,.050,z]);d=nz(V([-.35+.10*k,1.,-.10+.08*k]));tp_=b+d*l;OM.add(*tubo([b,b+d*l*.5,tp_],lambda u:.0062+0*u if tp<2 else .0085+0*u,lambda u,v,X:pal(FE if tp<2 else ('4a2412','8a5028','c88a50'),.35+.45*ruido(X,40.)+.2*np.cos(v*6.28)),1,10,9))
-            if tp==0:a=nz(np.cross(d,V([0,0,1.])));OM.add(*tubo([tp_+d*.020+(a*np.cos(g)+d*np.sin(g))*.0165 for g in np.linspace(2.3,7.1,11)],lambda u:.0075*(1-.25*np.abs(u-.5)*2),lambda u,v,X:pal(FE,.45+.4*np.cos(v*6.28)),1,18,9))
+        MD.add(*esf(BG_,(.080,.086,.100),lambda X,q:np.clip(c_couro()(q[:,1]*.5+.5,q[:,0]*.5+.5,X)*(1-.5*ss(.05,.01,np.abs(q[:,1]-.18+.2*np.abs(q[:,2]))))[:,None],0,1),Wn(1),22,29,fn=fb_));MD.add(*esf(BG_+V([-.014,.040,0]),(.076,.054,.108),lambda X,q:c_couro(('341a0e','7a4420','b47844'))(q[:,1]*.5+.5,q[:,0]*.5+.5,X),Wn(1),14,25,fn=fb_));engr(BG_+V([-.092,.010,.0]),(-1,.1,.1),.026,1);engr(BG_+V([-.030,-.030,.100]),(-.3,0,1),.020,1);tira([BG_+V([.03,.05,.03]),V([-.130,.345,.060]),V([-.110,.352,.090])],.009)
+        for k,(x,z,l,tp) in enumerate(((-.030,-.062,.170,0),(.000,-.030,.215,0),(-.034,.012,.175,1),(.004,.046,.150,2),(-.030,.066,.125,2))):
+            b=BG_+V([x,.050,z]);d=nz(V([-.50+.07*k,1.,-.16+.09*k]));tp_=b+d*l;OM.add(*tubo([b,b+d*l*.5,tp_],lambda u:.0082+0*u if tp<2 else .0105+0*u,lambda u,v,X:pal(FE if tp<2 else ('4a2412','8a5028','c88a50'),.35+.45*ruido(X,40.)+.2*np.cos(v*6.28)),1,10,9))
+            if tp==0:a=nz(np.cross(d,V([0,0,1.])));OM.add(*tubo([tp_+d*.020+(a*np.cos(g)+d*np.sin(g))*.0220 for g in np.linspace(2.3,7.1,11)],lambda u:.0100*(1-.25*np.abs(u-.5)*2),lambda u,v,X:pal(FE,.45+.4*np.cos(v*6.28)),1,18,9))
             elif tp==1:bola(tp_,.013,1,('8a5a2c','d8a860','ffe0a0'),MD)
-            else:OM.add(*tubo([tp_,tp_+d*.030,tp_+d*.055],con(.0085),gr('7a7e8c','f0f4fa'),1,9,9))
+            else:OM.add(*tubo([tp_,tp_+d*.030,tp_+d*.075],con(.0120),gr('7a7e8c','f0f4fa'),1,9,9))
         a,d,L_,e1,e2,rf=ARM[0];q=a+d*L_*.30+V([0,.066,0]);OM.add(*tubo([q-d*.035,q+d*.035],lambda u:.0125+.003*np.sin(u*20),lambda u,v,X:pal(COB,.3+.5*ruido(X,50.)),7,14,11));OM.add(*tubo([q-V([0,.025,0]),q],lambda u:.0085+0*u,lambda u,v,X:pal(COB,.4+.0*u),7,6,9))
     def osso_(a,b,r_,W):
         a,b=V(a,float),V(b,float);d=nz(b-a);l=nz(np.cross(d,V([.2,.1,1.])));OS=('a08858','e4d4a8','fff8e0');MD.add(*tubo([a,a*.5+b*.5,b],lambda u:r_*(.72+.5*(2*u-1)**2),lambda u,v,X:pal(OS,.4+.5*ruido(X,40.)),W,12,11));[bola(q+l*s*r_*.85+dd*r_*.3,r_*1.05,W,OS) for q,dd in((a,-d),(b,d)) for s in(-1,1)]
     if PK or MG:
-        m_=MG;Y0=.62 if PK else .60;Z0=-.200 if PK else -.270;S_=(.135,.165,.090) if PK else (.225,.225,.150)
+        m_=MG;Y0=.690 if PK else .690;Z0=-.215 if PK else -.300;S_=(.190,.205,.115) if PK else (.305,.275,.175)
         MD.add(*esf((0,Y0,Z0),S_,lambda X,q:np.clip(c_couro(('24130c','56301a','8a5832'))(q[:,1]*.5+.5,q[:,0]*.5+.5,X)*(1-.45*ss(.05,.015,np.abs(np.mod(q[:,1]*2.6,1)-.5)))[:,None],0,1),Wn(1),30,41,fn=lambda q:np.sign(q)*np.abs(q)**.70*(1+.05*np.sin(q[:,1:2]*9)*np.cos(q[:,0:1]*7))))
         MD.add(*esf((0,Y0+S_[1]*.72,Z0-.004),(S_[0]*1.06,S_[1]*.42,S_[2]*1.10),lambda X,q:c_couro(('30180e','703e20','aa6e3c'))(q[:,1]*.5+.5,q[:,0]*.5+.5,X),Wn(1),16,33,fn=lambda q:np.sign(q)*np.abs(q)**.72))
         for s_ in(-1,1):toro((s_*S_[0]*.45,Y0+.02,Z0-S_[2]*1.02),(0,0,-1),.018,.0045,1,LAT_);MD.add(*tubo([V([s_*S_[0]*.45,Y0+S_[1]*.95,Z0-S_[2]*.7]),V([s_*S_[0]*.45,Y0+S_[1]*.45,Z0-S_[2]*1.10]),V([s_*S_[0]*.45,Y0-S_[1]*.6,Z0-S_[2]*1.04])],lambda u:.0135+0*u,c_couro(('1c0c08','4a2412','7a4a28')),1,16,11,.35))
         rr2=np.random.default_rng(4)
-        for k in range(16 if PK else 14):  # trouxas, cabaças e bugigangas
-            g=np.pi+rr2.uniform(-1.6,1.6);y=Y0+S_[1]*rr2.uniform(-.85,.80);b=V([np.sin(g)*S_[0]*1.05,y,Z0+np.cos(g)*S_[2]*1.05]);r_=rr2.uniform(.020,.038)*(1 if PK else 1.35);bola(b,r_,1,[('3a2010','8a5630','c89058'),('4a3018','9a6a3a','d8a868'),('2a2018','6a4a30','a07a50')][k%3],esc=(1,rr2.uniform(.85,1.35),1));toro(b+V([0,r_*.95,0]),(0,1,0),r_*.35,r_*.14,1,('6a4a28','c8a060','f0d898'),MD)
+        for k in range(24 if PK else 20):  # trouxas, cabaças e bugigangas
+            g=np.pi+rr2.uniform(-1.6,1.6);y=Y0+S_[1]*rr2.uniform(-.85,.80);b=V([np.sin(g)*S_[0]*1.05,y,Z0+np.cos(g)*S_[2]*1.05]);r_=rr2.uniform(.024,.046)*(1 if PK else 1.35);bola(b,r_,1,[('3a2010','8a5630','c89058'),('4a3018','9a6a3a','d8a868'),('2a2018','6a4a30','a07a50')][k%3],esc=(1,rr2.uniform(.85,1.35),1));toro(b+V([0,r_*.95,0]),(0,1,0),r_*.35,r_*.14,1,('6a4a28','c8a060','f0d898'),MD)
         for k in range(5):g=np.pi+rr2.uniform(-1.4,1.4);b=V([np.sin(g)*S_[0]*1.12,Y0-S_[1]*rr2.uniform(.1,.9),Z0+np.cos(g)*S_[2]*1.12]);MD.add(*tubo([b,b+V([.004,-.05,0]),b+V([-.004,-.10,0])],lambda u:.0032+0*u,gr('6a4426','c89850'),1,8,6));cristal(b+V([-.004,-.095,0]),(0,-1,0),.045,.0095,1,('0e5a5a','2ac0b8','b0fff0'))
         for q,nn,r_ in(((S_[0]*.75,Y0+.06,Z0-S_[2]*.86),(.6,.1,-1),.030),((-S_[0]*.55,Y0-.05,Z0-S_[2]*1.05),(-.2,0,-1),.024)):engr(q,nn,r_*(1 if PK else 1.3),1)
     if PK:
+        PZN.update({1:qz(('x',15.)),2:qz(('x',-13.)),8:qz(('x',-15.),('z',-11.)),9:qz(('z',9.),('x',3.)),10:qz(('x',-24.),('z',12.)),11:qz(('x',14.),('z',-10.))})
         gp=gorro([(0,.965,.076,.106),(0,1.010,.070,.100),(.002,1.075,.058,.083),(.012,1.145,.040,.062),(.034,1.205,.020,.045),(.074,1.240,.004,.032),(.112,1.232,-.002,.022),(.130,1.200,.000,.013),(.128,1.170,.004,.002)],None,cs_=('34120a','8a3c20','c46a40'),dob=.04)
         toro((0,.972,.077),(0,1,0),.106,.0095,2,('2a140c','70401f','a8703c'),MD)
-        cabelo(460,lambda a,b:cr_((a-.5)*2.5,.42+.22*b,1.03),lambda q:V([q[0]*7.,-.55,.35]),.062,.0125,lift=.60);cabelo(420,lambda a,b:cr_((1 if a<.5 else -1)*(1.35+1.75*abs(a-.5)*2),.40*b,1.02),lambda q:V([q[0]*6.,-.8,(q[2]-.08)*5.]),.062,.0125)
+        cabelo(460,lambda a,b:cr_((a-.5)*2.5,.44+.16*b,1.03),lambda q:V([q[0]*7.,-.55,.35]),.050,.0125,lift=.60);cabelo(420,lambda a,b:cr_((1 if a<.5 else -1)*(1.35+1.75*abs(a-.5)*2),.40*b,1.02),lambda q:V([q[0]*6.,-.8,(q[2]-.08)*5.]),.062,.0125)
         for s_ in(-1,1):e=ES(ORE[0],s_);cabelo(60,lambda a,b:(e+V([s_*.01,-.02*a,.01*b]),V([s_,.0,.2])),lambda q:V([s_*.9,-.7,-.2]),.060,.0130,lift=.3)
-        osso_((.105,.80,-.215),(.215,1.030,-.265),.026,1);osso_((.155,.60,-.255),(.180,.470,-.270),.015,1);osso_((-.150,.58,-.245),(-.175,.450,-.255),.015,1)
-        MD.add(*tubo([V([-.10,.805,-.200]),V([0,.83,-.215]),V([.10,.805,-.200])],lambda u:.046*(1+.03*np.sin(u*40)),lambda u,v,X:c_couro(('3a2414','8a5c34','c8925c'))(u,v,X)*(.75+.3*np.abs(np.sin(v*12)))[:,None],1,18,21))
+        osso_((.130,.88,-.215),(.265,1.085,-.250),.030,1);osso_((.215,.62,-.235),(.255,.470,-.245),.018,1);osso_((-.205,.62,-.240),(-.235,.470,-.250),.018,1)
+        MD.add(*tubo([V([-.165,.915,-.205]),V([0,.945,-.225]),V([.150,.915,-.205])],lambda u:.056*(1+.03*np.sin(u*40)),lambda u,v,X:c_couro(('3a2414','8a5c34','c8925c'))(u,v,X)*(.75+.3*np.abs(np.sin(v*12)))[:,None],1,18,21))
         # tanga de couro com franja de pelo
         for g0,g1,l in((-42,42,.185),(48,140,.130),(140,220,.170),(220,312,.130)):pano([(.505,.128,0),(.455,.146,.004),(.505-l,.172,.010)],g0,g1,c_couro(('2a150c','64381e','9a6236')),lambda X:quad_(X),.30,3,5,.018,12,25,int(g1),0.,.86)if 0 else MB.add(*grade(lambda u,v,g0=g0,g1=g1,l=l:(lambda g,uu:(lambda X:(X,np.clip(c_couro(('2a150c','64381e','9a6236'))(u,v,X)*(1-.4*ss(.93,1.,u))[:,None],0,1)))(np.stack([np.sin(g)*(.130+.050*uu),.500-uu*l,np.cos(g)*(.108+.050*uu)+.004],1)))(np.radians(g0+(g1-g0)*v),u*(1-.30*np.abs(np.mod(v*2.,1)-.5)*2*ss(.4,1,u))),14,21,Wn(1),fech=False))
         n=int(420*FR**.7)+40;g=rng.random(n)*6.283;p=np.stack([np.sin(g)*.178,.352+.030*np.abs(np.sin(g))+rng.normal(0,.006,n)-.030*(np.cos(g)>.7),np.cos(g)*.154+.004],1);o=nz(p*V([1,0,1]));mechas(p,o,nz(o*.4+V([0,-1,0])+rng.normal(0,.2,(n,3))),.034*rng.uniform(.7,1.3,n),.0095*ESPES**.6+0*g,.2+0*g,pal(('8a6238','c09a68'),rng.random(n)),pal(('d8b888','f4e0b8'),rng.random(n)),Wn(1)(p),.9+0*g,seg=3)
@@ -169,19 +179,20 @@ if GNO:
         for t,l in((.45,.085),(.68,.075)):q=a+d*L_*t-V([0,rf(t),0]);MD.add(*tubo([q,q-V([0,l*.6,0])],lambda u:.0032+0*u,gr('6a4426','c89850'),1,6,6));bola(q-V([0,l*.8,0]),.0155,1,('4a2412','9a6030','d8a060'),esc=(.8,1.3,.8))
         chama(a+d*L_*.965,d,.050,.026,1,3)
     if MG:
+        PZN.update({1:qz(('x',7.)),2:qz(('x',-5.)),8:qz(('x',-7.),('z',-6.)),9:qz(('z',6.)),10:qz(('x',-7.),('z',6.)),11:qz(('z',-6.))})
         gp=gorro([(0,.965,.095,.132),(0,1.015,.088,.126),(.002,1.085,.070,.104),(.010,1.160,.046,.078),(.034,1.225,.022,.056),(.086,1.258,.006,.040),(.136,1.240,.000,.030),(.170,1.215,.004,.020),(.200,1.232,.008,.003)],(.036,.008,.4,-.002),dob=.050)
         tira([gp(.12,v)*V([1.03,1,1])+V([0,0,.0]) for v in np.linspace(0,1,17)],.021,2,c_faixa(COB,1.,0.) if 0 else c_couro(('4a1c10','9a4a28','d88858')));[bola((lambda q:q+nz(q-V([0,q[1],.09]))*.010)(gp(.12,v)),.0065,2,LAT_,OM) for v in np.linspace(0,1,13)[:-1]];q=gp(.20,.71);engr(q+V([.004,.0,.006]),q-V([0,1.0,.05]),.027,2)
         # barba cheia e bigode
-        bb=lambda a,b:(lambda x,t:(V([x,.835-.070*t-1.2*x*x*(1-t),.205+.012*t-3.6*x*x]),V([x*5,-.15,1.])))((a-.5)*.215,b);cabelo(1500,bb,lambda q:V([q[0]*2.0,-1.,.34]),.150,.0165,('3a86c4','66b0e0'),('8ccef0','d0f4ff'),.32,cai=.10);cabelo(500,lambda a,b:(lambda s,h:(V([s*(.100+.012*h),.900-.100*h,.135+.045*h]),V([s*1.,-.1,.7])))((1 if a<.5 else -1),b),lambda q:V([np.sign(q[0])*.3,-1.,.35]),.110,.0150,('3a86c4','66b0e0'),('8ccef0','d0f4ff'))
-        for k in range(11):x=(k-5)/5;b=V([x*.075,.792-.014*abs(x),.222-.040*x*x]);l=.215*(1-.42*abs(x));mecha_g([b,b+V([x*.020,-l*.35,.040]),b+V([x*.012+.010*(-1)**k,-l*.72,.046]),b+V([x*.0-.012*(-1)**k,-l,.040])],.0260,2)
+        bb=lambda a,b:(lambda x,t:(V([x,.835-.070*t-1.2*x*x*(1-t),.205+.012*t-3.6*x*x]),V([x*5,-.15,1.])))((a-.5)*.215,b);cabelo(1500,bb,lambda q:V([q[0]*2.0,-1.,.42]),.200,.0165,('3a86c4','66b0e0'),('8ccef0','d0f4ff'),.32,cai=.10);cabelo(500,lambda a,b:(lambda s,h:(V([s*(.100+.012*h),.900-.100*h,.135+.045*h]),V([s*1.,-.1,.7])))((1 if a<.5 else -1),b),lambda q:V([np.sign(q[0])*.3,-1.,.35]),.110,.0150,('3a86c4','66b0e0'),('8ccef0','d0f4ff'))
+        for k in range(11):x=(k-5)/5;b=V([x*.075,.792-.014*abs(x),.222-.040*x*x]);l=.285*(1-.42*abs(x));mecha_g([b,b+V([x*.026+.012*(-1)**k,-l*.35,.058]),b+V([x*.018-.014*(-1)**k,-l*.72,.082]),b+V([x*.0+.014*(-1)**k,-l,.088])],.0260,2)
         for s_ in(-1,1):mecha_g([V([s_*.008,.848,.244]),V([s_*.050,.846,.246]),V([s_*.095,.822,.215]),V([s_*.140,.838,.180]),V([s_*.158,.862,.165])],.0250,2);mecha_g([V([s_*.012,.842,.242]),V([s_*.048,.826,.248]),V([s_*.085,.796,.226]),V([s_*.112,.790,.200])],.0210,2);[mecha_g([V([s_*(.030+.030*k),.944,.212-.010*k]),V([s_*(.055+.030*k),.960+.004*k,.214-.014*k]),V([s_*(.085+.030*k),.955+.008*k,.196-.016*k])],.0130,2) for k in range(3)]
         cabelo(260,lambda a,b:cr_((1 if a<.5 else -1)*(1.5+1.6*abs(a-.5)*2),.35*b,1.02),lambda q:V([q[0]*5.,-.9,(q[2]-.11)*4.]),.075,.0140)
         # bombas e rolo na mochila
-        for k in range(7):x=-.165+.055*k;b=V([x,.880+.014*np.sin(k*2.1),-.255-.020*(k%2)]);bola(b,.036,1,('16161c','3a3c48','8a90a4'),OM);MD.add(*tubo([b+V([0,.034,0]),b+V([.008,.056,-.004]),b+V([.022,.066,0])],lambda u:.0042*(1-.4*u),gr('6a4a28','e8c890'),1,8,6))
-        MD.add(*grade(lambda u,v:(lambda g,r_:(np.stack([.205+.075*(u-.5)*2*0+(v*0)+.0*u,0*u,0*u],1)*0+V([.215,.800,-.255])+np.stack([(u-.5)*.110,np.cos(v*6.283)*.052,np.sin(v*6.283)*.052],1),c_couro(('4a3018','9a6e40','d8ac74'))(u,v,V([0,0,0])+np.stack([u,np.cos(v*6.283)*.1,np.sin(v*6.283)*.1],1)*.2)))(0,0),10,25,Wn(1)))
-        for s_ in(-1,1):MD.add(*tubo([V([.215+s_*.055,.800,-.255])+V([0,np.cos(g),np.sin(g)])*(.050-.0062*g/1.) for g in np.linspace(0,7,20)],lambda u:.0072+0*u,lambda u,v,X:pal(('5a3a1c','c89a60','f0d0a0'),.5+.4*np.cos(v*6.28)),1,40,7))
+        for k in range(7):x=-.250+.074*k;b=V([x,1.000+.020*np.sin(k*2.1),-.270-.030*(k%2)]);bola(b,.047,1,('16161c','3a3c48','8a90a4'),OM);MD.add(*tubo([b+V([0,.034,0]),b+V([.008,.056,-.004]),b+V([.022,.066,0])],lambda u:.0042*(1-.4*u),gr('6a4a28','e8c890'),1,8,6))
+        MD.add(*grade(lambda u,v:(lambda g,r_:(np.stack([.205+.075*(u-.5)*2*0+(v*0)+.0*u,0*u,0*u],1)*0+V([.285,.935,-.250])+np.stack([(u-.5)*.110,np.cos(v*6.283)*.052,np.sin(v*6.283)*.052],1),c_couro(('4a3018','9a6e40','d8ac74'))(u,v,V([0,0,0])+np.stack([u,np.cos(v*6.283)*.1,np.sin(v*6.283)*.1],1)*.2)))(0,0),10,25,Wn(1)))
+        for s_ in(-1,1):MD.add(*tubo([V([.285+s_*.055,.935,-.250])+V([0,np.cos(g),np.sin(g)])*(.050-.0062*g/1.) for g in np.linspace(0,7,20)],lambda u:.0072+0*u,lambda u,v,X:pal(('5a3a1c','c89a60','f0d0a0'),.5+.4*np.cos(v*6.28)),1,40,7))
         for i,(a,d,L_,e1,e2,rf) in enumerate(ARM):
-            w=(5,7)[i];q=a-d*.012;MD.add(*tubo([q,q-d*.05+V([0,.03,0]),q-d*.075+V([0,.085,0])],lambda u:.0060*(1-.3*u),gr('6a4a28','e8c890'),w,12,8));chama(q-d*.075+V([0,.085,0]),(0,1,-.15),.110,.030,w,4)
+            w=(5,7)[i];sg=(-1,1)[i];q=a+d*.03+V([sg*rf(.06),.02,0]);MD.add(*tubo([q,q+V([sg*.090,.02,-.02]),q+V([sg*.150,.085,-.02])],lambda u:.0075*(1-.3*u),gr('6a4a28','e8c890'),w,14,8));chama(q+V([sg*.150,.085,-.02]),(sg*.12,1,0),.170,.044,w,5)
             for t in(.25,.60):engr(a+d*L_*t+V([(-1,1)[i]*rf(t)*1.02,.0,0]),((-1,1)[i],0,.1),.022,w)
-        for x,l in((-.10,.070),(.06,.080)):q=V([x,CIN-.020,.205]);MD.add(*tubo([q,q+V([0,-l*.6,.006])],lambda u:.0034+0*u,gr('8a7a6a','e0d8c8'),1,6,6));bola(q+V([0,-l*.85,.008]),.015,1,LAT_,OM,esc=(.8,1.3,.6))
+        for x,l in((-.10,.070),(.06,.080)):q=V([x,CIN-.020,.245]);MD.add(*tubo([q,q+V([0,-l*.6,.006])],lambda u:.0034+0*u,gr('8a7a6a','e0d8c8'),1,6,6));bola(q+V([0,-l*.85,.008]),.015,1,LAT_,OM,esc=(.8,1.3,.6))
 OM.fim(5)
