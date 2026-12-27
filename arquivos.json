@@ -1,5 +1,5 @@
 {
- "versao": "2026.12.27-40",
+ "versao": "2026.12.27-41",
  "armazem": "https://coroa-modelos.erickczekus7.workers.dev/",
  "arquivos": {
   "modelos/arenas/0.glb": "b9501cd55d4b",
@@ -202,10 +202,14 @@
   "modelos/criaturas/048_b.glb": "44040ca6138e",
   "modelos/criaturas/048_l.glb": "3ce574347450",
   "modelos/criaturas/048_m.glb": "cf2fb0b29999",
+  "modelos/mapas/cavalo.glb": "fd5afc04bbda",
+  "modelos/mapas/gente.glb": "266cf4e62685",
+  "modelos/mapas/vila.glb": "24437f4713a6",
   "lib/GLTFLoader.js": "5c15967ba830",
   "lib/efeitos.js": "02ec4e50f0cf",
   "lib/fflate.js": "f1207c7b7730",
   "lib/golpes.js": "d66763464e78",
+  "lib/mapa.js": "a8b25bf68b49",
   "lib/meshopt_decoder.js": "fabafaaa29cb",
   "lib/musica.js": "ff8aeafc95e5",
   "lib/sons.js": "42b68f8e6efb",
