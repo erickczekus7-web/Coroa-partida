@@ -60,11 +60,12 @@ if NEB:
         W_=pesos(q[None])[0];d=nz(nn*.9+r9.normal(0,.45,3)+V([0,-.35,0]));folha(q-nn*.003,d,nn,r9.uniform(.018,.034),r9.uniform(.006,.010),(V0,('4a6a10','86a01c','c0c838'))[k%2],W_,nu=5,nv=5)
     for s in(-1,1):  # cipós enrolados no corpo e brotos nos ombros
         for j_ in range(4):b=V([s*.115,.675-.02*j_,.01]);d=nz(V([s*1.,.75-.5*j_,.15*(j_-1)]));folha(b+d*.02,d,(0,.6,1),.062,.011,('4a6a10','8aa820','d0dc50'),2 if 0 else 1,nu=7,nv=5)
-    for k in range(3):MD.add(*tubo([(lambda y,g:V([np.sin(g)*.150*(1.0 if y>.36 else .9),y,np.cos(g)*.126]))(.64-.36*t,k*2.1+t*(5.2 if k%2 else -4.6)) for t in np.linspace(0,1,15)],lambda u:.0062+.0022*np.sin(u*60),lambda u,v,X:np.clip(pal(('3a4a0c','74881a','b4b83c'),.2+.7*ruido(X,40.)),0,1),lambda X:pesos(X),60,7))
+    for k in ():MD.add(*tubo([(lambda y,g:V([np.sin(g)*.150*(1.0 if y>.36 else .9),y,np.cos(g)*.126]))(.64-.36*t,k*2.1+t*(5.2 if k%2 else -4.6)) for t in np.linspace(0,1,15)],lambda u:.0062+.0022*np.sin(u*60),lambda u,v,X:np.clip(pal(('3a4a0c','74881a','b4b83c'),.2+.7*ruido(X,40.)),0,1),lambda X:pesos(X),60,7))
     for k in range(4):NOVOS.append((f'rabo{k}a',1,(JR[k][0]*.075+V([0,.32,0])),'rabo',(k,0)));NOVOS.append((f'rabo{k}b',15+2*k,(JR[k][0]*.105+V([0,.165,0])),'rabo',(k,1)))
+    for k,s_ in((4,-1),(5,1)):NOVOS.append((f'rabo{k}a',1,(s_*.115,.46,.01),'rabo',(k,0)));NOVOS.append((f'rabo{k}b',15+2*k,(s_*.225,.32,.03),'rabo',(k,1)))
     BO=Pc();rb=np.random.default_rng(5)
     for e_,s in enumerate((-1,1)):
-        A0=V([s*.075,.60,-.060]);b0=15+8+2*e_;C0_=V([s*.450,.745,-.125]);A1=V([s*.36,.70,-.115]);NOVOS.append((f'asa{e_}a',1,A0,'asa',(s*.45,0)));NOVOS.append((f'asa{e_}b',b0,A1,'asa',(s*.20,1)));W9=lambda X,b0=b0,s=s:(lambda t:np.outer(1-t,np.eye(NJ)[b0])+np.outer(t,np.eye(NJ)[b0+1]))(ss(.18,.62,X[:,0]*s))
+        A0=V([s*.075,.60,-.060]);b0=15+12+2*e_;C0_=V([s*.450,.745,-.125]);A1=V([s*.36,.70,-.115]);NOVOS.append((f'asa{e_}a',1,A0,'asa',(s*.45,0)));NOVOS.append((f'asa{e_}b',b0,A1,'asa',(s*.20,1)));W9=lambda X,b0=b0,s=s:(lambda t:np.outer(1-t,np.eye(NJ)[b0])+np.outer(t,np.eye(NJ)[b0+1]))(ss(.18,.62,X[:,0]*s))
         Rb=Rm9=rot('y',s*-10)@rot('z',s*-5)
         def bolha(u,v,s=s,C0_=C0_,Rb=Rb):
             th=u*np.pi;ph=v*2*np.pi;x,y,z=np.sin(th)*np.cos(ph),np.sin(th)*np.sin(ph),np.cos(th);r=1+.035*np.cos(ph*2+1)+.02*np.sin(ph*3);dent=1-.10*np.exp(-((np.mod(ph-(np.pi if s>0 else 0)+np.pi,6.2832)-np.pi+(.55 if s>0 else -.55))/.42)**2)*np.sin(th)

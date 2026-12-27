@@ -1,5 +1,5 @@
 {
- "versao": "2026.12.27-30",
+ "versao": "2026.12.27-31",
  "armazem": "https://coroa-modelos.erickczekus7.workers.dev/",
  "arquivos": {
   "modelos/arenas/0.glb": "b9501cd55d4b",
@@ -186,10 +186,10 @@
   "modelos/criaturas/044_b.glb": "1f20f7e1cabe",
   "modelos/criaturas/044_l.glb": "fb90320baabe",
   "modelos/criaturas/044_m.glb": "6d81ed3826f8",
-  "modelos/criaturas/045.glb": "c579b2649aec",
-  "modelos/criaturas/045_b.glb": "015e5a1ad6dc",
-  "modelos/criaturas/045_l.glb": "034faf8d1867",
-  "modelos/criaturas/045_m.glb": "6611bb6d45fc",
+  "modelos/criaturas/045.glb": "b9032a641419",
+  "modelos/criaturas/045_b.glb": "4d609cfa0752",
+  "modelos/criaturas/045_l.glb": "278bf79a5910",
+  "modelos/criaturas/045_m.glb": "b9537e234d18",
   "lib/GLTFLoader.js": "5c15967ba830",
   "lib/fflate.js": "f1207c7b7730",
   "lib/meshopt_decoder.js": "fabafaaa29cb",

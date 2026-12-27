@@ -31,11 +31,9 @@ elif VRX:
     def fluxo(p,n):f=np.stack([np.sign(p[:,0])*.35,-.35+0*p[:,0],-1+0*p[:,0]],1);return nz(f-n*(f*n).sum(1,keepdims=True))
 else:
     def pesos(p):
-        W=np.zeros((len(p),NJ));W[:,1]=1;_doma(W,ss(.655,.705,p[:,1])*(np.abs(p[:,0])<.125),2);a=p.copy();a[:,0]=np.abs(a[:,0]);dc=corpo9(a.astype('f4'));dR=rolos(p.astype('f4'),RAS,.010);dA=np.minimum(rolos(p.astype('f4'),BRS[-1],.012),rolos(p.astype('f4'),BRS[1],.012))
-        for s,b in((-1,4),(1,6)):
-            q=p*V([s,1,1]);d=rolos(p.astype('f4'),BRS[s],.012);m=ss(.012,-.012,d-np.minimum(dc,dR))*ss(.105,.135,q[:,0]);t=ss(.475,.415,q[:,1]);_doma(W,m*(1-t),b);_doma(W,m*t,b+1)
-        d,u,_,c=rolou(p,RAS,.010);m=ss(.012,-.010,d-np.minimum(dc,dA))*ss(.33,.27,p[:,1]);t=ss(.21,.11,p[:,1]);g=(c.astype(int)%4)
-        for k in range(4):w=m*(g==k);W*=(1-w)[:,None];W[:,15+2*k]+=w*(1-t);W[:,16+2*k]+=w*t
+        W=np.zeros((len(p),NJ));W[:,1]=1;_doma(W,ss(.655,.705,p[:,1])*(np.abs(p[:,0])<.125),2);a=p.copy();a[:,0]=np.abs(a[:,0]);dc=corpo9(a.astype('f4'))
+        d,u,_,c=rolou(p,RAS,.010);c=c.astype(int);lado=c>8;m=ss(.014,-.010,d-dc)*np.where(lado,ss(.05,.22,u),ss(.33,.27,p[:,1]));t=np.where(lado,ss(.36,.62,u),ss(.21,.11,p[:,1]));g=np.where(lado,4+(c>11),c%4)
+        for k in range(6):w=m*(g==k);W*=(1-w)[:,None];W[:,15+2*k]+=w*(1-t);W[:,16+2*k]+=w*t
         return W/W.sum(1,keepdims=True)
     def fluxo(p,n):f=np.stack([.3*np.sin(p[:,1]*30),-1+0*p[:,0],.3*np.cos(p[:,1]*26)],1);return nz(f-n*(f*n).sum(1,keepdims=True))
 corz_o=corz
@@ -50,6 +48,6 @@ def corz(p,n,cabz):
     else:
         f_=fluxo(p,n);g1=sg9(fios(p,f_,.010,.05,12));c=mix9(c,PAL[1],ss(.42,.75,r1)*.45+ss(.1,-.7,n[:,1])*.55);c=mix9(c,PAL[2],ss(.45,.8,ruido(p,8.,4.))*.40+ss(.2,.95,n[:,1])*.45);c=mix9(c,PAL[2],ss(.1,.8,g1)*.35);c=mix9(c,PAL[1],ss(-.1,-.8,g1)*.40);c=mix9(c,PAL[3],ss(.60,.75,r2)*.35)
         if VRX:a_,u,x=anel9(p);c=mix9(c,PAL[1],ss(.22,.0,np.minimum(x,1-x))*ss(.27,.36,u)*.95);c=mix9(c,PAL[2],ss(.25,.5,x)*ss(.8,.5,x)*ss(.27,.36,u)*ss(-.1,.6,n[:,1])*.35);c=mix9(c,'3c4a0c',ss(.07,.0,p[:,1])*.55)
-        else:c=mix9(c,'2c3a0a',ss(.0,.010,-bocal(p)+.006)*.95)
+        else:c=mix9(c,'080a04',ss(.0,.008,-bocal(p)+.004)*.98)
         c=mix9(c,LIVO[3],ss(.012 if VRX else .010,.001,od)*.92*(p[:,2]>.05))
     return np.clip(c,0,1),z0,z0,z0
