@@ -1,5 +1,5 @@
 # caranguejo de guerra (Carangax), gnomos engenheiros (Pirolin, Pirotek, Mogulão) e sapo (Lumbraxa); já modelados na pose final
-CGX=ESP=='carangax';VLD=ESP=='veldrava';ZEN,AUR=ESP=='zenkron',ESP=='aurelius';MON=ZEN or AUR;VOL,TOR=ESP=='voltixa',ESP=='tormantis';MAN=VOL or TOR;GNO=ESP in('pirolin','pirotek','mogulao');RAN=ESP=='lumbraxa' or VLD
+CGX=ESP=='carangax';VLD=ESP=='veldrava';ZEN,AUR=ESP=='zenkron',ESP=='aurelius';MON=ZEN or AUR;VOL,TOR=ESP=='voltixa',ESP=='tormantis';MAN=VOL or TOR;GNO=ESP in('pirolin','pirotek','mogulao');RAN=ESP=='lumbraxa' or VLD;GOL=MUS=False
 if LIV and NV7:
     ES=lambda q,s:V(q,float)*V([s,1,1])
     def olhar(c,r,oe,yaw,rol=0,sob=.04):

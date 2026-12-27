@@ -96,3 +96,5 @@ def corz(p,n,cabz):
     c=mix(c,LIVO[3],ss(.0062 if not GNO else .0045,.0010,od)*.92*(p[:,2]>.02));return np.clip(c,0,1),z0,z0,z0
 
 if NV8:exec(open('fam_n2.py').read())
+
+if NV9:exec(open('fam_o2.py').read())

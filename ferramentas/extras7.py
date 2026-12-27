@@ -27,8 +27,8 @@ if RAN and not VLD:
     MB.add(*grade(folhao,17,61,Wn(2),fech=True));MB.add(*grade(lambda u,v:(lambda X,c:(X-V([0,.0075,0])*(1-.5*u)[:,None],c*.55))(*folhao(u,v)),17,61,Wn(2),fech=True))
     MD.add(*tubo([HL+V([0,.045,-.01]),HL+V([.006,.080,-.018]),HL+V([.028,.112,-.030])],lambda u:.0085*(1-.45*u),c_madeira(('3a4a14','6a8a2a','a8c050')),Wn(2),12,9))
     bolhas([((.33,.20,.24),.012),((-.34,.14,.20),.015),((.30,.66,-.10),.013)])
-if GNO or MON:
-    KG=HR[0]/.172 if PI else HR[0]/.150
+if GNO or MON or NV9:
+    KG=1. if NV9 else HR[0]/.172 if PI else HR[0]/.150
     def peliça(ps,nn_,W,n,l=.030,lg=.0085,cs0=('b89060','e0c498'),cs1=('f0dcb4','fff4dc'),cai=.12):  # gola/punho de pelo: ps(t)->ponto, nn_(t)->para fora, caimento
         n=int(n*FR**.7)+24;t=rng.random(n);Q=[(ps(a),nn_(a)) for a in t];p=V([q[0] for q in Q])+rng.normal(0,.0045,(n,3));o=nz(V([q[1] for q in Q]));mechas(p,o,nz(o+V([0,-.55,0])+rng.normal(0,.35,(n,3))),l*rng.uniform(.65,1.25,n),lg*rng.uniform(.8,1.3,n)*ESPES**.6,.35+0*t,pal(cs0,rng.random(n)),pal(cs1,rng.random(n)),W(p),.82+.2*rng.random(n),seg=3,junta=9,cai=cai,sol=.12)
     def anelp(c,ax,r1,r2,W,n,**k):  # anel de pelo em volta de um eixo
@@ -199,4 +199,5 @@ if GNO:
             for t in(.25,.60):engr(a+d*L_*t+V([(-1,1)[i]*rf(t)*1.02,.0,0]),((-1,1)[i],0,.1),.022,w)
         for x,l in((-.10,.070),(.06,.080)):q=V([x,CIN-.020,.245]);MD.add(*tubo([q,q+V([0,-l*.6,.006])],lambda u:.0034+0*u,gr('8a7a6a','e0d8c8'),1,6,6));bola(q+V([0,-l*.85,.008]),.015,1,LAT_,OM,esc=(.8,1.3,.6))
 if NV8:exec(open('extras8.py').read())
+if NV9:exec(open('extras9.py').read())
 OM.fim(5)
