@@ -47,7 +47,7 @@ def corz(p,n,cabz):
         c=mix9(c,'241c18',ss(.0055,.0022,boca9(p))*.92);c=mix9(c,PAL[2],ss(.004,.0,np.abs(boca9(p)-.0085))*.45);c=mix9(c,LIVO[3],ss(.011,.001,od)*.95*(p[:,2]>.05))
     else:
         f_=fluxo(p,n);g1=sg9(fios(p,f_,.010,.05,12));c=mix9(c,PAL[1],ss(.42,.75,r1)*.45+ss(.1,-.7,n[:,1])*.55);c=mix9(c,PAL[2],ss(.45,.8,ruido(p,8.,4.))*.40+ss(.2,.95,n[:,1])*.45);c=mix9(c,PAL[2],ss(.1,.8,g1)*.35);c=mix9(c,PAL[1],ss(-.1,-.8,g1)*.40);c=mix9(c,PAL[3],ss(.60,.75,r2)*.35)
-        if VRX:a_,u,x=anel9(p);c=mix9(c,PAL[1],ss(.22,.0,np.minimum(x,1-x))*ss(.27,.36,u)*.95);c=mix9(c,PAL[2],ss(.25,.5,x)*ss(.8,.5,x)*ss(.27,.36,u)*ss(-.1,.6,n[:,1])*.35);c=mix9(c,'3c4a0c',ss(.07,.0,p[:,1])*.55)
+        if VRX:a_,u,x=anel9(p);c=mix9(c,'40560e',ss(.35,-.7,n[:,1])*.62);c=mix9(c,'2f420a',ss(.60,.74,ruido(p,15.,31.))*.55);c=mix9(c,'2c3c08',ss(.26,.0,np.minimum(x,1-x))*ss(.27,.36,u)*.95);c=mix9(c,PAL[2],ss(.25,.5,x)*ss(.8,.5,x)*ss(.27,.36,u)*ss(-.1,.6,n[:,1])*.35);c=mix9(c,'3c4a0c',ss(.07,.0,p[:,1])*.55)
         else:c=mix9(c,'080a04',ss(.0,.008,-bocal(p)+.004)*.98)
         c=mix9(c,LIVO[3],ss(.012 if VRX else .010,.001,od)*.92*(p[:,2]>.05))
     return np.clip(c,0,1),z0,z0,z0

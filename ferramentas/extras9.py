@@ -2,12 +2,20 @@
 CBE=('1e0b05','6e3416','c98448');CBD=('140705','3e1b0c','84491f');OURO=('7a3c08','dc8c1c','ffe08a')
 def glo(c,r_,W,esc=(1,1,1)):FG.add(*esf(c,V(esc)*r_,lambda X,q:pal(('ff8410','ffb02c','ffe68a'),.35+.65*q[:,2]),W,10,15))
 if GOL:
+    _omadd=OM.add
+    def _gasto(X,N_,C_,*r):  # metal velho: manchas escuras, zinabre nas frestas, riscos e batidas claras
+        X=V(X,float);N_=V(N_,float);C_=V(C_,float);C0=C_;N0=N_;a,b,c=ruido(X,42.,3.),ruido(X,120.,8.),ruido(X*V([1,.25,1]),210.,5.);C_=C_*(1-.52*ss(.46,.70,a))[:,None]*(.80+.42*b)[:,None]
+        C_=C_+(hx('4f8a72')-C_)*(ss(.56,.72,ruido(X,30.,14.))*ss(.35,.6,b)*(.50 if not SAN else .22))[:,None];C_=C_+(hx('f0c08a')-C_)*(ss(.66,.78,c)*.55)[:,None];C_=C_*(1-.55*ss(.70,.82,ruido(X,85.,21.)))[:,None]
+        N_=nz(N_+.55*np.stack([ruido(X,70.,k)-.5 for k in(1.,5.,9.)],1))
+        if SAN:C_=C0*.68+C_*.32;N_=nz(N0*.65+N_*.35)
+        return _omadd(X,N_,np.clip(C_,0,1),*r)
+    OM.add=_gasto
     def sup(o,d):  # superfície vista de fora na direção d
         o,d=V(o,float),nz(V(d,float));t=np.linspace(.6,0,1201);s=sdf((o+t[:,None]*d).astype('f4'));k=np.nonzero(s<0)[0];return o+d*t[k[0]] if len(k) else o
     def disco(c,nn,r,W):  # disco de cobre com aro e rebite
         c=V(c,float);nn=nz(V(nn,float));a=nz(np.cross([.05,1,.05],nn));b=np.cross(nn,a);U=[0,.20,.26,.30,.52,.56,.62,.80,.86,1.,1.,.9];H=[.42,.36,.20,.10,.10,.24,.26,.26,.12,.08,-.30,-.4]
         def f(u,v):g=v*2*np.pi;x=u*11;R_=np.interp(x,range(12),U)*r;h=np.interp(x,range(12),H)*r;X=c+nn*h[:,None]+(a*np.cos(g)[:,None]+b*np.sin(g)[:,None])*R_[:,None];return X,np.clip(pal(CBE,.10+.55*ruido(X,55.)+1.1*np.maximum(h/r,0)+.1*ruido(X,190.)),0,1)
-        OM.add(*grade(f,26 if DET>.5 else 13,25 if DET>.5 else 15,W))
+        OM.add(*grade(f,38 if DET>.9 else 26 if DET>.5 else 13,49 if DET>.9 else 25 if DET>.5 else 15,W))
     def reb(o,d,r,W):q=sup(o,d);bola(q,r,W,CBE,OM);toro(q,d,r*1.25,r*.32,W,CBD)
     def roda(c,nn,r,W,d1=15):  # engrenagem de camadas com luz no meio
         c=V(c,float);nn=nz(V(nn,float));disco(c-nn*r*.12,nn,r*1.02,W);toro(c+nn*r*.10,nn,r*1.02,r*.10,W,CBD);engr(c+nn*r*.10,nn,r*.90,W,CBE,d1);toro(c+nn*r*.24,nn,r*.60,r*.075,W,CBE);engr(c+nn*r*.26,nn,r*.52,W,CBD,9);toro(c+nn*r*.40,nn,r*.27,r*.06,W,CBE);glo(c+nn*r*.40,r*.21,Wn(W) if 0 else W,(1,1,.6))
@@ -50,7 +58,7 @@ if MUS:
     def tufo(n,l0,l1,lg,lift,cs0,cs1,f_=None,cai=.25,sol=.35,junta=5):  # musgo em geometria
         n=int(n);junta=max(1,int(junta*min(1,n/5000)));ar=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1);ce=P[I].mean(1);w=ar*ss(*((.012,.024) if NEB else (.010,.030)),olhod(ce))*ss(.004,.014,bocal(ce))*(ce[:,1]>.006)*(1 if f_ is None else f_(ce,N[I[:,0]]));p=amostra(w,n);nn=norm(p);d=nz(fluxo(p,nn)+rng.normal(0,sol,(n,3)));mechas(p,nn,d,rng.uniform(l0,l1,n),lg*rng.uniform(.7,1.3,n)*ESPES**.75,lift*rng.uniform(.5,1.4,n),pal(cs0,rng.random(n)),pal(cs1,rng.random(n)),pesos(p),oclusao(p,nn)**.8,junta=junta,cai=cai,sol=.12)
 if VRX:
-    V0,V1=('5c7a14','8aa820','a8c42c'),('8eac22','b8d234','d8ea5a');tufo(NPEL*.42,.005,.011,.0058,.30,V0,V1,junta=8);tufo(NPEL*.045,.018,.036,.0062,1.3,('6a8a16','98b826'),('b4d030','e0f060'),lambda c,n:ss(.3,.9,n[:,1])*(c[:,2]<.42),cai=.05,sol=.5,junta=3);tufo(NPEL*.06,.016,.030,.0070,.8,('4c6410','7a981c'),('94b028','c0d840'),lambda c,n:ss(.08,.02,c[:,1]),cai=.5)
+    V0,V1=('3c540c','6c8a16','98b426'),('6e8c18','a4c02a','d8ea5a');tufo(NPEL*.42,.005,.011,.0058,.30,V0,V1,junta=8);tufo(NPEL*.045,.018,.036,.0062,1.3,('6a8a16','98b826'),('b4d030','e0f060'),lambda c,n:ss(.3,.9,n[:,1])*(c[:,2]<.42),cai=.05,sol=.5,junta=3);tufo(NPEL*.06,.016,.030,.0070,.8,('4c6410','7a981c'),('94b028','c0d840'),lambda c,n:ss(.08,.02,c[:,1]),cai=.5)
 if NEB:
     V0,V1=('2c3e08','566e12','8a9c20'),('54701a','90a624','ccc84a');tufo(NPEL*.40,.007,.015,.0064,.50,V0,V1,lambda c,n:np.where(c[:,1]>.33,1,.55),cai=.35);tufo(NPEL*.05,.020,.036,.0064,1.1,V0,V1,lambda c,n:ss(.30,.5,c[:,1]),sol=.6,junta=3)
     r9=np.random.default_rng(21);nf=int(150*max(DET,.35));a9=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1);k9=r9.choice(len(I),nf,p=a9/a9.sum())

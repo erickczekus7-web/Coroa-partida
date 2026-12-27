@@ -37,7 +37,7 @@ if GNO or MON or NV9:
         c=V(c,float);nn=nz(V(nn,float));a=nz(np.cross([.1,1,.05],nn));b=np.cross(nn,a);U=V([0,.22,.28,.30,.62,.66,.92,1.,1.,0]);H=V([.30,.30,.12,.30,.30,.12,.12,.10,-.10,-.10])
         def f(u,v):g=v*2*np.pi;x=u*(len(U)-1);R_=np.interp(x,range(len(U)),U);h=np.interp(x,range(len(U)),H)*r;de=1+.20*ss(-.25,.25,np.sin(g*d))*ss(.80,.95,R_);X=c+nn*h[:,None]+(a*np.cos(g)[:,None]+b*np.sin(g)[:,None])*(R_*r*de)[:,None];return X,np.clip(pal(cs_,.25+.55*ruido(X,70.)+.25*(h>.2*r))*(1-.65*(R_<.18))[:,None],0,1)
         OM.add(*grade(f,20 if DET>.5 else 12,d*6+1 if DET>.5 else d*4+1,W))
-    def toro(c,nn,R_,r_,W,cs_,alvo=None,ach=1.):c=V(c,float);nn=nz(V(nn,float));a=nz(np.cross([.05,1,.05],nn));b=np.cross(nn,a);(alvo or OM).add(*tubo([c+(a*np.cos(g)+b*np.sin(g))*R_ for g in np.linspace(0,2*np.pi,25)],lambda u:r_+0*u,lambda u,v,X:np.clip(pal(cs_,.35+.45*ruido(X,60.)+.35*np.cos(v*6.283)),0,1),W,37 if DET>.5 else 22,9,ach))
+    def toro(c,nn,R_,r_,W,cs_,alvo=None,ach=1.):c=V(c,float);nn=nz(V(nn,float));a=nz(np.cross([.05,1,.05],nn));b=np.cross(nn,a);(alvo or OM).add(*tubo([c+(a*np.cos(g)+b*np.sin(g))*R_ for g in np.linspace(0,2*np.pi,25)],lambda u:r_+0*u,lambda u,v,X:np.clip(pal(cs_,.35+.45*ruido(X,60.)+.35*np.cos(v*6.283)),0,1),W,(73 if NV9 else 37) if DET>.9 else 37 if DET>.5 else 22,13 if NV9 and DET>.9 else 9,ach))
     def bola(c,r_,W,cs_,alvo=None,esc=(1,1,1),R=np.eye(3)):(alvo or MD).add(*esf(c,V(esc)*r_,lambda X,q:np.clip(pal(cs_,.30+.35*q[:,1]+.45*(ruido(X,34.)-.2))*(.84+.26*ruido(X,150.))[:,None],0,1),W,14,19,R=R))
 if GNO:
     # óculos: aro grosso, rebites, ponte e tira de couro

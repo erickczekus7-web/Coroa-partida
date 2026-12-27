@@ -1,36 +1,45 @@
 # pelo, chifres, colares de dentes, couro e gelo de Glacin, Glacior e Yetarion (roda no fim de extras9.py)
 GL=Pc();GEL_=('06347e','1672cc','58bcf2','d8f6ff');DEN=('9c7a48','ecd8aa','fffaea');COU=('2a120a','70381a','b0703c')
+def gelo9(q,m,tq,br=0.,seed=0,cs_=GEL_,na=None):  # face de gelo em grade: q = 4 cantos, tq = tom em cada canto
+    a_,b_=q[1]-q[0],q[3]-q[0];la,lb=max(np.linalg.norm(a_),np.linalg.norm(q[2]-q[3])),max(np.linalg.norm(b_),np.linalg.norm(q[2]-q[1]))
+    h=.0062 if DET>.9 else .0105 if DET>.6 else .013 if VOX<.016 else .026;nx,ny=int(np.clip(round(la/h),1 if h>1 else 3,9)),int(np.clip(round(lb/h),1 if h>1 else 3,26));u,v=[x.ravel() for x in np.meshgrid(np.linspace(0,1,nx+1),np.linspace(0,1,ny+1),indexing='ij')]
+    w4=np.stack([(1-u)*(1-v),u*(1-v),u*v,(1-u)*v],1);X=w4@q;t=w4@V(tq,float);e=np.minimum(u,1-u)*la;s_=seed*3.7;f1=np.abs(ruido(X,46.,2.)-.5);f2=np.abs(ruido(X*V([1,.45,1]),95.,5.)-.5);n1=ruido(X*V([1.3,.5,1.3]),26.,9.);n2=ruido(X,210.,3.)
+    tr=np.maximum(ss(.030,.004,f1)*.75,ss(.030,.005,f2)*.45)*(nx>1);qa=ss(.0032,.0006,e)*(nx>1);c=pal(cs_,np.clip(t+br+.46*(n1-.5)-.10*ss(.002,.010,e),0,1));c=c+(hx('f2fdff')-c)*(np.clip(tr*ss(.35,.6,n1)+qa*(.45+.5*n2)+ss(.80,.92,n2)*.40,0,1)*.85)[:,None];c=c*(1-.22*ss(.45,.25,n1))[:,None]
+    ta,tb=nz(a_),nz(b_);N_=nz(np.tile(m,(len(X),1))+(ta*(ruido(X,60.,s_+2)-.5)[:,None]+tb*(ruido(X,60.,s_+7)-.5)[:,None])*(.85 if nx>1 else 0));i=np.arange(len(X)).reshape(nx+1,ny+1);A_,B_,C_,D_=i[:-1,:-1].ravel(),i[1:,:-1].ravel(),i[1:,1:].ravel(),i[:-1,1:].ravel();I_=np.concatenate([np.stack([A_,B_,C_],1),np.stack([A_,C_,D_],1)])
+    if np.cross(q[1]-q[0],q[2]-q[0])@m<0:I_=I_[:,::-1]
+    return X,N_,np.clip(c,0,1),I_
 def prisma(P_,R_,W,cs_=GEL_,n=6,ach=1.,torc=0.,tom=(0.,1.),rug=.10,seed=0,ref=None):  # cristal lapidado: anéis de n lados, faces planas
     P_=V(P_,float);R_=V(R_,float);r9=np.random.default_rng(seed);T=nz(np.gradient(P_,axis=0));A=[]
     for i,t in enumerate(T):
         a=nz(np.cross(t,V([.13,.21,1.]) if ref is None else V(ref,float)));b=np.cross(t,a);g=np.arange(n)*2*np.pi/n+torc*i;A.append(P_[i]+((np.cos(g)*ach)[:,None]*a+np.sin(g)[:,None]*b)*(R_[i]*(1+r9.uniform(-rug,rug,n)))[:,None])
     A=np.stack(A);Q=[];N_=[];C_=[];I_=[];o=0;u=np.linspace(0,1,len(P_))
+    _bk=np.random.default_rng(seed+99).uniform(-.17,.17,n)
     for i in range(len(P_)-1):
         for k in range(n):
             q=V([A[i,k],A[i,(k+1)%n],A[i+1,(k+1)%n],A[i+1,k]]);m=np.cross(q[2]-q[0],q[3]-q[1]);m=nz(m);cm=(P_[i]+P_[i+1])/2
             if m@(q.mean(0)-cm)<0:m=-m
-            br=r9.uniform(-.16,.16)+.22*m[1];uu=V([u[i],u[i],u[i+1],u[i+1]]);c=pal(cs_,np.clip(tom[0]+(tom[1]-tom[0])*uu+br+.18*(ruido(q,40.)-.5)+V([.08,-.05,.08,-.05]),0,1));f=[(0,1,2),(0,2,3)]
-            if np.cross(q[1]-q[0],q[2]-q[0])@m<0:f=[(0,2,1),(0,3,2)]
-            Q.append(q);N_.append(np.tile(m,(4,1)));C_.append(c);I_+=[(o+x,o+y,o+z) for x,y,z in f];o+=4
-    Q=np.concatenate(Q);GL.add(Q,np.concatenate(N_),np.clip(np.concatenate(C_),0,1),W(Q) if callable(W) else osso(W,len(Q)),V(I_,int))
+            br=_bk[k]+.20*m[1]+r9.uniform(-.03,.03);uu=V([u[i],u[i],u[i+1],u[i+1]]);X9,N9,C9_,I9=gelo9(q,m,tom[0]+(tom[1]-tom[0])*uu+V([.08,-.05,.08,-.05]),br,seed+i*.31+k*1.7,cs_);Q.append(X9);N_.append(N9);C_.append(C9_);I_.append(I9+o);o+=len(X9)
+    Q=np.concatenate(Q);GL.add(Q,np.concatenate(N_),np.clip(np.concatenate(C_),0,1),W(Q) if callable(W) else osso(W,len(Q)),np.concatenate(I_).astype(int))
 def caco(b,d,L,r,W,seed=0,n=6,tom=(.15,1.)):b=V(b,float);d=nz(V(d,float));prisma([b-d*L*.12,b+d*L*.10,b+d*L*.62,b+d*L],[r*.80,r,r*.72,r*.03],W,n=n,seed=seed,tom=tom,rug=.16)
 def dente(b,d,L,r,W,cs_=DEN):b=V(b,float);d=nz(V(d,float));MD.add(*tubo([b-d*L*.12,b+d*L*.45+V([0,0,.003]),b+d*L],lambda u:r*np.sqrt(np.clip(1.02-u,0,1))*(1-.25*u)+.0004,lambda u,v,X:np.clip(pal(cs_,.18+.80*u+.25*(ruido(X,70.)-.5)),0,1),W,9,9))
 def pelo9(n,f_,l0,l1,lg,lift,cs0,cs1,dirf=None,cai=.22,sol=.16,junta=14,seg=3,W=None):  # mechas compridas em uma região: f_(centro, normal) -> densidade
     n=max(int(n*(.78 if DET==1 else 1.)),12);ar=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1);ce=P[I].mean(1);nc=N[I[:,0]];w=ar*np.clip(f_(ce,nc),0,None)
     if w.sum()<=0:return
-    fx=ESPES**.72
-    if DET<.5 and GLN:seg=2;n=int(n*(2.6 if VOX>.02 else 1.7));fx=min(fx,1.75);cs0=[*cs0[1:],cs0[-1]]
-    p=amostra(w,n);nn=norm(p);d=nz((dirf(p,nn) if dirf else fluxo(p,nn))+rng.normal(0,sol,(n,3)));l=rng.uniform(l0,l1,n)*(1 if callable(l1)==False else 1);mechas(p,nn,d,l,lg*rng.uniform(.75,1.3,n)*fx,lift*rng.uniform(.55,1.35,n),pal(cs0,rng.random(n)),pal(cs1,rng.random(n)),(W or pesos)(p),np.clip(oclusao(p,nn),0,1)**.6,seg=seg,junta=max(2,int(junta*min(1,n/2500))) if n<2500 else junta,cai=cai,sol=.10)
+    fx=ESPES**.72*(.50 if DET>.9 else .60 if DET>.6 else .74 if VOX<.016 else .85);n=int(n*(1.95 if DET>.9 else 1.75 if DET>.6 else 1.3 if VOX<.016 else 1.1));junta=int(junta*(1.5 if DET>.6 else 1.2))
+    if DET<.5 and GLN:seg=2;n=int(n*(2.6 if VOX>.02 else 1.7));fx=min(fx*1.25,2.1) if VOX>.016 else min(fx,1.75);cs0=[*cs0[1:],cs0[-1]] if VOX<.016 else [cs0[-1],cs1[0],cs1[1]]
+    p=amostra(w,n);nn=norm(p);tq=lambda a:np.clip(.62*ss(.28,.72,ruido(p,38.,7.))+.20*ss(.3,.7,ruido(p,9.,2.))+.18*rng.random(n)+a,0,1);d=nz((dirf(p,nn) if dirf else fluxo(p,nn))+rng.normal(0,sol,(n,3))+.22*np.stack([ruido(p,16.,a)-.5 for a in(1.,2.,3.)],1));l=rng.uniform(l0,l1,n)*(1 if callable(l1)==False else 1);bx=VOX>.016 and GLN;c0_,c1_=pal(cs0,tq(-.10)),pal(cs1,tq(.05))
+    if bx:cb=np.clip(cor(p,nn,d)[0],0,1);c0_=cb;c1_=cb*.62+c1_*.38
+    mechas(p,nn,d,l,lg*rng.uniform(.75,1.3,n)*fx,lift*rng.uniform(.55,1.35,n),c0_,c1_,(W or pesos)(p),np.clip(oclusao(p,nn),0,1)**(.5 if bx else .85),raiz=.97 if bx else .66,seg=seg,junta=max(2,int(junta*min(1,n/2500))) if n<2500 else junta,cai=cai,sol=.10)
 def chifre(pts,r0,W,cs_,an=16):
     MD.add(*tubo(pts,lambda u:r0*(1-u)**.80*(1+.055*np.sin(u*an*6.283)*ss(1.,.6,u))+.0012,lambda u,v,X:np.clip(pal(cs_,np.clip(.15+.75*u+.18*np.sin(u*an*6.283)+.35*(ruido(X*V([1,.5,1]),60.)-.5),0,1))*(.86+.24*ruido(X,150.))[:,None],0,1),W,64 if DET>.5 else 30,17 if DET>.5 else 11))
 eol=lambda c:ss(.006,.020,olhod(c))
 if GLN:
-    B0,B1=('6673c6','9ba6e2','cdd4f5'),('ccd3f5','eef0fd','ffffff');Z0,Z1=('3f4ba0','5f6cc0','8792d4'),('7a87d0','a8b2e8','d4daf6')
+    B0,B1=('5a67b4','939fda','cad2f2'),('b0bae8','e0e5f9','fdfdff');Z0,Z1=('3f4ba0','5f6cc0','8792d4'),('7a87d0','a8b2e8','d4daf6')
     pel=lambda c,n:(1-pele9(c,n)*.93)*ss(.045,.075,np.linalg.norm(_ag(c)-V([.180,.765,.0]),axis=1))
-    pelo9(NPEL*.50,lambda c,n:pel(c,n)*eol(c)*(1.3-.5*ss(.3,.5,c[:,1])),.020,.040,.0110,.40,B0,B1,cai=.18,junta=12)
-    pelo9(NPEL*.22,lambda c,n:pel(c,n)*ss(.018,.05,olhod(c))*ss(.16,.24,c[:,1])*(1-ss(.10,.24,c[:,2])*ss(.17,.12,np.abs(c[:,0]))),.055,.095,.0150,.62,B0,B1,cai=.20,junta=16,seg=4)
-    pelo9(NPEL*.10,lambda c,n:pel(c,n)*ss(.30,.10,c[:,1]),.030,.055,.0120,.45,Z0,Z1,cai=.45)
-    pelo9(NPEL*.05,lambda c,n:pel(c,n)*ss(.66,.74,c[:,1])*ss(.16,.11,np.abs(c[:,0])),.060,.095,.0150,.70,B0,B1,lambda p,n:nz(n*.4+V([0,.15,-.8])),cai=.10,seg=4)
+    pelo9(NPEL*.50,lambda c,n:pel(c,n)*eol(c)*(1.3-.5*ss(.3,.5,c[:,1])),.022,.044,.0078,.36,B0,B1,cai=.18,junta=12,sol=.10,seg=2)
+    pelo9(NPEL*.30,lambda c,n:pel(c,n)*ss(.018,.05,olhod(c))*ss(.16,.24,c[:,1])*(1-ss(.10,.24,c[:,2])*ss(.17,.12,np.abs(c[:,0]))),.050,.092,.0088,.55,B0,B1,cai=.24,junta=18,seg=3,sol=.10)
+    pelo9(NPEL*.10,lambda c,n:pel(c,n)*ss(.30,.10,c[:,1]),.030,.055,.0080,.40,Z0,Z1,cai=.45,seg=2)
+    pelo9(NPEL*.05,lambda c,n:pel(c,n)*ss(.66,.74,c[:,1])*ss(.16,.11,np.abs(c[:,0])),.060,.095,.0090,.62,B0,B1,lambda p,n:nz(n*.4+V([0,.15,-.8])),cai=.10,seg=4)
     pelo9(NPEL*.045,lambda c,n:ss(.060,.035,np.linalg.norm((_ag(c)-V([.095,.585,.262]))*V([.6,1,1]),axis=1)),.018,.030,.0085,.40,B0,B1,lambda p,n:nz(np.stack([np.sign(p[:,0])*.95,.30+0*p[:,0],-.1+0*p[:,0]],1)))
     pelo9(NPEL*.05,lambda c,n:ss(.10,.05,np.hypot(c[:,0],(c[:,1]-.44)*1.2))*(c[:,2]>.15),.034,.060,.0110,.45,B0,B1,lambda p,n:nz(np.stack([p[:,0]*5,-1+0*p[:,0],.25+0*p[:,0]],1)),cai=.4)
     for s in(-1,1):
@@ -45,11 +54,11 @@ if GLN:
     for k in range(13):t=.05+.90*k/12;q=C9(t);dente(q+V([0,.004,.004]),(q[0]*.5,-1,.16),.060*(1.12-.35*abs(t-.5)*2)*(1+.12*(k%2)),.0145,1)
     for k in range(9):a=k*.7+.3;r=.42+.05*(k%3);folha((np.sin(a)*r,.10+.08*(k%4),np.cos(a)*r),(0,1,.2),(np.sin(a),0,np.cos(a)),.0,.0,DEN,np.eye(NJ)[1]) if 0 else None
 if YET:
-    B0,B1=('7f75b0','a79ecc','cfc9e4'),('cfc9e6','eceaf6','fdfcff')
+    B0,B1=('665c98','9087bc','bcb5d8'),('a9a1cc','d2cde6','f3f0fa')
     if YTR:M0,M1=('4e3a6e','765f92','9d88b0'),('9a84ae','c3b1cc','e6dae8')
-    else:M0,M1=('655a98','8e84b8','b6aed4'),('b4acd4','dcd8ec','f8f6fd')
+    else:M0,M1=('54498a','7d73ac','a79ecb'),('9d94c6','cbc5e2','f0edf9')
     pel=lambda c,n:(1-pele9(c,n))*eol(c);H=HC;hd=lambda c:c[:,1]>NEC
-    pelo9(NPEL*(.46 if GIO else .34),lambda c,n:pel(c,n)*(1-.6*ss(CIN,CIN-.12,c[:,1])*ss(CIN-.16,CIN-.10,c[:,1])),.012,.024,.0070,.24,B0,B1,cai=.25,junta=10,seg=2)
+    pelo9(NPEL*(.46 if GIO else .34),lambda c,n:pel(c,n)*(1-.6*ss(CIN,CIN-.12,c[:,1])*ss(CIN-.16,CIN-.10,c[:,1])),.012,.024,.0070,.24,('a59cca','c3bbe0','dcd7ee'),B1,cai=.25,junta=10,seg=2)
     # juba: testa para trás, nuca, ombros e costas
     topo=lambda c,n:ss(.035,.065,HL_(c)[:,1])*hd(c)*ss(.070,.045,HL_(c)[:,2]);nuca=lambda c,n:hd(c)*ss(-.01,-.05,HL_(c)[:,2])
     pelo9(NPEL*.075,topo,.070*HM,.125*HM,.0125,.62,B0,B1,lambda p,n:nz(np.stack([p[:,0]*3.5,.42+0*p[:,0],-1+0*p[:,0]],1)),cai=.14,seg=4)
@@ -122,10 +131,8 @@ if YET:
         o=0;PQ,NQ,CQ_,IQ=[],[],[],[]
         for sg in(-1,1):
             for q in lam(sg):
-                m=nz(np.cross(q[1]-q[0],q[2]-q[0])+np.cross(q[2]-q[0],q[3]-q[0])+1e-12);m=m if m@nb*sg>0 else -m;t=((q-pt9)@LA)/.48;c=np.clip(pal(GEL_,np.clip(.40+.60*t+V([.22,-.18,-.18,.22])+g9_.uniform(-.08,.08)+.25*(ruido(q,30.)-.5),0,1)),0,1);i=[(0,1,2),(0,2,3)]
-                if np.cross(q[1]-q[0],q[2]-q[0])@m<0:i=[(0,2,1),(0,3,2)]
-                PQ.append(q);NQ.append(np.tile(m,(4,1)));CQ_.append(c);IQ+=[(o+x,o+y,o+z) for x,y,z in i];o+=4
-        X=np.concatenate(PQ);GL.add(X,np.concatenate(NQ),np.concatenate(CQ_),osso(5,len(X)),V(IQ,int))
+                m=nz(np.cross(q[1]-q[0],q[2]-q[0])+np.cross(q[2]-q[0],q[3]-q[0])+1e-12);m=m if m@nb*sg>0 else -m;t=((q-pt9)@LA)/.48;X9,N9,C9_,I9=gelo9(q,m,.36+.60*t+V([.20,-.16,-.16,.20]),g9_.uniform(-.08,.08),o*.013);PQ.append(X9);NQ.append(N9);CQ_.append(C9_);IQ.append(I9+o);o+=len(X9)
+        X=np.concatenate(PQ);GL.add(X,np.concatenate(NQ),np.concatenate(CQ_),osso(5,len(X)),np.concatenate(IQ).astype(int))
         for k in range(8):a_=k*.785;o=nz(f_*np.cos(a_)+nb*np.sin(a_)+LA*(.55 if k%2 else -.5));caco(pt9+LA*(.010 if k%2 else -.012)+o*.010,o,.060 if k%2 else .042,.0115,5,seed=20+k)
     # lascas de gelo no corpo
     r9=np.random.default_rng(8)

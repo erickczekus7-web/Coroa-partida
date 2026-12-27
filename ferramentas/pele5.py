@@ -18,4 +18,4 @@ if GOL:
             d_=pt-ARC;r_=np.hypot(d_[:,0],d_[:,1]);k=ss(AI+.045,AI,r_)*(pt[:,2]<-.12)*(r_>AI-.03)*.75;C=C*(1-k)[:,None]+hx('f09a1c')*k[:,None]
         C=C*(1-v1)[:,None]+(hx('ff9614')*(1-ss(.5,1.,v1))[:,None]+hx('ffd048')*ss(.5,1.,v1)[:,None])*v1[:,None];LZ9=v1;oq=1-(1-oq)*(1-v1)
 else:
-    F1,t1=worley(pt,.0110,12);F3,t3=worley(pt,.0050,21);alt=(.45 if VRX else .75)*(ss(.0,.6,F1)-.6)+(.35 if VRX else .55)*(ss(.0,.6,F3)-.6)+.55*st(g2)+.25*nn_(g3);C=C*(1+.16*nn_(g1))[:,None]*(1+.12*nn_(g3))[:,None]*(1+.14*st(g2))[:,None]*(1-(.14 if VRX else .36)*(1-ss(.0,.35,F1)))[:,None]*(1+(.16 if VRX else .42)*(t1-.5))[:,None];C=C+(hx(PAL[3])-C)*(ss(.75,.95,t3)*.30)[:,None];tom=V([.20,.26,.06])
+    F1,t1=worley(pt,.0110,12);F3,t3=worley(pt,.0050,21);alt=(.70 if VRX else .75)*(ss(.0,.6,F1)-.6)+(.52 if VRX else .55)*(ss(.0,.6,F3)-.6)+.55*st(g2)+.25*nn_(g3);C=C*(1+.16*nn_(g1))[:,None]*(1+.12*nn_(g3))[:,None]*(1+.14*st(g2))[:,None]*(1-(.34 if VRX else .36)*(1-ss(.0,.35,F1)))[:,None]*(1+(.38 if VRX else .42)*(t1-.5))[:,None];C=C+(hx(PAL[3])-C)*(ss(.75,.95,t3)*.30)[:,None];tom=V([.20,.26,.06])
