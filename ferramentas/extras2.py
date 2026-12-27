@@ -6,10 +6,14 @@ if CER:
     P=P.copy();P[:,0]*=afina(P);ce0=P[I].mean(1)
 FO=Pc();MD=Pc()
 def folha(b,dr,nn,l,w,cs_,W,cv=.25,dobra=.30,nu=9,nv=7):
-    b=V(b,float);dr=nz(V(dr,float));nn=V(nn,float);nn=nz(nn-dr*(nn@dr));lat=np.cross(nn,dr);t_=rng.uniform(.84,1.14);fs=rng.random()*9
+    b=V(b,float);dr=nz(V(dr,float));nn=V(nn,float);nn=nz(nn-dr*(nn@dr));lat=np.cross(nn,dr);t_=rng.uniform(.84,1.14);fs=rng.random()*9;gd=l>.16
+    if gd:nu,nv=(max(nu,46),max(nv,17)) if DET>.9 else (max(nu,46),max(nv,15)) if DET>.6 else (nu,nv)
+    nn9=7 if gd else 5
     def f(u,v):
-        x=v*2-1;ww=w*np.sin(np.pi*np.clip(u,0,1)**.78)**.82*(1+.10*np.sin(u*26+fs)*np.abs(x));X=b+np.outer(u*l,dr)+np.outer(x*ww,lat)+np.outer(np.abs(x)*ww*dobra-u*u*l*cv+u*l*cv*.35,nn)
-        g=pal(cs_,np.clip(u*.8+.25*np.abs(x),0,1))*t_*(.86+.20*ss(.16,.0,np.abs(np.mod(u*7-np.abs(x)*1.6,1)-.5)))[:,None];r_=ss(.16,.03,np.abs(x));return X,np.clip(g*(1-.45*r_[:,None])+hx('dff0a0')*(.45*r_)[:,None],0,1)
+        x=v*2-1;ax=np.abs(x);se=(.055*np.abs(np.mod(u*nn9*2.+fs,1)-.5)*2 if gd else .10*np.sin(u*26+fs))*ax;ww=w*np.sin(np.pi*np.clip(u,0,1)**.78)**.82*(1+se);X=b+np.outer(u*l,dr)+np.outer(x*ww,lat)+np.outer(ax*ww*dobra-u*u*l*cv+u*l*cv*.35,nn)
+        ph=np.mod(u*nn9-ax*1.35+fs*.1,1);ne=ss(.20 if gd else .17,.05 if gd else .03,np.minimum(ph,1-ph))*ss(1.,.80,ax)*ss(.02,.10,u)*ss(1.,.93,u);r_=ss(.15,.03,ax)
+        if gd:X=X+np.outer((.055*np.sin(np.pi*ph)-.03)*w*ss(.02,.2,ax)*ss(1.,.8,ax)+.02*w*r_+.05*w*np.sin(u*9+fs)*ax,nn)
+        m_=ruido(X,26.,fs)*.6+ruido(X,80.,fs)*.4;g=pal(cs_,np.clip(u*.78+.22*ax+.30*(m_-.5),0,1))*t_*(1-.26*ss(.0,.5,ph)*ss(1.,.6,ph)*(.35+.65*ax))[:,None]*(.88+.24*m_)[:,None];k=np.maximum(r_*(.78 if gd else .50),ne*(.52 if gd else .16));bd=ss(.86,1.,ax);return X,np.clip((g*(1-k)[:,None]+np.clip(pal(cs_[-1:]*2,0*u)*.55+hx('e6f0b0')*.5,0,1)*k[:,None])*(1-.30*bd)[:,None],0,1)
     FO.add(*grade(f,nu,nv,(lambda X:np.tile(W,(len(X),1))) if not np.isscalar(W) else W,fech=False))
 VD=('1f5a34','3a8a3c','7cb646');VC=('3f7f34','74ae40','b4d65a');OU_=('c07a1c','e8a82e','f8d860')
 def flor(b,nn,r_,W,cs_=('e8788c','f7b0b0','fde4dc')):
@@ -123,8 +127,8 @@ if MOR and ESP not in MED:
         # capuz
         def cap(u,v):
             ax_=nz(V([0,.70,-.71]));fr_=nz(np.cross(V([1.,0,0]),ax_));fr_=fr_ if fr_[2]>0 else -fr_;g=v*2*np.pi;cg_=np.cos(g);tm=np.radians(98-22*cg_+16*np.maximum(-cg_,0)+10*np.sin(g)**2);t=u*tm;d_=np.outer(np.cos(t),ax_)+np.sin(t)[:,None]*(cg_[:,None]*fr_+np.sin(g)[:,None]*V([1.,0,0]))
-            X=V([0,.706,.338])+d_*V([.156,.146,.150])*(1+.018*np.sin(t*9+g*3)+.035*ss(.9,1.,u))[:,None]+np.outer(.075*np.exp(-(u/.17)**2),nz(V([0,.75,-.66])));return Tf(X),pal(CZ,ruido(X,30.))*(.80+.35*ruido(X,120.)[:,None])*(1-.40*ss(.90,1.,u))[:,None]
-        MB.add(*grade(cap,26,49,2))
+            X=V([0,.706,.338])+d_*V([.156,.146,.150])*(1+.018*np.sin(t*9+g*3)+.035*ss(.9,1.,u))[:,None]+np.outer(.075*np.exp(-(u/.17)**2),nz(V([0,.75,-.66])));do=np.sin(g*9+3*np.sin(t*4)+2*ruido(X,12.));X=X+d_*(.0045*do*ss(.15,.5,u))[:,None];return Tf(X),np.clip(pal(CZ,.30+.45*ruido(X,24.)+.28*do)*(.74+.45*ruido(X,150.)[:,None])*(1+.10*np.sin(u*230)*np.sin(g*160))[:,None],0,1)
+        MB.add(*grade(cap,46 if DET>.9 else 26,97 if DET>.9 else 49,2));MD.add(*tubo([cap(np.array([.985]),np.array([t]))[0][0] for t in np.linspace(0,1,33)],lambda u:.0072+.0010*np.sin(u*120),lambda u,v,X:np.clip(pal(('141030','3a2c74','6a58b0'),.30+.5*ruido(X,60.)+.25*np.sin(u*300)),0,1),2,80 if DET>.5 else 40,9))
         CO=lambda u,v,X:pal(('4a2c1c','7a4e30','a87848'),ruido(X,60.))*(.75+.45*ss(.3,.0,np.abs(v-.5)))[:,None]
         def faixa(c,ax,az,W,h=.013,inc=0.):
             t=np.linspace(0,2*np.pi,25);MD.add(*tubo([V(c)+V([np.cos(g)*ax,inc*np.cos(g),np.sin(g)*az]) for g in t],lambda u:h*.5+0*u,CO,W,48,9))
@@ -138,8 +142,8 @@ if MOR and ESP not in MED:
                 MB.add(*grade(om,9,13,(4,6)[sx>0],fech=False))
             # lâminas curvas
             m0=MAO*V([sx,1,1])+V([0,-.012,.012]);LN=[m0+V([sx*.010,.070,-.030]),m0,m0+V([sx*.050,-.100,.060]),m0+V([sx*.052,-.215,.150]),m0+V([sx*.004,-.268,.262])];cl_=CubicSpline(np.linspace(0,1,5),V(LN))
-            def lam(u,v):t=.16+.84*u;X=cl_(t);tg=nz(cl_(t,1));lt=nz(np.cross(tg,V([sx*1.,0,.2])));nn=np.cross(tg,lt);w=.0215*np.sin(np.pi*np.clip(.18+.82*u,0,1))**.6;ph=v*2*np.pi;Y=X+(np.cos(ph)*w)[:,None]*lt+(np.sin(ph)*w*.24)[:,None]*nn;return Y,pal(('b09a78','ece2c8','fffaf0'),.35+.65*np.abs(np.cos(ph))*ss(0,.4,u))
-            GR.add(*grade(lam,26,15,i5));MD.add(*tubo([cl_(t) for t in(0,.08,.16,.20)],lambda u:.0105+0*u,CO,i5,12,11))
+            def lam(u,v):t=.16+.84*u;X=cl_(t);tg=nz(cl_(t,1));lt=nz(np.cross(tg,V([sx*1.,0,.2])));nn=np.cross(tg,lt);w=.0225*np.sin(np.pi*np.clip(.18+.82*u,0,1))**.6;ph=v*2*np.pi;c9=np.cos(ph);w=w*(1-.05*np.abs(np.sin(u*31)*np.sin(u*17))*(c9<-.6));Y=X+(np.sign(c9)*np.abs(c9)**.8*w)[:,None]*lt+(np.sin(ph)*np.abs(np.sin(ph))**.4*w*.26*(1-.35*ss(.30,.0,np.abs(c9+.15))))[:,None]*nn;fb=ruido(Y*V([1,1,1]),90.)*.5+ruido(np.stack([u*4,c9*9,0*u],1),1.7,3.)*.5;g=pal(('7a6444','d8c8a4','f6ecd2','fffdf4'),np.clip(.22+.55*np.abs(c9)**2+.40*(fb-.5)*2*.7+.15*u,0,1));g=g*(1-.38*ss(.16,.04,np.abs(c9+.15))*ss(.04,.12,u)*ss(.95,.8,u))[:,None]*(1-.30*ss(.12,.0,u))[:,None];return Y,np.clip(g,0,1)
+            GR.add(*grade(lam,60 if DET>.9 else 34 if DET>.6 else 26,29 if DET>.9 else 19 if DET>.6 else 15,i5));MD.add(*tubo([cl_(t) for t in(0,.08,.16,.20)],lambda u:.0105+0*u,CO,i5,12,11))
 if ESP in MED:exec(open('extras3.py').read())
 if GR.L:GR.fim(2)
 if MB.L:MB.fim(1)

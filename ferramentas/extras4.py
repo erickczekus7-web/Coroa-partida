@@ -15,7 +15,7 @@ def gemas(c,n,L_,r_,W,dirs,esp_=.4,cs_=(('3a1290','8038e8','d8b0ff'),('4a1a9a','
     for k in range(n):d=nz(V(dirs,float)+rng.normal(0,esp_,3));cristal(V(c)+rng.normal(0,.35,3)*r_-d*.012,d,rng.uniform(*L_),r_*rng.uniform(.75,1.25),W,cs_[k%2])
 def barba(m,l,cs0,cs1,larg=.050,y0=.604,wd=.0085,cai=.12):
     m=int(m*FR**.8)+30;x=rng.uniform(-larg,larg,m);t=np.abs(x)/larg;p=Tf(np.stack([x,y0+.030*t*t+rng.normal(0,.007,m),.468-5.5*x*x+rng.normal(0,.006,m)],1));nn=nz(np.stack([x*9,0*x-.3,1+0*x],1));mechas(p,nn,nz(np.stack([x*1.6,0*x-1.,.20+0*x],1)),l*rng.uniform(.6,1.15,m)*(1-.62*t**1.5),wd*rng.uniform(.8,1.3,m)*ESPES**.7,.10+0*x,pal(cs0,rng.random(m)),pal(cs1,rng.random(m)),osso(3,m)*.55+osso(2,m)*.45,.85+.2*rng.random(m),seg=4,junta=22,cai=cai,sol=.05)
-def esfera(c,r,W,cs_=CSE if 0 else ('4a14b8','8a40f0','d0a0ff','fbf0ff')):FG.add(*esf(c,(r,)*3,lambda X,q:pal(cs_,ss(.25,.8,ruido(X-V(c),1.1/r))*.8+.22*q[:,1]),W,17,21))
+def esfera(c,r,W,cs_=CSE if 0 else ('4a14b8','8a40f0','d0a0ff','fbf0ff')):FG.add(*esf(c,(r,)*3,lambda X,q:(lambda g,h:g*(1-h)[:,None]+h[:,None])(pal(cs_,ss(.20,.85,.7*ruido(X-V(c),1.3/r)+.3*ruido(X-V(c),3.1/r,4.))*.8+.22*q[:,1]),np.maximum(ss(.93,.985,q@nz(V([-.42,.62,.66]))),.55*ss(.955,.99,q@nz(V([.40,-.55,.62]))))),W,24 if DET>.9 else 17,33 if DET>.9 else 21))
 def anelfogo(c,r,W,Rr,e=.0035,cs_=('8a40f0','e8c8ff')):t=np.linspace(0,2*np.pi,25);FG.add(*tubo([V(c)+Rr@V([np.cos(g)*r,0,np.sin(g)*r]) for g in t],lambda u:e*(1+.6*np.sin(u*19)),lambda u,v,X:pal(cs_,ruido(X,30.)),W,40,7))
 def fogueira(c,W,l=.10,n=4,cs_=('4a1aa8','7a40e8','c8a0ff','a878f8','5a28c0')):
     for k in range(n):a=k*6.28/n+rng.random();chama(V(c)+V([np.sin(a)*l*.14,0,np.cos(a)*l*.14]),(np.sin(a)*.3,1,np.cos(a)*.3),l*rng.uniform(.7,1.15),l*.20,W,1,cs_)

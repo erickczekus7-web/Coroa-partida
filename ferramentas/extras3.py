@@ -45,8 +45,9 @@ def cristal(b,dr,L_,r_,W,cs_=('3a1a90','8a48e0','d8b8ff')):
 def lamina(m0,pts,larg,W,cs_,alvo,fino=.22):
     cl_=CubicSpline(np.linspace(0,1,len(pts)),V(pts))
     def f(u,v):
-        X=cl_(u);tg=nz(cl_(u,1));nn=nz(np.cross(tg,m0));lt=np.cross(nn,tg);w=larg*np.maximum(np.sin(np.pi*np.clip(.14+.86*u,0,1)),0)**.6+.0004;ph=v*2*np.pi;return X+(np.cos(ph)*w)[:,None]*lt+(np.sin(ph)*w*fino)[:,None]*nn,pal(cs_,np.clip(.2+.8*np.abs(np.cos(ph))*ss(0,.3,u)-.25*u*0,0,1))
-    alvo.add(*grade(f,24,15,W))
+        X=cl_(u);tg=nz(cl_(u,1));nn=nz(np.cross(tg,m0));lt=np.cross(nn,tg);ph=v*2*np.pi;c9,s9=np.cos(ph),np.sin(ph);w=larg*np.maximum(np.sin(np.pi*np.clip(.14+.86*u,0,1)),0)**.6*(1-.045*np.abs(np.sin(u*37)*np.sin(u*19))*(np.abs(c9)>.7))+.0004;Y=X+(np.sign(c9)*np.abs(c9)**.8*w)[:,None]*lt+(s9*np.abs(s9)**.4*w*fino*1.08*(1-.38*ss(.34,.0,np.abs(c9))))[:,None]*nn
+        fb=.5*ruido(Y,95.)+.5*ruido(np.stack([u*5,c9*10,0*u],1),1.8,5.);g=pal(cs_,np.clip(.10+.62*np.abs(c9)**1.8*ss(0,.25,u)+.55*(fb-.5)+.22*u,0,1));g=g*(1-.42*ss(.20,.05,np.abs(c9))*ss(.05,.14,u)*ss(.94,.78,u))[:,None];e=ss(.86,.97,np.abs(c9));return Y,np.clip(g*(1-.45*e)[:,None]+hx(cs_[-1])*(.45*e)[:,None],0,1)
+    alvo.add(*grade(f,56 if DET>.9 else 32 if DET>.6 else 24,29 if DET>.9 else 19 if DET>.6 else 15,W))
 def anel(c,dr,ax,W,r_=.008,cs_=('6a4426','b88848','e0b870')):
     c=V(c,float);dr=nz(V(dr,float));a=nz(np.cross(dr,V([.1,.2,1.])));b=np.cross(dr,a);t=np.linspace(0,2*np.pi,17);MD.add(*tubo([c+(a*np.cos(g)+b*np.sin(g))*ax for g in t],lambda u:r_+0*u,lambda u,v,X:pal(cs_,ruido(X,60.))*(.7+.5*np.abs(np.cos(v*6.28)))[:,None],W,30,9))
 def placa(c,nn,up,l,w,W,cs_=('5a3a20','a87840','e0b468'),cv=.5):

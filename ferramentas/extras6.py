@@ -6,6 +6,10 @@ def bolhas(L):
 def faisca(c,r_,W=1,cs_=('d08a1c','ffd24a','fff6c0')):
     for d in((0,1,0),(0,-1,0),(1,0,0),(-1,0,0),(0,0,1),(0,0,-1)):cristal(V(c),d,r_*(1.7 if d[1] else 1.),r_*.30,W,cs_)
 if ESPI:
+    def pelo_esp(n,f_,l0,l1,lg,lift,seg=3,cai=.18):
+        n=int(n);ar=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1);ce=P[I].mean(1);w=ar*ss(.006,.022,olhod(ce))*ss(.004,.018,bocal(ce) if not AL else np.hypot(np.maximum(np.abs(ce[:,0])-.045,0),ce[:,1]-.552)+9*(ce[:,2]<.15))*(1-.96*np.clip(runas(ce,N[I[:,0]]),0,1))*f_(ce)
+        p=amostra(w,n);nn=norm(p);d=fluxo(p,nn);c=cor(p,nn,d)[0];c=np.clip(c*(1+rng.normal(0,.07,(n,1))),0,1);mechas(p,nn,d,rng.uniform(l0,l1,n),lg*rng.uniform(.7,1.3,n)*ESPES**.7,lift*rng.uniform(.5,1.4,n),c*.97,np.clip(c*1.05+.02,0,1),pesos(p),oclusao(p,nn)**.5,raiz=.93,seg=seg,junta=max(2,int(10*min(1,n/4000))),cai=cai,sol=.10)
+    dtp=lambda c:ss(.045,.0,rolos(c,TOPO,.022));pelo_esp(NPEL*(.30 if DET==1 else .18),lambda c:dtp(c)*ss(CB_C[1]+.10,CB_C[1]+.20,c[:,1]),.024,.044,.0050,.14,4,.06)
     # fiapos de névoa que se soltam dos rolos e das mechas
     LU_=('e2d8e6','cbb8e4','a688d6') if not AL else ('dcd2e6','b49ae0','7c56d0','5a34b8')
     def solto(pts,r_,W,cs_=LU_,ach=.55):MD.add(*tubo(pts,lambda u:r_*np.sin(np.pi*np.clip(.10+.90*u,0,1))**.8+.0006,lambda u,v,X:pal(cs_,np.clip(u*.95+.16*(ruido(X,16.)-.5),0,1))*(.86+.16*np.abs(np.sin(v*np.pi*4+u*5)))[:,None],W,22,9,ach))

@@ -16,3 +16,4 @@ else:  # pele lisa e molhada (tubarões) ou casca pintada com poros (caranguejo)
     if CAR:C=C*(1-.12*e1*(t1>.80))[:,None]
     C=C*(oq[:,None]**.9+(1-oq[:,None]**.9)*(V([.28,.50,.62]) if TUB else V([.55,.16,.14])))
 C=np.clip(C*(.845 if ESPI else 1.10 if ESP!='tubaris' else .96),0,1)
+exec(open('rico9.py').read())

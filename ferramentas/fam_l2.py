@@ -55,7 +55,7 @@ if LIV:
         c=mix(c,PAL[1],ss(.40,.72,r1)*.45);c=mix(c,PAL[2],ss(.5,.8,ruido(p,8.,4.))*.6)
         if ESPI:
             du,uu,tt,_=rolou(p,TOPO,.022);dc,uc,_t,_=rolou(p,CHAO,.016);wt=ss(.030,.0,du)*(p[:,1]>CB_C[1]+.02);wc_=np.maximum(ss(.03,.0,dc),ss(.36,.22,p[:,1]));f_=fluxo(p,n);g1=fios(p,f_,.022,.150,14);g2=fios(p,f_,.0095,.085,14);sg=lambda g:np.clip((g-g.mean())/(g.std()*2.2+1e-6),-1,1);g1,g2=sg(g1),sg(g2)
-            c=mix(c,PAL[3],ss(.35,-.75,n[:,1])*.70);c=mix(c,PAL[3],ss(.0,.8,g1)*(.34+.42*wt+.44*wc_));c=mix(c,PAL[3],ss(.2,.95,g2)*(.10+.30*wt+.28*wc_));c=mix(c,PAL[2],ss(-.1,-.8,g1)*.65);c=mix(c,PAL[2],ss(.35,.95,n[:,1]*.75+n[:,2]*.55)*.55*(1-.5*wt))
+            c=mix(c,PAL[1],.45+0*r1);c=mix(c,PAL[3],ss(.45,-.75,n[:,1])*.80);c=mix(c,PAL[3],ss(.0,.8,g1)*(.34+.42*wt+.44*wc_));c=mix(c,PAL[3],ss(.2,.95,g2)*(.10+.30*wt+.28*wc_));c=mix(c,PAL[2],ss(-.1,-.8,g1)*.65);c=mix(c,PAL[2],ss(.35,.95,n[:,1]*.75+n[:,2]*.55)*.55*(1-.5*wt))
             if AL:c=mix(c,'8b62e6',wt*ss(.30,1.,uu)*.85*(1-.55*ss(-.1,-.8,g1)));c=mix(c,'5a34b8',wt*ss(.62,1.,uu)*ss(-.1,.8,g1)*.8);c=mix(c,'7a54d0',wc_*ss(.0,.8,g1)*ss(.25,-.5,n[:,1])*.7)
             else:c=mix(c,'b89ae8',wt*ss(.45,1.,uu)*.55);c=mix(c,'9a78d8',wc_*ss(.1,.9,g1)*ss(.3,-.5,n[:,1])*.55)
             ck=V([.142,.588,.205] if not AL else [.205,.575,.250]);c=mix(c,'ff8a9c',ss(.052,.006,np.linalg.norm((q-ck)*V([.85,1.25,.6]),axis=1))*.80*(p[:,2]>.08))

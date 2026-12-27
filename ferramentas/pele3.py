@@ -13,3 +13,4 @@ else:  # gnomo: pele com poros, pano com trama, couro rachado
     ca,bo,ma,br=regioes(pt);co_=np.clip(bo,0,1);pn=np.clip(ca+ma,0,1);pl=np.clip(1-co_-pn,0,1);F1,t1=worley(pt,.0062,12);F2,t2=worley(pt,.0190,13);tr=np.sin(pt[:,1]*1450)*np.sin((pt[:,0]+pt[:,2])*1450);do=np.sin(pt[:,1]*(150 if PI else 95)+9*ruido(pt,9.,2.)+3*np.arctan2(pt[:,0],pt[:,2]))
     alt=pl*(.26*(ss(.05,.5,F1)-.7)+.16*nn_(g4)+.05*st(g2)+.06*nn_(g3))+pn*(.45*tr+.75*do+.25*nn_(g4))+co_*(.70*(ss(.0,.16,F2)-.8)+.35*nn_(g4)+.25*nn_(g3));C=C*(1+pl*(.09*nn_(g1)+.025*nn_(g3)+.01*st(g2)-.06*(1-ss(.03,.35,F1)))+pn*(.10*tr+.12*do+.08*nn_(g3))+co_*(.12*nn_(g1)+.10*nn_(g3)-.16*(1-ss(.0,.10,F2))))[:,None];tom=V([.22,.24,.52])*pl[:,None]+V([.30,.20,.16])*(1-pl)[:,None]
 C=np.clip(C*1.06*(oq[:,None]**.9+(1-oq[:,None]**.9)*tom),0,1)
+exec(open('rico9.py').read())

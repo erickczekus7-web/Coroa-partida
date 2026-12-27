@@ -35,7 +35,7 @@ if LIV:
         return V(S,'f8')
     def rolos(p,S,k=.022):d,u,q=_rolos(p.reshape(-1,3).astype('f8'),S,k);return d.reshape(p.shape[:-1])
     def rolou(p,S,k=.022):d,u,q=_rolos(p.astype('f8'),S,k);return d,u,nz(S[q,4:7]),S[q,8]
-    olho_=lambda d,p,f=1.10,k=.014:tira(un(d,elip(p,OLHO,(RO_*f,)*3),k),elip(p,OA,OE,RA),.005)
+    olho_=lambda d,p,f=1.10,k=.014:tira(un(d,elip(p,OLHO,(RO_*f,)*3),k),elip(p,OA,OE,RA),.012 if TUB or CAR else .005)
     SEGL=[(1,CAUV[0,:3],CAUV[2,:3],.10),(12,CAUV[3,:3],CAUV[7,:3],.05),(13,CAUV[7,:3],CAUV[12,:3],.035),(14,CAUV[12,:3],CAUV[18,:3],.02)]
     def bocal(p):  # sorriso aberto
         c,r,t=((0,.590,.243),(.029,.029,.032),.592) if ESP=='lumenbra' else ((0,.292,.268),(.070,.050,.055),.300);return np.maximum(elip(p,c,r),p[...,1]-t-(1.6 if ESP=='lumenbra' else 1.3)*p[...,0]**2)

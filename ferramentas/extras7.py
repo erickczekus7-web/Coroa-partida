@@ -21,9 +21,9 @@ if RAN and not VLD:
     MD.add(*tubo([p0,p0+d_*.030,p0+d_*.085+V([0,.006,0]),p0+d_*.150+V([0,.004,0]),p0+d_*.225+V([0,-.012,0])],lambda u:np.interp(u,[0,.10,.30,.62,1],[.006,.030,.036,.023,.0008]),lambda u,v,X:np.clip(pal(('8a6a3c','dcc090','fff6dc'),.30+.65*u+.25*(ruido(X,50.)-.5))*(1-.30*ss(.10,.02,np.abs(np.mod(v*9,1)-.5)))[:,None]*(.86+.22*ruido(X,160.))[:,None],0,1),WL_,26,21,.62))
     for s_ in(-1,1):b=p0+d_*.045+V([s_*.020,.004,0]);MD.add(*tubo([b,b+V([s_*.022,.010,.0])-d_*.010,b+V([s_*.034,.022,0])-d_*.034],con(.0125),gr('dcc090','fff6dc'),WL_,9,9))
     # chapéu de folha
-    HL=V((0,.612,.045))
+    HL=V((0,.598,.046))
     def folhao(u,v):
-        g=v*2*np.pi;r=u*.180*(1+.13*np.cos(g)**8*(np.cos(g)>0)*1.6+.05*np.sin(g*2)+.030*np.sin(g*9)*u);x=np.sin(g)*r*1.02;z=np.cos(g)*r*1.08;y=.052*(1-u**2.2)-.012*ss(.75,1.,u)*np.cos(g*2)+.004*np.cos(g*14)*u;X=HL+np.stack([x,y+z*.10,z],1);n_=np.abs(np.sin(np.arctan2(np.abs(x)+1e-6,z+.10)*7));ne=np.maximum(ss(.20,.05,n_)*ss(.1,.3,u),ss(.010,.004,np.abs(x)));return X,np.clip(pal(('1e5a14','4a9a1e','8ed03a'),.25+.22*ruido(X,20.)+.45*u)*(.90+.14*ruido(X,150.))[:,None]*(1-.30*ss(.90,1.,u))[:,None]+hx('d8f08a')*(ne*.70)[:,None],0,1)
+        g=v*2*np.pi;r=u*.168*(1+.13*np.cos(g)**8*(np.cos(g)>0)*1.6+.05*np.sin(g*2)+.030*np.sin(g*9)*u);x=np.sin(g)*r*1.02;z=np.cos(g)*r*1.08;y=.052*(1-u**2.2)-.012*ss(.75,1.,u)*np.cos(g*2)+.004*np.cos(g*14)*u;X=HL+np.stack([x,y-z*.06,z],1);n_=np.abs(np.sin(np.arctan2(np.abs(x)+1e-6,z+.10)*7));ne=np.maximum(ss(.20,.05,n_)*ss(.1,.3,u),ss(.010,.004,np.abs(x)));return X,np.clip(pal(('1e5a14','4a9a1e','8ed03a'),.25+.22*ruido(X,20.)+.45*u)*(.90+.14*ruido(X,150.))[:,None]*(1-.30*ss(.90,1.,u))[:,None]+hx('d8f08a')*(ne*.70)[:,None],0,1)
     MB.add(*grade(folhao,17,61,Wn(2),fech=True));MB.add(*grade(lambda u,v:(lambda X,c:(X-V([0,.0075,0])*(1-.5*u)[:,None],c*.55))(*folhao(u,v)),17,61,Wn(2),fech=True))
     MD.add(*tubo([HL+V([0,.045,-.01]),HL+V([.006,.080,-.018]),HL+V([.028,.112,-.030])],lambda u:.0085*(1-.45*u),c_madeira(('3a4a14','6a8a2a','a8c050')),Wn(2),12,9))
     bolhas([((.33,.20,.24),.012),((-.34,.14,.20),.015),((.30,.66,-.10),.013)])
