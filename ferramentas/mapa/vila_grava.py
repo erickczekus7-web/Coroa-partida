@@ -1,15 +1,18 @@
 # ---- chão ----
 nx,nzz=int((X1-X0)/.30)+1,int((Z1-Z0)/.30)+1;mx,mz=np.meshgrid(np.linspace(X0,X1,nx),np.linspace(Z0,Z1,nzz));my=alt(mx,mz);PC_=np.stack([mx,my,mz],-1).reshape(-1,3);i=np.arange(nx*nzz).reshape(nzz,nx);A_,B_,C_,E_=i[:-1,:-1].ravel(),i[:-1,1:].ravel(),i[1:,1:].ravel(),i[1:,:-1].ravel();IC=np.concatenate([np.stack([A_,E_,B_],1),np.stack([B_,E_,C_],1)]);UVC=np.stack([(PC_[:,0]-X0)/(X1-X0),(PC_[:,2]-Z0)/(Z1-Z0)],1)
 TX_=2560;TZ_=int(TX_*(Z1-Z0)/(X1-X0));gx,gz=np.meshgrid(X0+(np.arange(TX_)+.5)/TX_*(X1-X0),Z0+(np.arange(TZ_)+.5)/TZ_*(Z1-Z0));px=TX_/(X1-X0)
-CO=dict(g=('62863a','46682c','a4ab52'),d=('b18c5c','8a673f'),mato='3d6226',marg=('9a7f56','5a5238'),amb=(.50,.52,.50),sol=(.86,.80,.80)) if REG=='vale' else dict(g=('56713c','36522e','858a48'),d=('6b5638','4a3b26'),mato='33552c',marg=('5a4c32','2e3424'),amb=(.54,.56,.54),sol=(.70,.66,.66))
+CO=dict(g=('62863a','46682c','a4ab52'),d=('b18c5c','8a673f'),mato='3d6226',marg=('9a7f56','5a5238'),amb=(.50,.52,.50),sol=(.86,.80,.80)) if REG=='vale' else dict(g=('7d8a52','5f6e42','a8a468'),d=('9a917e','726a5a'),mato='5a6a38',marg=('8f8878','4f5a5c'),amb=(.53,.54,.54),sol=(.88,.82,.82)) if REG=='serra' else dict(g=('56713c','36522e','858a48'),d=('6b5638','4a3b26'),mato='33552c',marg=('5a4c32','2e3424'),amb=(.54,.56,.54),sol=(.70,.66,.66))
 a=n2(gx,gz,.35,1.);b=n2(gx,gz,1.7,2.);c=n2(gx,gz,7.,3.,3);mix=lambda A,k,w:A*(1-w[...,None])+hx(k)*w[...,None]
 cam=le(CAM,gx,gz);ped=le(PED,gx,gz);dr=dist_rio(gx,gz)
 G=np.tile(hx(CO['g'][0]),(TZ_,TX_,1));G=mix(G,CO['g'][1],ss(.42,.68,a)*.75);G=mix(G,CO['g'][2],ss(.50,.75,b)*.50);G=mix(G,'4f7a3c',ss(.60,.72,n2(gx,gz,2.6,66.))*.45)
 mt_=le(MATO,gx,gz);G=mix(G,CO['mato'],ss(.25,.75,mt_+.3*(c-.5))*.62);G=mix(G,'4c5f3a',ss(29.5,34,gx+1.5*(b-.5))*.55) if REG=='vale' else mix(mix(G,'62863a',ss(32,28.5,gx+1.5*(b-.5))*.7),'3f3a26',ss(.56,.74,n2(gx,gz,.7,31.))*.55);G=mix(G,'8f8a68',ss(24,20.5,gz+1.5*(b-.5))*.55*(gx<32))
-if REG!='vale':G=mix(G,'5a4a6a',ss(23.5,20,gz+1.5*(b-.5))*.6*ss(29,33,gx))
+if REG=='serra':G=mix(G,'62863a',ss(20.5,24.5,gz+1.8*(b-.5))*.8);G=mix(G,'9a9484',ss(.50,.66,n2(gx,gz,.8,31.)+.12*(c-.5))*.75*ss(23,17,gz))
+if REG=='pantano':G=mix(G,'5a4a6a',ss(23.5,20,gz+1.5*(b-.5))*.6*ss(29,33,gx))
 te=ss(.32,.60,cam+.55*(c-.5)+.25*(b-.5));gs=(1-ped)*ss(.62,.80,n2(gx,gz,.9,40.))*le(QUI,gx,gz)*.55;tt=np.maximum(te,gs);DD=np.tile(hx(CO['d'][0]),(TZ_,TX_,1));DD=mix(DD,CO['d'][1],ss(.4,.7,b)*.8);G=G*(1-tt[...,None])+DD*tt[...,None]
 st=ss(.40,.62,ped+.45*(c-.5)+.12*(b-.5));SS=np.tile(hx('b5a88e'),(TZ_,TX_,1));SS=mix(SS,'94886f',ss(.35,.7,b)*.8);SS=mix(SS,'c9bb9c',ss(.55,.8,n2(gx,gz,3.1,60.))*.6);G=G*(1-st[...,None])+SS*st[...,None]
 be=ss(1.42,1.12,dr);G=mix(G,CO['marg'][0],be*.9);G=mix(G,CO['marg'][1],ss(1.08,.86,dr)*.95);tt=np.maximum(tt*(1-st),be)
+if REG=='serra':  # rocha nas encostas e neve no alto
+    e_=.12;dy_=np.hypot(alt(gx+e_,gz)-alt(gx-e_,gz),alt(gx,gz+e_)-alt(gx,gz-e_))/(2*e_);ro_=ss(.45,.9,dy_+.3*(c-.5))*(dr>1.4);RO=mix(mix(np.tile(hx('8f8a80'),(TZ_,TX_,1)),'5f5b56',ss(.35,.65,b)*.8),'a8a294',ss(.55,.8,n2(gx,gz,2.4,71.))*.6);G=G*(1-ro_[...,None])+RO*ro_[...,None];nv_=neve(gx,gz,.35*(c-.5)+.25*(b-.5))*(1-.85*ss(.75,1.5,dy_))*(dr>1.12);nv_=nv_*(1-.62*np.maximum(tt,st)*(1-ro_));G=G*(1-nv_[...,None])+(hx('eef3fb')*(.93+.10*c)[...,None])*nv_[...,None];tt=np.maximum(tt,nv_*.0)
 # lajes em volta do poço e da estátua
 ANEL=[(12,40,.62,1.02,16),(4,40,.62,.92,14),(5,29.4,.95,1.22,18)]
 for ax_,az,ri,ro,nl in(ANEL if REG=='vale' else []):
@@ -44,6 +47,13 @@ def junta(k):
         a[0].append(P);a[1].append(nz(N));a[2].append(C);a[3].append(I+o);a[4].append(U);a[5].append(W);a[6].append(P if L is None else L);o+=len(P)
     return [np.concatenate(x) for x in a]
 JT={k:junta(k) for k in PT if PT[k]}
+if REG=='serra':  # neve por cima do que aponta para o céu
+    for k in('solido','folha2','capim'):
+        P,N,C,I,U,W,L=JT[k];w=neve(P[:,0],P[:,2],0*P[:,0])
+        if k=='solido':w=w*ss(.50,.80,N[:,1]+.35*(fb(P,3.2,5.,3)-.5))*(P[:,1]>.05)
+        elif k=='folha2':w=w*np.repeat(ss(.25,.75,N[::4,1]+.5*(rng.random(len(N)//4)-.5)),4)*.92
+        else:w=w*.55
+        JT[k][2]=C*(1-w[:,None])+hx('f0f5fc')*w[:,None]
 tr=[PC_[IC].reshape(-1,9)]+[JT[k][0][JT[k][3]].reshape(-1,9) for k in('solido','folha','folha2','luz') if k in JT];tr=np.ascontiguousarray(np.concatenate(tr).astype('f4'));lib.prepara(tr,len(tr));print('BVH',len(tr),round(time.time()-T0,1),flush=True)
 SO=SOL.astype('f4').copy()
 def luz(P,N,ns,na,eps,tm=2.6):o=np.zeros((len(P),2),'f4');lib.luz(np.ascontiguousarray(P.astype('f4')),np.ascontiguousarray(N.astype('f4')),len(P),SO,ns,na,tm,eps,o);return o
@@ -55,7 +65,7 @@ SA={}
 for k,(P,N,C,I,U,W,L) in JT.items():
     if k in('folha','folha2','capim'):
         st_=4 if k=='folha' else 1;o=luz(L,N,3 if RAP else 8,6 if RAP else 18,.02);q_=cor_luz(N,o,CO['amb'][1],CO['sol'][1],1.1);
-        if k=='capim':q_=cor_luz(np.tile(nz(V([-.1,1,.2])),(len(N),1)),o,CO['amb'][0],CO['sol'][0],.9)
+        if k=='capim':o[:,1]=np.maximum(o[:,1],.45);q_=cor_luz(np.tile(nz(V([-.1,1,.2])),(len(N),1)),o,CO['amb'][0],CO['sol'][0],.9)
         C=np.clip(np.sqrt(lin(C)*q_/.94),0,1)
     elif k in('vela','bauF','bauA'):C=np.sqrt(np.clip(lin(C)*cor_luz(N,np.ones((len(N),2))*V([1,.9]))/.94,0,1))
     elif k in('luz','brilha'):C=np.clip(C,0,1)

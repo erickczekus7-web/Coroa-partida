@@ -1,10 +1,10 @@
 # Cenário 3D da vila a partir da grade do jogo (grade.json).  uso: python3 vila.py saida.glb [rapido]
 import numpy as np,json,struct,sys,cv2,ctypes,time
 from numba import njit,prange
-OUT=sys.argv[1];RAP='rapido' in sys.argv;REG='pantano' if 'pantano' in sys.argv else 'vale';V=np.array;rng=np.random.default_rng(7);f4='f4';T0=time.time()
+OUT=sys.argv[1];RAP='rapido' in sys.argv;REG=next((r_ for r_ in('pantano','serra') if r_ in sys.argv),'vale');V=np.array;rng=np.random.default_rng(7);f4='f4';T0=time.time()
 s_=open('/home/claude/gera/arena.py').read();exec(s_[s_.index("hx=lambda"):s_.index("B=[dict(")].replace("nz=lambda v:v/","nz=lambda v:v/"))
 D=json.load(open('/home/claude/gera/grade.json'));M=V(D['M']);GH,GW=M.shape;SOL=nz(V([-1.5,3.,2.1]))
-X0,X1,Z0,Z1=dict(vale=(-10.,42.,15.,54.),pantano=(19.,70.,15.,54.))[REG]
+X0,X1,Z0,Z1=dict(vale=(-10.,42.,15.,54.),pantano=(19.,70.,15.,54.),serra=(-10.,42.,-9.,30.))[REG]
 rio=lambda z:26.5+2*np.sin(z/5.)
 def dist_rio(x,z):return np.minimum(dist_so_rio(x,z),(.5-le(LAGO,np.asarray(x,float),np.asarray(z,float)))*4)
 def dist_so_rio(x,z):return np.abs(x-rio(z)+.18*(n2(x,z,1.1,3.)-.5)*2)/1.18
@@ -12,7 +12,7 @@ def dist_so_rio(x,z):return np.abs(x-rio(z)+.18*(n2(x,z,1.1,3.)-.5)*2)/1.18
 R=24;NXm,NZm=int((X1-X0)*R),int((Z1-Z0)*R);mgx,mgz=np.meshgrid(X0+(np.arange(NXm)+.5)/R,Z0+(np.arange(NZm)+.5)/R)
 def mascara(teste,bl=.16,wob=.30):
     wx=mgx+wob*(n2(mgx,mgz,1.3,5.)-.5)*2;wz=mgz+wob*(n2(mgx,mgz,1.3,17.)-.5)*2;ix=np.clip(np.round(wx),0,GW-1).astype(int);iz=np.clip(np.round(wz),0,GH-1).astype(int);dn=(mgx>-.5)&(mgz<GH-.5)
-    return cv2.GaussianBlur((teste(ix,iz)&dn&(mgx<GW-.5)).astype('f4'),(0,0),bl*R)
+    return cv2.GaussianBlur((teste(ix,iz)&dn&(mgx<GW-.5)&(mgz>-.5)).astype('f4'),(0,0),bl*R)
 via=lambda ix,iz:(M[iz,ix]==4)|(M[iz,ix]==6)
 LAGO=mascara(lambda ix,iz:(M[iz,ix]==3)&(np.abs(ix-rio(iz))>1.9),.30,.45);CAM=mascara(via);MATO=mascara(lambda ix,iz:M[iz,ix]==1,.22,.35);PED=mascara(lambda ix,iz:via(ix,iz)&(ix<=19)&(iz>=37)&(iz<=45),.12,.18);PED=PED*ss(20.6,19.2,mgx+.8*(n2(mgx,mgz,.9,30.)-.5))
 QUI=mascara(lambda ix,iz:(ix>=1)&(ix<=20)&(iz>=34)&(iz<=46),.5)  # dentro da vila
@@ -21,9 +21,10 @@ def le(A,x,z):
     if l:u=np.zeros((l,8192),'f4');v=u.copy();u.ravel()[:n]=(x-X0)*R-.5;v.ravel()[:n]=(z-Z0)*R-.5
     else:u=((x-X0)*R-.5).astype('f4');v=((z-Z0)*R-.5).astype('f4')
     r=cv2.remap(A.astype('f4'),u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);return r.ravel()[:n] if l else r
-FL=cv2.GaussianBlur(((mgx>-.6)&(mgz<GH-1.4)&(mgx<GW-.8)).astype('f4'),(0,0),1.0*R)
+FL=cv2.GaussianBlur(((mgx>-.6)&(mgz<GH-1.4)&(mgx<GW-.8)&(mgz>.4)).astype('f4'),(0,0),1.0*R)
 def alt(x,z):
     x=np.asarray(x,float);z=np.asarray(z,float);f=le(FL,np.clip(x,X0,X1),np.clip(z,Z0,Z1));h=(1-f)*(.25+1.3*n2(x,z,.22,3.))
+    if REG=='serra':k_=np.clip(np.maximum(-z,-x*.9)/7,0,1);h=h+(1-f)*k_*(1.2+5.2*(1-np.abs(n2(x,z,.30,41.)*2-1))**1.5+.9*n2(x,z,1.1,42.))
     d=dist_rio(x,z);return h*ss(1.0,2.6,d)-.42*ss(1.28,.72,d)
 al=lambda x,z:float(alt(V([x]),V([z]))[0])
 # ---- peças ----
@@ -74,13 +75,14 @@ def tubo(pts,rs,cor,nv=9,k='solido',can=WOOD,var=.1,liso=False,cores=None,tampa=
 s2=s_[s_.index("def ico(n)"):s_.index("def pedra")];exec(s2)
 def bola(c,r,cor,n=2,can=ROUGH,k='solido',amassa=0.):
     v,f=(IV3,IF3) if n==3 else (IV2,IF2) if n==2 else ico(n);r=V(r,float)*np.ones(3);q=v*(1+amassa*(fb(v+rng.random(3)*9,2.,1.,2)-.5))[:,None] if amassa else v;add(V(c,float)+q*r,nz(v/r),np.clip(cv_(cor)*(.9+.2*v[:,1:2]*.5),0,1),f,k,v[:,:2]*.5,can)
+MUSGO='7f9a45'
 def pedra(x,z,r,esc=(1,.75,1),cor='a39c8a',cor2='6e685c',musgo=True,y=None,can=ROUGH):
     I,F=(IV3,IF3) if r>.42 else (IV2,IF2);q=I.copy();o=rng.random(3)*50
     for _ in range(9):n=nz(rng.normal(size=3));d=rng.uniform(.62,.9);h=q@n;q-=np.maximum(h-d,0)[:,None]*n
     q*=(.86+.32*fb(I+o,2.2,1.,3))[:,None];q*=V(esc)*rng.uniform(.85,1.15,3);a=rng.random()*6.28;c,s=np.cos(a),np.sin(a);q=q@V([[c,0,s],[0,1,0],[-s,0,c]]);P=q*r;g=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);n=np.zeros_like(P);[np.add.at(n,F[:,k],g) for k in range(3)];n=nz(n);y0=(al(x,z) if y is None else y)-.12*r
     t=fb(P+o,5./max(r,.25)**.5,2.,4);cc=hx(cor2)*(1-t)[:,None]+hx(cor)*t[:,None]
-    if musgo:w=(ss(.55,.9,n[:,1])*ss(.42,.58,fb(P+o,6.,4.,3)))[:,None]*.8;cc=cc*(1-w)+hx('7f9a45')*w
-    add(P+V([x,y0,z]),n,cc,F,'solido',P[:,[0,2]]+P[:,[1,1]]*.7,can)
+    if musgo:w=(ss(.55,.9,n[:,1])*ss(.42,.58,fb(P+o,6.,4.,3)))[:,None]*.8;cc=cc*(1-w)+hx(MUSGO)*w
+    add(P+V([x,y0,z]),n,cc,F,'solido',np.stack([P[:,0]*.8+P[:,2]*.6,P[:,1]+P[:,2]*.45-P[:,0]*.2],1),can)
 FOLHA=1.15
 def folhas(c,r,cores,n,tam,vento=.5,baixo=-.35,larg=.32):
     c=V(c,float);d=nz(rng.normal(size=(n,3)));d[:,1]=np.where(d[:,1]<baixo,-d[:,1],d[:,1]);ra=rng.uniform(.72,1.03,n);r=V(r,float)*np.ones(3);p=c+d*r*ra[:,None];nn=nz(d/r+nz(rng.normal(size=(n,3)))*.42/r.mean());a=nz(np.cross(nn,rng.normal(size=(n,3))));b=np.cross(nn,a);s=tam*rng.uniform(.7,1.3,n)[:,None]
