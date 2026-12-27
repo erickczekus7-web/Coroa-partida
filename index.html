@@ -111,7 +111,7 @@ function baixar(url){let b=bytes.get(url);if(b)return b;const t=performance.now(
 b=SITE.pega(url)
 .then(d=>{cargas.push({url,kb:d.byteLength/1024|0,ms:performance.now()-t|0});return d});bytes.set(url,b);return b}
 // golpe, dano e derrota próprios de cada criatura (lib/golpes.js): trocam as faixas dos clipes do modelo
-window.GOLPEIA3=(g,id)=>{const G=window.GOLPES;if(G)for(const n of['attack','hit','defeat']){const c=G[n]&&G[n].c[id],a=c&&g.animations.find(x=>x.name==n);if(!a)continue;const nv=Object.keys(c).filter(k=>g.scene.getObjectByName(k.split('.')[0])).map(k=>new THREE[k.endsWith('quaternion')?'QuaternionKeyframeTrack':'VectorKeyframeTrack'](k,G[n].t,c[k].map(x=>x/1e4)));const tem=new Set(nv.map(x=>x.name));a.tracks=a.tracks.filter(x=>!tem.has(x.name)).concat(nv);a.resetDuration()}};
+window.GOLPEIA3=(g,id)=>{const G=window.GOLPES;if(G)for(const n of['attack','hit','defeat','walk']){const c=G[n]&&G[n].c[id],a=c&&g.animations.find(x=>x.name==n);if(!a)continue;const nv=Object.keys(c).filter(k=>g.scene.getObjectByName(k.split('.')[0])).map(k=>new THREE[k.endsWith('quaternion')?'QuaternionKeyframeTrack':'VectorKeyframeTrack'](k,G[n].t,c[k].map(x=>x/1e4)));const tem=new Set(nv.map(x=>x.name));a.tracks=a.tracks.filter(x=>!tem.has(x.name)).concat(nv);a.resetDuration()}};
 function recurso(id){const n=NIVEIS[M.nivel],url='modelos/criaturas/'+String(id).padStart(3,'0')+(COM_LEVE[id]?['_b','_l','_m'][M.nivel]:M.nivel<2?'_l':'')+'.glb';const ck=url+(n.simples?'#':'');let r=recs.get(ck);if(r){recs.delete(ck);recs.set(ck,r);return r}
 r={id,url,ck,usos:0,livres:[]};recs.set(ck,r);
 r.p=baixar(url).then(bin=>new Promise((ok,no)=>{const cib=window.createImageBitmap,t0=performance.now();window.createImageBitmap=undefined;
