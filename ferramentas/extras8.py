@@ -2,9 +2,11 @@
 if VLD:
     WL_=lambda X:np.tile(.38*np.eye(NJ)[3]+.62*np.eye(NJ)[2],(len(X),1))
     LG=[V(q) for q in((0,.428,.300),(.004,.424,.390),(.012,.414,.455),(.006,.388,.520),(-.018,.346,.575),(-.040,.306,.610))]
-    MD.add(*tubo(LG,lambda u:.027*(1-.45*u)+.003*np.sin(u*14),lambda u,v,X:np.clip(pal(('b8304a','ee6a86','ffa8b4'),.25+.45*ruido(X,60.)+.3*np.abs(np.sin(v*2*np.pi)))*(1-.35*ss(.08,.0,np.abs(np.mod(v,1)-.25)))[:,None],0,1),WL_,30,21,.52));d_=nz(V([-.14,-.24,1.]));p0=LG[-1]-d_*.035
-    MD.add(*tubo([p0,p0+d_*.030,p0+d_*.090+V([0,.006,0]),p0+d_*.165+V([0,.004,0]),p0+d_*.255+V([0,-.014,0])],lambda u:np.interp(u,[0,.10,.30,.62,1],[.006,.032,.038,.024,.0008]),lambda u,v,X:np.clip(pal(('8a6a3c','dcc090','fff6dc'),.30+.65*u+.25*(ruido(X,50.)-.5))*(1-.25*ss(.10,.02,np.abs(np.mod(v*9,1)-.5)))[:,None],0,1),WL_,26,21,.55))
-    for s_ in(-1,1):b=p0+d_*.045+V([s_*.022,.004,0]);MD.add(*tubo([b,b+V([s_*.026,.010,.0])-d_*.010,b+V([s_*.040,.022,0])-d_*.044],con(.0140),gr('dcc090','fff6dc'),WL_,9,9))
+    NOVOS.append(('lingua',2,LG[-1],'lingua',dict(d=[float(x) for x in nz(V([-.06,.02,1.]))],l=.56)));LN_=lambda X:np.tile(np.eye(NJ)[NJ-1],(len(X),1))  # osso da ponta: puxa a língua inteira
+    WL9=lambda X:(lambda t:WL_(X)*(1-t)[:,None]+LN_(X)*t[:,None])(np.clip((X[:,2]-LG[0][2])/(LG[-1][2]-.03-LG[0][2]),0,1))
+    MD.add(*tubo(LG,lambda u:.027*(1-.45*u)+.003*np.sin(u*14),lambda u,v,X:np.clip(pal(('b8304a','ee6a86','ffa8b4'),.25+.45*ruido(X,60.)+.3*np.abs(np.sin(v*2*np.pi)))*(1-.35*ss(.08,.0,np.abs(np.mod(v,1)-.25)))[:,None],0,1),WL9,46,21,.52));d_=nz(V([-.14,-.24,1.]));p0=LG[-1]-d_*.035
+    MD.add(*tubo([p0,p0+d_*.030,p0+d_*.090+V([0,.006,0]),p0+d_*.165+V([0,.004,0]),p0+d_*.255+V([0,-.014,0])],lambda u:np.interp(u,[0,.10,.30,.62,1],[.006,.032,.038,.024,.0008]),lambda u,v,X:np.clip(pal(('8a6a3c','dcc090','fff6dc'),.30+.65*u+.25*(ruido(X,50.)-.5))*(1-.25*ss(.10,.02,np.abs(np.mod(v*9,1)-.5)))[:,None],0,1),LN_,26,21,.55))
+    for s_ in(-1,1):b=p0+d_*.045+V([s_*.022,.004,0]);MD.add(*tubo([b,b+V([s_*.026,.010,.0])-d_*.010,b+V([s_*.040,.022,0])-d_*.044],con(.0140),gr('dcc090','fff6dc'),LN_,9,9))
     HL=V((0,.602,.115))
     def folhao(u,v):  # folha dobrada como boina, com aba enrolada e pontas para cima
         g=v*2*np.pi;pt_=np.maximum(np.cos(g),0)**10;r=u*.205*(1+.16*pt_+.05*np.sin(g*2)+.022*np.sin(g*9)*u);x=np.sin(g)*r*1.10;z=np.cos(g)*r*.94;y=.100*(1-u**2.2)+.085*ss(.66,1.,u)*np.abs(np.sin(g))**2.5-.018*ss(.6,1.,u)*np.cos(g)*(np.cos(g)>0)+.005*np.cos(g*14)*u;X=HL+np.stack([x,y-z*.12,z],1);n_=np.abs(np.mod((z+.95*np.abs(x))/.066+.3,1)-.5)*2;ne=np.maximum(ss(.24,.08,n_)*ss(.02,.10,u),ss(.0085,.004,np.abs(x)));return X,np.clip(pal(('1a5212','3f8e1c','86c832'),.25+.25*ruido(X,20.)+.45*u)*(.90+.14*ruido(X,150.))[:,None]*(1-.30*ss(.92,1.,u))[:,None]*(1-.30*ss(.60,.30,n_)*ss(.2,.3,n_)*ss(.1,.3,u))[:,None]+hx('d8f08a')*(ne*.62)[:,None],0,1)

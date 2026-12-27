@@ -1,4 +1,5 @@
-# golpes.py arquivo.glb ... : troca o clipe "attack" pelo golpe próprio de cada criatura (número no começo do nome, ou NUM=013)
+# golpes.py --js saida.js 000_m.glb ... : golpe, dano e derrota próprios de cada criatura, num arquivo que o jogo carrega (número no começo do nome)
+# golpes.py --prova clipe entrada.glb saida.glb : grava um dos clipes dentro do modelo, para conferir
 import sys,os,re,json,struct,numpy as np
 from scipy.interpolate import PchipInterpolator
 V=lambda x:np.asarray(x,float);nz=lambda v:v/np.linalg.norm(v)
@@ -45,92 +46,122 @@ def arcoZ():return dict(corpo=[(p,E(-3,0,0)[1:]),(SOLTA,(-4,0,0)),(SOLTA+.06,(3,
 def arcoA():return dict(corpo=[(.17,(0,30,0)),(p,(-3,38,0)),(SOLTA,(-3,38,0)),(SOLTA+.08,(4,34,0)),(.68,(2,28,0))],cabeca=[(p,(0,4,0)),(SOLTA+.08,(0,4,0))],vai=[(p,(0,0,-.03)),(SOLTA+.08,(0,0,.03))],bD=[(.17,(-.55,.0,.9)),(p,(-.62,.04,.8)),(.68,(-.60,.02,.8))],aD=[(.17,(-.55,.0,.85,ROLA)),(p,(-.62,.05,.8,ROLA)),(.68,(-.60,.04,.8,ROLA))],bE=[(.15,(.75,.05,.75)),(p,(.98,.12,.05)),(SOLTA,(.98,.12,.02)),(SOLTA+.08,(.95,.05,-.30)),(.66,(.95,-.10,-.25))],aE=[(.15,(-.85,.1,.75)),(p,(-1,.12,.12)),(SOLTA,(-1,.12,.10)),(SOLTA+.08,(.2,.35,-.4)),(.66,(.1,.0,-.2))])
 ROLA=0
 QUEM={**{k:chifrada for k in(1,3,4)},**{k:corte for k in(10,11,15,16)},12:lambda:espelho(magia()),19:lambda:espelho(magia()),20:magia,21:magia,22:magia,13:arcoZ,14:arcoA,17:porrada,18:porrada,23:garra,24:garra,25:garra,26:lambda:soco(.6),27:lambda:soco(.6),28:mordida,29:mordida,30:pinca,31:lambda:espelho(garra(.7)),32:tiro,33:lambda:tiro(''),34:lambda:tiro('DE',.62),35:lingua,36:lingua,37:louva,38:louva,39:soco,40:soco,41:soco,42:marreta,43:marreta,44:tranco,45:tapa,46:lambda:garra(.8),47:estocada,48:estocada}
-CT={5121:np.uint8,5123:np.uint16,5125:np.uint32,5126:np.float32};NC=dict(SCALAR=1,VEC2=2,VEC3=3,VEC4=4,MAT4=16)
-def faz(f,num,so=None):
-    b=open(f,'rb').read();n=struct.unpack('<I',b[12:16])[0];j=json.loads(b[20:20+n]);B=bytearray(b[28+n:]);nl=j['nodes'];J=j['skins'][0]['joints']
-    def le(i):a=j['accessors'][i];v=j['bufferViews'][a['bufferView']];o=v.get('byteOffset',0)+a.get('byteOffset',0);c=NC[a['type']];s=v.get('byteStride');t=CT[a['componentType']];q=np.frombuffer(bytes(B),t,offset=o,count=a['count']*c if not s else 0) if not s or s==c*t().nbytes else np.stack([np.frombuffer(bytes(B),t,offset=o+k*s,count=c) for k in range(a['count'])]);q=q if s and s!=c*t().nbytes else np.frombuffer(bytes(B),t,offset=o,count=a['count']*c);return q.reshape(a['count'],c)
-    def poe(x):
-        while len(B)%4:B.append(0)
-        x=x.astype('<f4');j['bufferViews'].append(dict(buffer=0,byteOffset=len(B),byteLength=x.nbytes));B.extend(x.tobytes());j['accessors'].append(dict(bufferView=len(j['bufferViews'])-1,componentType=5126,count=len(x),type={1:'SCALAR',3:'VEC3',4:'VEC4'}[x.shape[1]],**(dict(min=[float(x.min())],max=[float(x.max())]) if x.shape[1]==1 else {})));return len(j['accessors'])-1
-    an=next(a for a in j['animations'] if a['name']=='attack');pai={c:k for k,x in enumerate(nl) for c in x.get('children',[])};PA=[J.index(pai[a]) if pai.get(a) in J else -1 for a in J]
-    if QUEM.get(num) is None:return print(os.path.basename(f),'golpe original')
-    # pose de descanso: a do repouso (idle) no começo
-    R0={k:V(nl[J[k]].get('rotation',[0,0,0,1])) for k in range(len(J))};t0=V(nl[J[1]].get('translation',[0,0,0]));idl=next(a for a in j['animations'] if a['name']=='idle')
-    for c in idl['channels']:
-        k=J.index(c['target']['node']);y=le(idl['samplers'][c['sampler']]['output'])[0]
-        if c['target']['path']=='rotation':R0[k]=nz(V(y))
-        elif c['target']['path']=='translation' and k==1:t0=V(y)
-    W0={};PW={}
-    for k in range(len(J)):
-        P=PA[k];tr=t0 if k==1 else V(nl[J[k]].get('translation',[0,0,0]));W0[k]=R0[k] if P<0 else qmul(W0[P],R0[k]);PW[k]=tr if P<0 else PW[P]+rot(W0[P],tr)
-    # direção do antebraço: centro da pele presa a ele
-    ib=le(j['skins'][0]['inverseBindMatrices']).reshape(-1,4,4);bind=-ib[:,3,:3];pr=j['meshes'][0]['primitives'][0]['attributes'];X=le(pr['POSITION']);jo=le(pr['JOINTS_0']);we=le(pr['WEIGHTS_0']).astype(float);we=we/we.sum(1,keepdims=True)
-    def direc(k):m=(we*(jo==k)).sum(1);s=X[m>.6];return nz(rot(W0[k],V(s.mean(0)-bind[k])))
-    G=QUEM[num]();ts=np.unique(np.concatenate([np.linspace(0,1,24),[p,i_,SOLTA]]));N=len(ts)
-    def curva(L,fim):  # vetores de rotação ou de posição, com ida e volta suaves
-        L=[(0,V(fim))]+[(t,V(v)) for t,v in L]+[(1,V(fim))];return PchipInterpolator([t for t,_ in L],np.stack([v for _,v in L]),axis=0)(ts)
-    lado={'bD':4,'aD':5,'bE':6,'aE':7,'pD':8,'pE':10}
-    def cv(k,L):  # chaves -> giro (vetor de rotação)
+
+# --- receber dano (.34 s) ---
+def recuo(a=1.,b=1.):return dict(corpo=[(.22,(-17*a,16*b,0)),(.52,(6*a,-4*b,0))],cabeca=[(.22,(-24*a,8*b,0)),(.52,(10*a,0,0))],boca=[(.22,(18,0,0)),(.52,(4,0,0))],vai=[(.22,(0,-.02,-.12*a)),(.52,(0,-.03,-.07*a))],bD=[(.24,E(-24*a,0,-24*a)),(.55,E(6,0,-6))],aD=[(.27,E(-34*a,0,-16*a)),(.58,E(4,0,-4))],bE=[(.24,E(-24*a,0,24*a)),(.55,E(6,0,6))],aE=[(.27,E(-34*a,0,16*a)),(.58,E(4,0,4))],pD=[(.24,E(8*a))],pE=[(.24,E(-13*a))])
+def coice(a=.8):  # braços presos ao que seguram
+    g=recuo(a);[g.pop(k) for k in('bD','aD','bE','aE')];return g
+def bloqueio():return dict(corpo=[(.22,(8,-20,0)),(.55,(4,-12,0))],cabeca=[(.22,(6,0,0))],vai=[(.22,(0,-.05,-.09)),(.55,(0,-.04,-.07))],bE=[(.20,(.02,.05,1)),(.60,(.05,.0,1))],aE=[(.20,(-.30,.30,1)),(.60,(-.28,.24,1))],bD=[(.24,E(14,0,-12))],pD=[(.24,E(14))],pE=[(.24,E(-12))])
+def guarda():return dict(corpo=[(.22,(9,0,0)),(.55,(4,0,0))],vai=[(.22,(0,-.05,-.10)),(.55,(0,-.03,-.06))],bD=[(.22,(.30,.45,.85)),(.55,(.35,.35,.85))],aD=[(.22,(-.55,.40,.75)),(.55,(-.45,.35,.8))],bE=[(.22,(.30,.45,.85)),(.55,(.35,.35,.85))],aE=[(.22,(-.55,.40,.75)),(.55,(-.45,.35,.8))])
+def nado():return dict(corpo=[(.24,(-8,30,26)),(.58,(4,-10,-8))],boca=[(.22,(24,0,0)),(.55,(2,0,0))],vai=[(.24,(0,.03,-.13)),(.58,(0,0,-.05))],bD=[(.24,E(0,0,-22))],bE=[(.24,E(0,0,22))])
+def aperta(a=1.):return dict(corpo=[(.22,(-9*a,8,0)),(.55,(4,-3,0))],cabeca=[(.22,(-14*a,0,0)),(.55,(5,0,0))],boca=[(.22,(14,0,0))],vai=[(.22,(0,0,-.08)),(.55,(0,0,-.04))],esc=[(.20,(1+.14*a,1-.20*a,1+.10*a)),(.50,(1-.06*a,1+.09*a,1-.05*a)),(.75,(1.02,.98,1.02))],chao=1)
+# --- derrota (.95 s): termina no chão, sem voltar ---
+def costas(b=1.):return dict(corpo=[(.10,(-12,12*b,0)),(.28,(7,5*b,0)),(.46,(-20,12*b,0)),(.70,(-93,18*b,0)),(.80,(-83,18*b,0)),(.90,(-91,18*b,0)),(1,(-90,18*b,0))],cabeca=[(.10,(-16,0,0)),(.28,(14,0,0)),(.55,(16,0,0)),(.72,(-12,0,0)),(.82,(12,8*b,0)),(1,(2,22*b,0))],boca=[(.10,(18,0,0)),(.30,(4,0,0)),(1,(12,0,0))],perna=[(.42,(0,)*3),(.70,(1,)*3),(1,(1,)*3)],
+    bD=[(.12,E(-26,0,-26)),(.30,E(8,0,-6)),(.52,(.60,.10,.80)),(.74,(1,.20,.05)),(1,(.95,.12,-.05))],aD=[(.12,E(-36,0,-20)),(.30,E(4,0,0)),(.55,(.30,.35,.85)),(.78,(.85,.55,-.05)),(1,(.80,.60,-.10))],bE=[(.12,E(-26,0,26)),(.30,E(8,0,6)),(.52,(.60,.10,.80)),(.74,(1,-.10,.05)),(1,(.95,-.20,-.05))],aE=[(.12,E(-36,0,20)),(.30,E(4,0,0)),(.55,(.30,.35,.85)),(.78,(.80,-.55,-.05)),(1,(.75,-.65,-.10))],pD=[(.46,E(-10)),(.72,E(-22,0,-10)),(.85,E(-4,0,-12)),(1,E(-6,0,-12))],pE=[(.46,E(12)),(.72,E(-34,0,10)),(.85,E(-14,0,12)),(1,E(-18,0,12))],jE=[(.72,E(10)),(1,E(16))],jD=[(1,E(2))],chao=1)
+def preso(g):[g.pop(k,0) for k in('bD','aD','bE','aE')];return g
+def frente(b=1.):return dict(corpo=[(.10,(-14,8*b,0)),(.30,(8,-4*b,0)),(.50,(20,-6*b,0)),(.60,(26,-6*b,0)),(.80,(90,-10*b,0)),(.88,(82,-10*b,0)),(1,(87,-10*b,0))],cabeca=[(.10,(-18,0,0)),(.32,(18,0,0)),(.58,(22,0,0)),(.80,(-24,14*b,0)),(1,(-20,44*b,0))],boca=[(.10,(18,0,0)),(1,(8,0,0))],perna=[(.58,(0,)*3),(.80,(1,)*3),(1,(1,)*3)],
+    bD=[(.12,E(-24,0,-20)),(.34,E(4,0,-4)),(.58,(.35,-.75,.45)),(.80,(.75,.60,.25)),(1,(.80,.50,.12))],aD=[(.12,E(-32,0,-14)),(.34,E(0,0,0)),(.58,(.10,-.6,.7)),(.80,(-.05,1,.1)),(1,(.05,1,.05))],bE=[(.12,E(-24,0,20)),(.34,E(4,0,4)),(.58,(.35,-.75,.45)),(.80,(.85,.30,.25)),(1,(.90,.15,.12))],aE=[(.12,E(-32,0,14)),(.34,E(0,0,0)),(.58,(.10,-.6,.7)),(.80,(.35,.9,.1)),(1,(.45,.85,.05))],pD=[(.30,E(-8)),(.52,E(-12)),(.60,E(-6)),(.82,E(0,0,-8)),(1,E(0,0,-8))],jD=[(.30,E(22)),(.52,E(82)),(.60,E(84)),(.82,E(4,0,-8)),(1,E(4,0,-8))],pE=[(.30,E(-14)),(.52,E(-20)),(.60,E(-14)),(.82,E(6,0,9)),(1,E(6,0,9))],jE=[(.30,E(26)),(.52,E(80)),(.60,E(82)),(.82,E(20,0,9)),(1,E(20,0,9))],chao=1)
+def lado(b=1.):return dict(corpo=[(.10,(-12,10*b,0)),(.28,(8,0,0)),(.46,(4,-6*b,14*b)),(.70,(0,-14*b,-88*b)),(.80,(0,-14*b,-78*b)),(.90,(0,-14*b,-88*b)),(1,(0,-14*b,-86*b))],cabeca=[(.10,(-18,0,0)),(.30,(14,0,0)),(.72,(-8,0,14*b)),(.82,(6,0,-8*b)),(1,(8,0,-4*b))],boca=[(.10,(22,0,0)),(.35,(4,0,0)),(1,(14,0,0))],perna=[(.42,(0,)*3),(.70,(1,)*3),(1,(1,)*3)],bD=[(.12,E(-24,0,-20)),(.55,(.5,.0,.8)),(1,(.25,-.35,.9))],aD=[(.12,E(-30)),(1,(.0,-.4,.9))],bE=[(.12,E(-24,0,20)),(.55,(.5,.0,.8)),(1,(.10,-.6,.7))],aE=[(.12,E(-30)),(1,(.0,-.7,.7))],pD=[(.72,E(-14)),(1,E(-10))],pE=[(.72,E(16)),(1,E(12))],chao=1)
+def vira(b=1.):return dict(corpo=[(.12,(-14,6*b,0)),(.32,(-8,0,34*b)),(.62,(-8,0,160*b)),(.74,(-4,0,190*b)),(.86,(-6,0,172*b)),(1,(-5,0,178*b))],cabeca=[(.12,(-16,0,0)),(.34,(8,0,0)),(1,(-6,0,0))],boca=[(.12,(22,0,0)),(1,(20,0,0))],vai=[(.12,(0,.0,-.08)),(.40,(0,.07,-.10)),(.62,(0,.02,-.10)),(1,(0,0,-.10))],perna=[(.12,(.2,)*3),(.30,(1,)*3),(1,(1,)*3)],bD=[(.40,E(0,0,-26)),(.70,E(0,0,20)),(.84,E(0,0,-8)),(1,E(0,0,16))],bE=[(.40,E(0,0,26)),(.70,E(0,0,-20)),(.84,E(0,0,8)),(1,E(0,0,-16))],aD=[(1,E(0,0,30))],aE=[(1,E(0,0,-30))],pD=[(.45,E(0,0,-20)),(.74,E(0,0,18)),(1,E(0,0,10))],pE=[(.45,E(0,0,20)),(.74,E(0,0,-18)),(1,E(0,0,-10))],chao=1)
+def derrete():return dict(corpo=[(.12,(-14,10,0)),(.32,(6,-6,0)),(.70,(12,-10,0)),(1,(14,-12,0))],cabeca=[(.12,(-20,0,0)),(.35,(12,0,0)),(1,(26,-10,8))],boca=[(1,(10,0,0))],esc=[(.12,(1.10,.88,1.10)),(.30,(.92,1.12,.92)),(.62,(1.18,.52,1.18)),(.82,(1.34,.24,1.34)),(1,(1.38,.20,1.38))],some=[(.22,(1,)*3),(.34,(1.12,)*3),(.42,(.05,)*3),(1,(.02,)*3)],chao=1)
+Z=lambda f,*a:(lambda:f(*a))
+DANO={**{k:recuo for k in(10,11,12,15,16,19,20,21,22,23,24,25,34,39,40,47,48)},13:coice,14:recuo,17:bloqueio,18:bloqueio,**{k:Z(aperta,.8) for k in(26,27,45,46)},35:aperta,36:aperta,44:aperta,28:nado,29:nado,30:guarda,31:guarda,32:Z(coice,1.),33:coice,37:guarda,38:guarda,41:Z(recuo,.6,.6),42:Z(recuo,.5,.6),43:Z(recuo,.5,.6)}
+QUEDA={**{k:costas for k in(11,12,14,16,19,21,40,46,47)},32:costas,34:Z(costas,-1.),13:lambda:preso(costas()),**{k:frente for k in(10,15,18,20,25,39)},17:Z(frente,-1.),22:Z(frente,-1.),48:Z(frente,-1.),33:lambda:preso(costas(-1.)),23:lado,24:Z(lado,-1.),37:lado,38:Z(lado,-1.),28:vira,29:Z(vira,-1.),30:vira,31:Z(vira,-1.),35:Z(vira,-1.),36:vira,44:vira,26:derrete,27:derrete,45:derrete,41:Z(costas,-1.),42:frente,43:frente}
+TB=np.unique(np.concatenate([np.linspace(0,1,24),[p,i_,SOLTA]]));CLIPES=dict(attack=(QUEM,T,TB),hit=(DANO,.34,np.linspace(0,1,13)),defeat=(QUEDA,.95,np.linspace(0,1,27)))
+NC=dict(SCALAR=1,VEC2=2,VEC3=3,VEC4=4,MAT4=16);CT={5121:np.uint8,5123:np.uint16,5125:np.uint32,5126:np.float32}
+SEM_PERNA=(26,27,28,29,30,31,37,38,44,45)
+class Bicho:
+    def __init__(s,f):
+        b=open(f,'rb').read();n=struct.unpack('<I',b[12:16])[0];s.j=j=json.loads(b[20:20+n]);s.B=B=bytearray(b[28+n:]);nl=s.nl=j['nodes'];J=s.J=j['skins'][0]['joints'];le=s.le;pai={c:k for k,x in enumerate(nl) for c in x.get('children',[])};PA=s.PA=[J.index(pai[a]) if pai.get(a) in J else -1 for a in J];s.NJ=len(J)
+        s.R0=R0={k:V(nl[J[k]].get('rotation',[0,0,0,1])) for k in range(len(J))};s.TR={k:V(nl[J[k]].get('translation',[0,0,0])) for k in range(len(J))}
+        for c in next(a for a in j['animations'] if a['name']=='idle')['channels']:
+            k=J.index(c['target']['node']);y=le(next(a for a in j['animations'] if a['name']=='idle')['samplers'][c['sampler']]['output'])[0]
+            if c['target']['path']=='rotation':R0[k]=nz(V(y))
+            elif c['target']['path']=='translation':s.TR[k]=V(y)
+        s.t0=s.TR[1];s.W0={};s.PW={}
+        for k in range(len(J)):P=PA[k];s.W0[k]=R0[k] if P<0 else qmul(s.W0[P],R0[k]);s.PW[k]=s.TR[k] if P<0 else s.PW[P]+rot(s.W0[P],s.TR[k])
+        ib=le(j['skins'][0]['inverseBindMatrices']).reshape(-1,4,4);s.bind=-ib[:,3,:3];pr=j['meshes'][0]['primitives'][0]['attributes'];s.X=le(pr['POSITION']).astype(float);s.jo=le(pr['JOINTS_0']);we=le(pr['WEIGHTS_0']).astype(float);s.we=we/we.sum(1,keepdims=True);m=np.zeros((len(s.X),len(J)));[np.add.at(m,(np.arange(len(s.X)),s.jo[:,c]),s.we[:,c]) for c in range(4)];q=np.linspace(0,len(s.X)-1,min(len(s.X),3500)).astype(int);s.Xs,s.Ws=s.X[q],m[q];s.M=m;s.nome={x.get('name'):k for k,x in enumerate(nl)}
+    def le(s,i):
+        a=s.j['accessors'][i];v=s.j['bufferViews'][a['bufferView']];o=v.get('byteOffset',0)+a.get('byteOffset',0);c=NC[a['type']];t=CT[a['componentType']];w=t().nbytes*c;st=v.get('byteStride') or w;b=bytes(s.B[o:o+st*(a['count']-1)+w])
+        return np.frombuffer(b,t).reshape(-1,c) if st==w else np.stack([np.frombuffer(b,t,offset=k*st,count=c) for k in range(a['count'])])
+    def direc(s,k):S=s.X[s.M[:,k]>.6];return nz(rot(s.W0[k],V(S.mean(0)-s.bind[k])))
+def mat(q):x,y,z,w=q;return V([[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]])
+I=V([0,0,0,1.])
+def gera(b,num,clipe):  # -> {nome.faixa: valores}
+    QM,T_,ts=CLIPES[clipe];G=QM[num]();N=len(ts);cai=clipe=='defeat';J,PA,W0,PW,nl=b.J,b.PA,b.W0,b.PW,b.nl;sai={}
+    def curva(L,fim):
+        L=[(0,V(fim))]+[(t,V(v)) for t,v in L]+([] if L and L[-1][0]>=1 else [(1,V(L[-1][1] if cai and L else fim))]);return PchipInterpolator([t for t,_ in L],np.stack([v for _,v in L]),axis=0)(ts)
+    os_={'bD':4,'aD':5,'bE':6,'aE':7,'pD':8,'jD':9,'pE':10,'jE':11}
+    def cv(k,L):
         o=[];ult=None
         for t,v in L:
             if v[0]=='e':q=eul(*v[1:])
-            else:
-                s=-1 if k in(4,5) else 1;alvo=nz(V(v[:3])*V([s,1,1]));base=nz(PW[k+1]-PW[k]) if k in(4,6) else direc(k);q=entre(base,alvo)
-                if len(v)>3:q=qmul(eix(alvo,v[3]),q)
+            else:s=-1 if k in(4,5) else 1;q=entre(nz(PW[k+1]-PW[k]) if k in(4,6) else b.direc(k),nz(V(v[:3])*V([s,1,1])))
             r=logq(q)
-            if ult is not None:  # caminho mais curto entre chaves
+            if ult is not None:
                 g=np.linalg.norm(r)
                 if g>1e-6:r=min((r,r*(1-2*np.pi/g)),key=lambda z:np.linalg.norm(z-ult))
             ult=r;o.append((t,r))
         return curva(o,(0,0,0))
-    D={}
-    D[1]=curva([(t,logq(eul(*v))) for t,v in G.get('corpo',[])],(0,0,0));D[2]=curva([(t,logq(eul(*v))) for t,v in G.get('cabeca',[])],(0,0,0));D[3]=curva([(t,logq(eul(*v))) for t,v in G.get('boca',[])],(0,0,0))
-    for n_,k in lado.items():
-        if n_ in G:D[k]=cv(k,G[n_])
-    vai=curva(G.get('vai',[]),(0,0,0));out={}
-    I=V([0,0,0,1.])
+    # o corpo usa graus direto (giros grandes, como virar de costas), o resto usa vetor de rotação
+    corpo=curva(G.get('corpo',[]),(0,0,0));D={2:curva([(t,logq(eul(*v))) for t,v in G.get('cabeca',[])],(0,0,0)),3:curva([(t,logq(eul(*v))) for t,v in G.get('boca',[])],(0,0,0))};D.update({k:cv(k,G[n]) for n,k in os_.items() if n in G})
+    vai=curva(G.get('vai',[]),(0,0,0));esc=curva(G['esc'],(1,1,1)) if 'esc' in G else np.ones((N,3));pf=curva(G['perna'],(0,0,0))[:,0] if 'perna' in G else None;soma=lambda k,a:expq(D[k][a]) if k in D else I;Wt=[]
     for a in range(N):
-        d={k:expq(D[k][a]) for k in D};c=d[1];w={0:I,1:c}
-        w[2]=d[2] if 'cabeca' in G else c;w[3]=qmul(w[2],d[3])
-        for s in(4,6):w[s]=qmul(c,d.get(s,I));w[s+1]=qmul(c,d[s+1]) if s+1 in d else w[s]
-        for s in(8,10):w[s]=qmul(expq(D[1][a]*.25),d.get(s,I));w[s+1]=qmul(expq(D[1][a]*.10),expq(D[s][a]*.35) if s in d else I)
-        for k in(1,2,3,4,5,6,7,8,9,10,11):
-            if num in SEM_PERNA and k>7:continue
-            P=PA[k];q=qmul(qi(qmul(w.get(P,I),W0[P])),qmul(w[k],W0[k]));out.setdefault(k,[]).append(q)
-    nome={x.get('name'):k for k,x in enumerate(nl)}
-    if so is not None:so[num]={}
-    ti=poe((ts*T).reshape(-1,1));mant=[c for c in an['channels'] if not(c['target']['node'] in J and (J.index(c['target']['node']) in out and c['target']['path']=='rotation' or c['target']['node']==J[1]) or nl[c['target']['node']]['name'] in('flecha','corda'))]
-    # os canais mantidos (cauda, asas, patas) terminam no mesmo tempo
-    novo=[]
-    def canal(no,path,y):
-        if so is not None:so[num][nl[no]['name']+'.'+dict(rotation='quaternion',translation='position',scale='scale')[path]]=[round(float(x)*1e4) for x in V(y).reshape(-1)];return
-        an['samplers'].append(dict(input=ti,output=poe(V(y)),interpolation='LINEAR'));novo.append(dict(sampler=len(an['samplers'])-1,target=dict(node=no,path=path)))
-    for k,L in out.items():
-        L=V(L)
+        c=eul(*corpo[a]);w={0:I,1:c};w[2]=(qmul(c,soma(2,a)) if cai else soma(2,a)) if 'cabeca' in G else c;w[3]=qmul(w[2],soma(3,a))
+        for s in(4,6):w[s]=qmul(c,soma(s,a));w[s+1]=qmul(c,soma(s+1,a)) if s+1 in D else w[s]
+        for s in(8,10):
+            f=pf[a] if pf is not None else .25;cf=eul(*(corpo[a]*f)) if f<1 else c;c2=eul(*(corpo[a]*(f if pf is not None else .10)))
+            w[s]=qmul(cf,soma(s,a));w[s+1]=qmul(c2,soma(s+1,a) if s+1 in D else expq(D[s][a]*.35) if s in D else I)
+            if num in SEM_PERNA:w[s]=w[s+1]=c if not cai else qmul(c,soma(s,a))
+        Wt.append({k:qmul(w[k],W0[k]) for k in range(1,12)})
+    def mundo(a,dy=0.,loc=None):  # rotação e posição de cada osso no mundo
+        R,Pp={0:W0[0]},{0:PW[0]};S={0:np.eye(3)}
+        for k in range(1,b.NJ):
+            P=PA[k];tr=b.t0+vai[a]+V([0,dy,0]) if k==1 else b.TR[k];R[k]=Wt[a][k] if k<12 else qmul(R[P],b.R0[k]);Pp[k]=Pp[P]+S[P]@tr;S[k]=S[P]@mat(qmul(qi(R[P]),R[k]))@(np.diag(esc[a]) if k==1 else np.eye(3))
+        return R,Pp,S
+    def baixo(a,dy=0.):R,Pp,S=mundo(a,dy);y=sum(b.Ws[:,k]*((b.Xs-b.bind[k])@S[k][1]+Pp[k][1]) for k in range(b.NJ) if b.Ws[:,k].any());return np.percentile(y,.6)
+    if G.get('chao'):
+        y0=baixo(0)
+        for a in range(N):alvo=y0*(1-min(1,ts[a]/.6)) if cai else y0;pulo=vai[a][1];vai[a][1]=0;vai[a][1]=alvo-baixo(a)+max(pulo,0)
+    q={k:V([qmul(qi(Wt[a][PA[k]] if PA[k]>0 else W0[0]),Wt[a][k]) for a in range(N)]) for k in range(1,12)}
+    if num in SEM_PERNA and not cai:[q.pop(k) for k in(8,9,10,11)]
+    for k,L in q.items():
         for a in range(1,N):
             if L[a]@L[a-1]<0:L[a]*=-1
-        canal(J[k],'rotation',L)
-    canal(J[1],'translation',t0+vai)
-    if 'flecha' in nome:
-        F,C=nome['flecha'],nome['corda'];ex=nl[F]['extras'];d=V(ex['d']);pu=ex['puxa'];fo=ex['folga'];tf,tc=V(nl[F]['translation']),V(nl[C]['translation']);z=ts
-        if num==13:  # corda já puxada: solta, treme e volta a puxar outra flecha
-            sc=np.interp(z,[0,SOLTA,.40,.48,.72,.92,1],[0,0,fo,fo,fo,0,0]);sc=sc+.022*np.sin((z-.40)*70)*np.exp(-(z-.40)*14)*(z>.40);sf=np.interp(z,[0,.29,SOLTA,.50,.505,1],[0,-.012,0,1.7,0,0]);es=np.interp(z,[0,.49,.50,.76,.95,1],[1,1,.001,.001,1,1])
-        else:
-            sc=np.interp(z,[0,.14,p,SOLTA,.40,1],[0,0,-pu,-pu*1.05,0,0]);sc=sc+.022*np.sin((z-.40)*70)*np.exp(-(z-.40)*14)*(z>.40);sf=np.where(z<SOLTA+1e-6,sc,np.interp(z,[SOLTA,.50,.505,1],[-pu,1.7,0,0]));es=np.interp(z,[0,.08,.22,.49,.50,1],[.001,.001,1,1,.001,.001])
-        canal(C,'translation',tc+sc[:,None]*d);canal(F,'translation',tf+sf[:,None]*d);canal(F,'scale',es[:,None]*np.ones((1,3)))
-    if so is not None:return ts*T
-    an['channels']=mant+novo;us=sorted({c['sampler'] for c in an['channels']});an['samplers']=[an['samplers'][k] for k in us]
-    for c in an['channels']:c['sampler']=us.index(c['sampler'])
-    j['buffers'][0]['byteLength']=len(B);Jb=json.dumps(j,separators=(',',':')).encode();Jb+=b' '*(-len(Jb)%4)
+        sai[nl[J[k]]['name']+'.quaternion']=L
+    sai[nl[J[1]]['name']+'.position']=b.t0+vai
+    if 'esc' in G:sai[nl[J[1]]['name']+'.scale']=esc
+    if 'some' in G:
+        for n in b.nome:
+            if n and re.match(r'asa\da$',n):sai[n+'.scale']=curva(G['some'],(1,1,1))
+    z=ts
+    if clipe=='attack' and 'flecha' in b.nome:
+        F,C=b.nome['flecha'],b.nome['corda'];ex=nl[F]['extras'];d=V(ex['d']);pu=ex['puxa'];fo=ex['folga'];tf,tc=V(nl[F]['translation']),V(nl[C]['translation'])
+        if num==13:sc=np.interp(z,[0,SOLTA,.40,.48,.72,.92,1],[0,0,fo,fo,fo,0,0]);sc=sc+.022*np.sin((z-.40)*70)*np.exp(-(z-.40)*14)*(z>.40);sf=np.interp(z,[0,.29,SOLTA,.50,.505,1],[0,-.012,0,1.7,0,0]);es=np.interp(z,[0,.49,.50,.76,.95,1],[1,1,.001,.001,1,1])
+        else:sc=np.interp(z,[0,.14,p,SOLTA,.40,1],[0,0,-pu,-pu*1.05,0,0]);sc=sc+.022*np.sin((z-.40)*70)*np.exp(-(z-.40)*14)*(z>.40);sf=np.where(z<SOLTA+1e-6,sc,np.interp(z,[SOLTA,.50,.505,1],[-pu,1.7,0,0]));es=np.interp(z,[0,.08,.22,.49,.50,1],[.001,.001,1,1,.001,.001])
+        sai['corda.position']=tc+sc[:,None]*d;sai['flecha.position']=tf+sf[:,None]*d;sai['flecha.scale']=es[:,None]*np.ones((1,3))
+    if 'lingua' in b.nome:  # língua: recolhe no preparo, estica no contato
+        L=b.nome['lingua'];ex=nl[L]['extras'];d=V(ex['d']);t0=V(nl[L]['translation']);C=dict(attack=[(0,0),(p,-.13),(i_,ex['l']),(.52,ex['l']*.92),(.72,-.04),(.85,.02),(1,0)],hit=[(0,0),(.25,-.10),(.6,.03),(1,0)],defeat=[(0,0),(.15,-.10),(.6,.05),(1,.10)])[clipe];k=PchipInterpolator(*zip(*C))(z);sai['lingua.position']=t0+k[:,None]*d
+        if clipe=='attack':g=PchipInterpolator(*zip((0,0),(p,-16),(i_,10),(.6,6),(1,0)))(z);sai['lingua.position']+=np.stack([0*g,.0*g,0*g],1)
+    return sai
+def poe_clipe(f,sa,num,clipe):  # grava no próprio modelo (só para conferir)
+    b=Bicho(f);j,B=b.j,b.B;_,T_,ts=CLIPES[clipe];an=next(a for a in j['animations'] if a['name']==clipe);S=gera(b,num,clipe)
+    def poe(x):
+        while len(B)%4:B.append(0)
+        x=x.astype('<f4');j['bufferViews'].append(dict(buffer=0,byteOffset=len(B),byteLength=x.nbytes));B.extend(x.tobytes());j['accessors'].append(dict(bufferView=len(j['bufferViews'])-1,componentType=5126,count=len(x),type={1:'SCALAR',3:'VEC3',4:'VEC4'}[x.shape[1]],**(dict(min=[float(x.min())],max=[float(x.max())]) if x.shape[1]==1 else {})));return len(j['accessors'])-1
+    ti=poe((ts*T_).reshape(-1,1));cam=dict(quaternion='rotation',position='translation',scale='scale');nv={(b.nome[k.split('.')[0]],cam[k.split('.')[1]]):v for k,v in S.items()};an['channels']=[c for c in an['channels'] if(c['target']['node'],c['target']['path']) not in nv]
+    for(no,pa),y in nv.items():an['samplers'].append(dict(input=ti,output=poe(V(y)),interpolation='LINEAR'));an['channels'].append(dict(sampler=len(an['samplers'])-1,target=dict(node=no,path=pa)))
     while len(B)%4:B.append(0)
-    open(f,'wb').write(struct.pack('<III',0x46546c67,2,28+len(Jb)+len(B))+struct.pack('<II',len(Jb),0x4e4f534a)+Jb+struct.pack('<II',len(B),0x4e4942)+bytes(B));print(os.path.basename(f),'golpe',N)
-SEM_PERNA=(26,27,28,29,30,31,37,38,44,45)
-if __name__=='__main__':  # python3 golpes.py --js saida.js 001_m.glb ...  (arquivo que o jogo lê) | python3 golpes.py arquivos.glb (grava dentro do modelo)
-    a=sys.argv[1:];num=lambda f:int(os.environ.get('NUM') or re.match(r'z?(\d+)',os.path.basename(f)).group(1))
-    if a[0]=='--js':
-        so={};t=None
-        for f in a[2:]:
-            if QUEM.get(num(f)):t=faz(f,num(f),so)
-        open(a[1],'w').write('// golpes de cada criatura, gerado por ferramentas/golpes.py (valores x 10000)\nwindow.GOLPES='+json.dumps(dict(t=[round(float(x),4) for x in t],prep=PREP,contato=IMP,c=so),separators=(',',':'))+';\n');print(len(so),'golpes',os.path.getsize(a[1])//1000,'KB')
-    else:
-        for f in a:faz(f,num(f))
+    j['buffers'][0]['byteLength']=len(B);Jb=json.dumps(j,separators=(',',':')).encode();Jb+=b' '*(-len(Jb)%4);open(sa,'wb').write(struct.pack('<III',0x46546c67,2,28+len(Jb)+len(B))+struct.pack('<II',len(Jb),0x4e4f534a)+Jb+struct.pack('<II',len(B),0x4e4942)+bytes(B))
+if __name__=='__main__':
+    a=sys.argv[1:];num=lambda f:int(re.match(r'z?(\d+)',os.path.basename(f)).group(1))
+    if a[0]=='--prova':
+        for f in a[3:]:
+            if CLIPES[a[1]][0].get(num(f)):poe_clipe(f,a[2]+'/'+os.path.basename(f),num(f),a[1])
+    elif a[0]=='--js':
+        so=dict(prep=PREP,contato=IMP)
+        for c,(QM,T_,ts) in CLIPES.items():
+            so[c]=dict(t=[round(float(x*T_),4) for x in ts],c={})
+            for f in a[2:]:
+                if QM.get(num(f)):so[c]['c'][num(f)]={k:[round(float(x)*1e4) for x in V(v).reshape(-1)] for k,v in gera(Bicho(f),num(f),c).items()}
+        open(a[1],'w').write('// golpe, dano e derrota de cada criatura, gerado por ferramentas/golpes.py (valores x 10000)\nwindow.GOLPES='+json.dumps(so,separators=(',',':'))+';\n');print({c:len(so[c]['c']) for c in CLIPES},os.path.getsize(a[1])//1000,'KB')

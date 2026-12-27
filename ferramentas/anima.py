@@ -12,7 +12,7 @@ if ESP in MED:POSE=PZ3()
 elif MOR:POSE={1:qe('x',7.),2:qe('x',-8.),4:qm(qe('z',-14.),qe('x',-8.)),6:qm(qe('z',14.),qe('x',-8.)),5:qe('x',-16.),7:qe('x',-16.)}
 NOS=[dict(n) for n in j['nodes']];JI=list(j['skins'][0]['joints']);pv={}
 for nome,pai,piv,tipo,dd in NOVOS:
-    k=len(JI);pp=V([0,.42,0]) if pai==1 else pv[pai] if pai>14 else V(JW[pai]);pv[k]=V(piv,float);NOS.append(dict(name=nome,translation=[float(x) for x in pv[k]-pp]));no=len(NOS)-1;tipo=='flecha' and NOS[no].update(extras=dd,**({} if ESP=='zefirin' else dict(scale=[.001]*3)));JI.append(no);p_=JI[pai];NOS[p_]=dict(NOS[p_]);NOS[p_]['children']=list(NOS[p_].get('children',[]))+[no]
+    k=len(JI);pp=V([0,.42,0]) if pai==1 else pv[pai] if pai>14 else V(JW[pai]);pv[k]=V(piv,float);NOS.append(dict(name=nome,translation=[float(x) for x in pv[k]-pp]));no=len(NOS)-1;tipo in('flecha','lingua') and NOS[no].update(extras=dd,**({} if ESP!='aerolin' else dict(scale=[.001]*3)));JI.append(no);p_=JI[pai];NOS[p_]=dict(NOS[p_]);NOS[p_]['children']=list(NOS[p_].get('children',[]))+[no]
 if CER or MOR:
     PAI_=[0,0,1,2,1,4,1,6,1,8,1,10,1,12,13]
     if CER:
@@ -27,7 +27,7 @@ def ossos():
     return [{**j['skins'][0],'joints':JI,'inverseBindMatrices':pa(b.astype('<f4'),5126,'MAT4',alvo=None)}]
 def mov(cl,tipo,dd,t,T):
     f=2*np.pi*t/T;env=np.sin(np.pi*np.clip(t/T,0,1))
-    if tipo in('flecha','corda'):return np.tile([0,0,0,1.],(len(t),1))
+    if tipo in('flecha','corda','lingua'):return np.tile([0,0,0,1.],(len(t),1))
     if tipo=='rabo':
         k,b=dd;fase=k*.9+b*1.1;am={'idle':1,'walk':1.5,'attack':1.2,'hit':.8,'defeat':.0}[cl];x=(4.+3*b)*am*np.sin(f+fase);z=(3.5+3*b)*am*np.sin(f+fase*1.7+.6)
         if cl=='attack':x=x+16*env*(1+b*.5)

@@ -16,10 +16,12 @@ if RAN and not VLD:
     # língua com ponta de dente
     WL_=lambda X:np.tile(.38*np.eye(NJ)[3]+.62*np.eye(NJ)[2],(len(X),1))
     LG=[V(q) for q in((0,.404,.180),(.004,.396,.300),(.012,.392,.370),(.010,.372,.440),(-.010,.335,.500),(-.030,.300,.540))]
-    MD.add(*tubo(LG,lambda u:.031*(1-.45*u)+.004*np.sin(u*14),lambda u,v,X:np.clip(pal(('b8304a','ee6a86','ffa8b4'),.25+.45*ruido(X,60.)+.3*np.abs(np.sin(v*2*np.pi)))*(1-.35*ss(.08,.0,np.abs(np.mod(v,1)-.25)))[:,None]*(.88+.2*ruido(X,190.))[:,None],0,1),WL_,30,21,.52))
+    NOVOS.append(('lingua',2,LG[-1],'lingua',dict(d=[float(x) for x in nz(V([-.06,.02,1.]))],l=.50)));LN_=lambda X:np.tile(np.eye(NJ)[NJ-1],(len(X),1))  # osso da ponta: puxa a língua inteira
+    WL9=lambda X:(lambda t:WL_(X)*(1-t)[:,None]+LN_(X)*t[:,None])(np.clip((X[:,2]-LG[0][2])/(LG[-1][2]-.03-LG[0][2]),0,1))
+    MD.add(*tubo(LG,lambda u:.031*(1-.45*u)+.004*np.sin(u*14),lambda u,v,X:np.clip(pal(('b8304a','ee6a86','ffa8b4'),.25+.45*ruido(X,60.)+.3*np.abs(np.sin(v*2*np.pi)))*(1-.35*ss(.08,.0,np.abs(np.mod(v,1)-.25)))[:,None]*(.88+.2*ruido(X,190.))[:,None],0,1),WL9,46,21,.52))
     d_=nz(V([-.12,-.22,1.]));p0=LG[-1]-d_*.035
-    MD.add(*tubo([p0,p0+d_*.030,p0+d_*.085+V([0,.006,0]),p0+d_*.150+V([0,.004,0]),p0+d_*.225+V([0,-.012,0])],lambda u:np.interp(u,[0,.10,.30,.62,1],[.006,.030,.036,.023,.0008]),lambda u,v,X:np.clip(pal(('8a6a3c','dcc090','fff6dc'),.30+.65*u+.25*(ruido(X,50.)-.5))*(1-.30*ss(.10,.02,np.abs(np.mod(v*9,1)-.5)))[:,None]*(.86+.22*ruido(X,160.))[:,None],0,1),WL_,26,21,.62))
-    for s_ in(-1,1):b=p0+d_*.045+V([s_*.020,.004,0]);MD.add(*tubo([b,b+V([s_*.022,.010,.0])-d_*.010,b+V([s_*.034,.022,0])-d_*.034],con(.0125),gr('dcc090','fff6dc'),WL_,9,9))
+    MD.add(*tubo([p0,p0+d_*.030,p0+d_*.085+V([0,.006,0]),p0+d_*.150+V([0,.004,0]),p0+d_*.225+V([0,-.012,0])],lambda u:np.interp(u,[0,.10,.30,.62,1],[.006,.030,.036,.023,.0008]),lambda u,v,X:np.clip(pal(('8a6a3c','dcc090','fff6dc'),.30+.65*u+.25*(ruido(X,50.)-.5))*(1-.30*ss(.10,.02,np.abs(np.mod(v*9,1)-.5)))[:,None]*(.86+.22*ruido(X,160.))[:,None],0,1),LN_,26,21,.62))
+    for s_ in(-1,1):b=p0+d_*.045+V([s_*.020,.004,0]);MD.add(*tubo([b,b+V([s_*.022,.010,.0])-d_*.010,b+V([s_*.034,.022,0])-d_*.034],con(.0125),gr('dcc090','fff6dc'),LN_,9,9))
     # chapéu de folha
     HL=V((0,.598,.046))
     def folhao(u,v):
