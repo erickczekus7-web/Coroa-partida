@@ -1,10 +1,10 @@
 # Cenário 3D da vila a partir da grade do jogo (grade.json).  uso: python3 vila.py saida.glb [rapido]
 import numpy as np,json,struct,sys,cv2,ctypes,time
 from numba import njit,prange
-OUT=sys.argv[1];RAP='rapido' in sys.argv;REG=next((r_ for r_ in('pantano','serra') if r_ in sys.argv),'vale');V=np.array;rng=np.random.default_rng(7);f4='f4';T0=time.time()
+OUT=sys.argv[1];RAP='rapido' in sys.argv;REG=next((r_ for r_ in('pantano','serra','ermos') if r_ in sys.argv),'vale');V=np.array;rng=np.random.default_rng(7);f4='f4';T0=time.time()
 s_=open('/home/claude/gera/arena.py').read();exec(s_[s_.index("hx=lambda"):s_.index("B=[dict(")].replace("nz=lambda v:v/","nz=lambda v:v/"))
 D=json.load(open('/home/claude/gera/grade.json'));M=V(D['M']);GH,GW=M.shape;SOL=nz(V([-1.5,3.,2.1]))
-X0,X1,Z0,Z1=dict(vale=(-10.,42.,15.,54.),pantano=(19.,70.,15.,54.),serra=(-10.,42.,-9.,30.))[REG]
+X0,X1,Z0,Z1=dict(vale=(-10.,42.,15.,54.),pantano=(19.,70.,15.,54.),serra=(-10.,42.,-9.,30.),ermos=(18.,70.,-9.,30.))[REG]
 rio=lambda z:26.5+2*np.sin(z/5.)
 def dist_rio(x,z):return np.minimum(dist_so_rio(x,z),(.5-le(LAGO,np.asarray(x,float),np.asarray(z,float)))*4)
 def dist_so_rio(x,z):return np.abs(x-rio(z)+.18*(n2(x,z,1.1,3.)-.5)*2)/1.18
@@ -24,7 +24,7 @@ def le(A,x,z):
 FL=cv2.GaussianBlur(((mgx>-.6)&(mgz<GH-1.4)&(mgx<GW-.8)&(mgz>.4)).astype('f4'),(0,0),1.0*R)
 def alt(x,z):
     x=np.asarray(x,float);z=np.asarray(z,float);f=le(FL,np.clip(x,X0,X1),np.clip(z,Z0,Z1));h=(1-f)*(.25+1.3*n2(x,z,.22,3.))
-    if REG=='serra':k_=np.clip(np.maximum(-z,-x*.9)/7,0,1);h=h+(1-f)*k_*(1.2+5.2*(1-np.abs(n2(x,z,.30,41.)*2-1))**1.5+.9*n2(x,z,1.1,42.))
+    if REG in('serra','ermos'):k_=np.clip(np.maximum(-z,-x*.9 if REG=='serra' else (x-59.5)*.9)/7,0,1);h=h+(1-f)*k_*(1.2+5.2*(1-np.abs(n2(x,z,.30,41.)*2-1))**1.5+.9*n2(x,z,1.1,42.))
     d=dist_rio(x,z);return h*ss(1.0,2.6,d)-.42*ss(1.28,.72,d)
 al=lambda x,z:float(alt(V([x]),V([z]))[0])
 # ---- peças ----
