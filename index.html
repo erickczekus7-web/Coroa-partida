@@ -88,7 +88,7 @@ button{transition:transform .12s,filter .12s}button:active{transform:scale(.93);
 <h1>A Coroa Partida</h1><div id="h"></div><canvas id="c" role="img" aria-label="Mapa e batalha de A Coroa Partida" width="1536" height="864"></canvas><div id="p" aria-live="polite"></div>
 <div id="d" aria-label="Joystick"><div id="n"></div></div><center>Empurre até a borda para correr.</center>
 <div id="m"><button aria-label="Menu" onclick="principal()">☰</button></div>
-</main><script src="lib/three.min.js"></script><script src="lib/GLTFLoader.js"></script><script src="lib/meshopt_decoder.js"></script><script>
+</main><script src="lib/three.min.js"></script><script src="lib/GLTFLoader.js"></script><script src="lib/meshopt_decoder.js"></script><script src="lib/golpes.js"></script><script>
 // Modelos 3D em arquivos separados, baixados só quando aparecem. Sem modelo, sem WebGL, ainda carregando ou com erro: sprite 2D.
 // Cada modelo é lido uma vez: cópias compartilham geometria, material e textura. Todas as criaturas saem numa única imagem por quadro.
 // chamas: material próprio, sempre aceso, com tremulação feita na placa de vídeo
@@ -110,11 +110,13 @@ const cache=document.createElement('canvas');let larg=0,alt=0,passo_=0,chave='',
 function baixar(url){let b=bytes.get(url);if(b)return b;const t=performance.now();
 b=SITE.pega(url)
 .then(d=>{cargas.push({url,kb:d.byteLength/1024|0,ms:performance.now()-t|0});return d});bytes.set(url,b);return b}
+// golpe próprio de cada criatura (lib/golpes.js): troca as faixas do clipe "attack" pelos movimentos dela
+window.GOLPEIA3=(g,id)=>{const G=window.GOLPES,c=G&&G.c[id],a=c&&g.animations.find(x=>x.name=='attack');if(!a)return;const nv=Object.keys(c).filter(k=>g.scene.getObjectByName(k.split('.')[0])).map(k=>new THREE[k.endsWith('quaternion')?'QuaternionKeyframeTrack':'VectorKeyframeTrack'](k,G.t,c[k].map(x=>x/1e4)));const tem=new Set(nv.map(x=>x.name));a.tracks=a.tracks.filter(x=>!tem.has(x.name)).concat(nv);a.resetDuration()};
 function recurso(id){const n=NIVEIS[M.nivel],url='modelos/criaturas/'+String(id).padStart(3,'0')+(COM_LEVE[id]?['_b','_l','_m'][M.nivel]:M.nivel<2?'_l':'')+'.glb';const ck=url+(n.simples?'#':'');let r=recs.get(ck);if(r){recs.delete(ck);recs.set(ck,r);return r}
 r={id,url,ck,usos:0,livres:[]};recs.set(ck,r);
 r.p=baixar(url).then(bin=>new Promise((ok,no)=>{const cib=window.createImageBitmap,t0=performance.now();window.createImageBitmap=undefined;
 leitor().parse(bin.slice(0),'',g=>{FOGO(g.scene);n.simples||LUZ(g.scene);if(n.simples)g.scene.traverse(m=>{if(m.isMesh&&!m.material.isMeshBasicMaterial){const a=m.material;m.material=new T.MeshLambertMaterial({color:a.color,map:a.map,vertexColors:a.vertexColors,emissive:a.emissive,emissiveMap:a.emissiveMap,side:a.side,skinning:true});a.dispose()}});
-const c=cargas.find(c=>c.url==url);if(c&&c.preparo==null)c.preparo=performance.now()-t0|0;r.g=g;pelagem(g.scene);ok(g)},no);window.createImageBitmap=cib}));return r}
+const c=cargas.find(c=>c.url==url);if(c&&c.preparo==null)c.preparo=performance.now()-t0|0;GOLPEIA3(g,id);r.g=g;pelagem(g.scene);ok(g)},no);window.createImageBitmap=cib}));return r}
 // cópia leve de uma criatura: ossos próprios (um esqueleto só), resto compartilhado
 // todos com o mesmo número de ossos: assim as criaturas dividem os mesmos efeitos, sem compilar nada no meio da luta
 const OSSOS=36,VAGO=new T.Bone,IDENT=new T.Matrix4;function iguala(k){const b=k.bones.slice(),v=k.boneInverses.slice();while(b.length<OSSOS){b.push(VAGO);v.push(IDENT)}return new T.Skeleton(b,v)}
@@ -134,7 +136,9 @@ function anima(q,o,agora){const mov=Math.hypot(o.x-q.x,o.y-q.y)>.5,bateu=o.ouch>
 let n=o.m.hp<=0?'defeat':o.ouch>0?'hit':o.anim>0?'attack':mov?'walk':'idle';
 // golpe e dano terminam o movimento antes de voltar ao repouso
 const at=q.n&&q.a[q.n];if((n=='walk'||n=='idle')&&(q.n=='attack'||q.n=='hit')&&at.time<at.getClip().duration-.02)n=q.n;
-if(n!=q.n){const x=q.a[n].reset();x.fadeIn(q.n?.1:0).play();q.n&&q.a[q.n].fadeOut(.1);q.n=n}else if(n=='hit'&&bateu||n=='attack'&&atacou)q.a[n].reset().play()}
+if(n!=q.n){const x=q.a[n].reset();x.fadeIn(q.n?.1:0).play();q.n&&q.a[q.n].fadeOut(.1);q.n=n}else if(n=='hit'&&bateu||n=='attack'&&atacou)q.a[n].reset().play();
+// o preparo do golpe dura o tempo do aviso: lento no inimigo, rápido no jogador; o contato cai junto com o dano
+if(n=='attack'&&window.GOLPES&&o.prep){const x=q.a[n],G=GOLPES;x.timeScale=x.time<G.prep?Math.min(2,G.prep/Math.max(.05,o.prep-(G.contato-G.prep))):1}}
 // lista de [objeto,lado] -> lista de recortes {c,x,y,w} (ou null = usar sprite)
 function quadro(lista){for(const q of inst.values())if(q.giro&&q.giro.parent!==cena){q.giro.visible=false;cena.add(q.giro)}const agora=performance.now(),n=NIVEIS[M.nivel];
 const qs=lista.map(it=>{if(!it)return null;const[o,lado]=it,id=o.m.i;if(!ESC[id])return null;const k=id+'_'+lado;let q=inst.get(k);if(!q)q=cria(k,id);else{q.uso=agora;inst.delete(k);inst.set(k,q)}if(!q.a)return null;anima(q,o,agora);return{q,o,k}});
@@ -624,7 +628,7 @@ if(ef=='p'&&tipo(y)!=8&&Math.random()<.3){d.stun=.8;txt(d,'atordoado!','#7fd8ff'
 if(ef=='f'){d.fraco=6;txt(d,'enfraquecido','#c9f')}}
 function golpeia(o,d,mv,ma){let[n,sp,pow,ef,sig]=mv,t=tipo(o.m),s=sig?1.6:1,w=ef=='v'?.1:o.foe?.6:.1,dx=d.x-o.x,dy=d.y-o.y,L=Math.hypot(dx,dy)||1;
 if(ma){o.dx=ma.x;o.dy=ma.y}else if(o.foe||L<330){o.dx=dx/L;o.dy=dy/L}
-let z={o,mv,delay:w,life:.15,r:(n=='Investida'?42:36+pow*14)*s,x:o.x+o.dx*52,y:o.y+o.dy*52,vx:0,vy:0,hit:0,mult:1,c:sp?COR[t]:'#fff'};o.lock=w+(o.foe?.35:.2);o.anim=.35;if(sig)escuro=.7;o.armor=0;
+let z={o,mv,delay:w,life:.15,r:(n=='Investida'?42:36+pow*14)*s,x:o.x+o.dx*52,y:o.y+o.dy*52,vx:0,vy:0,hit:0,mult:1,c:sp?COR[t]:'#fff'};o.lock=w+(o.foe?.35:.2);o.anim=.35;o.prep=w;if(sig)escuro=.7;o.armor=0;
 const proj=(v,r,life)=>Object.assign(z,{x:o.x+o.dx*30,y:o.y+o.dy*30,vx:o.dx*v,vy:o.dy*v,r:r*s,life});
 const alvoP=(delay,r)=>Object.assign(z,{x:ma?o.x+ma.x*ma.d:d.x,y:ma?o.y+ma.y*ma.d:d.y,r:r*s,delay:Math.max(delay,w)});
 if(sp){if(t==0)proj(520,26,1.4);if(t==1){proj(300,52,.6);z.push=70}if(t==2){alvoP(.4,60);z.root=1}if(t==3){proj(600,32,1.3);z.push=110;z.pierce=1}if(t==4)alvoP(.6,58);
@@ -823,7 +827,7 @@ for(const[n,t]of Object.entries(NOMES_A))bot(t,()=>toca(n),lado);lado.append(doc
 bot('⟲ Girar',()=>v.giro-=.6,lado);bot('Girar ⟳',()=>v.giro+=.6,lado);const alterna=(k,a,b)=>{const x=bot(a,()=>{v[k]=!v[k];x.textContent=v[k]?b:a},lado)};alterna('lento','Câmera lenta','Velocidade normal');alterna('rosto','Ver o rosto','Ver o corpo');alterna('pequeno','Tamanho da batalha','Tamanho grande');
 lado.append(document.createElement('br'));bot('Ver queda na arena',()=>{fechaVer();batalha(5,0);const t0=performance.now();(function q(){if(!fight||performance.now()-t0>20000)return;if(!M3D.pronto(0,1))return setTimeout(q,200);setTimeout(()=>{if(fight)fight.e.hp=0},2000)})()},lado);for(const i of VER3){const b=bot(NOMES[i],()=>ver(i),lado);if(i==ver3)b.style.background='#8c1c3c'}lado.append(document.createElement('br'));bot('Voltar',()=>{fechaVer();menu()},lado);
 let xa=null;palco.onpointerdown=e=>{xa=e.clientX};palco.onpointermove=e=>{if(xa!=null){v.giro+=(e.clientX-xa)*.012;xa=e.clientX}};palco.onpointerup=palco.onpointercancel=()=>xa=null;
-nome.textContent=`Carregando ${NOMES[ver3]}…`;SITE.pega(`modelos/criaturas/${String(ver3).padStart(3,'0')}.glb`).catch(()=>{nome.textContent='Não foi possível baixar o modelo.'}).then(dados=>{if(v.fim||!dados)return;const cib=window.createImageBitmap;window.createImageBitmap=undefined;const lt=new T.GLTFLoader();lt.setMeshoptDecoder(MeshoptDecoder);lt.parse(dados,'',g=>{if(v.fim)return;FOGO(g.scene);LUZ(g.scene);base.add(g.scene);g.scene.scale.setScalar(M3D.escr[ver3]);g.scene.traverse(n=>{n.frustumCulled=false;if(n.name=='cabeca')cabeca=n});mx=new T.AnimationMixer(g.scene);for(const c of g.animations){const a=acoes[c.name]=mx.clipAction(c);if(c.name!='idle'&&c.name!='walk'){a.setLoop(T.LoopOnce);a.clampWhenFinished=true}}toca(v.clipe);v.estado=()=>[v.clipe,+atual.time.toFixed(2),atual.getEffectiveWeight()]});window.createImageBitmap=cib});
+nome.textContent=`Carregando ${NOMES[ver3]}…`;SITE.pega(`modelos/criaturas/${String(ver3).padStart(3,'0')}.glb`).catch(()=>{nome.textContent='Não foi possível baixar o modelo.'}).then(dados=>{if(v.fim||!dados)return;const cib=window.createImageBitmap;window.createImageBitmap=undefined;const lt=new T.GLTFLoader();lt.setMeshoptDecoder(MeshoptDecoder);lt.parse(dados,'',g=>{if(v.fim)return;GOLPEIA3(g,ver3);FOGO(g.scene);LUZ(g.scene);base.add(g.scene);g.scene.scale.setScalar(M3D.escr[ver3]);g.scene.traverse(n=>{n.frustumCulled=false;if(n.name=='cabeca')cabeca=n});mx=new T.AnimationMixer(g.scene);for(const c of g.animations){const a=acoes[c.name]=mx.clipAction(c);if(c.name!='idle'&&c.name!='walk'){a.setLoop(T.LoopOnce);a.clampWhenFinished=true}}toca(v.clipe);v.estado=()=>[v.clipe,+atual.time.toFixed(2),atual.getEffectiveWeight()]});window.createImageBitmap=cib});
 let ant=performance.now(),lado_=0;const alvo=new T.Vector3();(function q(t){if(v.fim)return;requestAnimationFrame(q);t=t||ant;const dt=Math.max(0,Math.min(.05,(t-ant)/1000))*(v.lento?.3:1);ant=t;
 const m=medida();if(m!=lado_&&m>0){lado_=m;R.setSize(m,m)}if(mx){mx.update(dt);nome.textContent=NOMES_A[v.clipe];if(v.clipe!='idle'&&v.clipe!='walk'&&!atual.isRunning()&&(espera+=dt)>(v.clipe=='defeat'?1.6:.7))toca(v.clipe)}
 base.rotation.y=v.giro;if(v.rosto&&cabeca){base.updateMatrixWorld(true);alvo.set(0,ROSTO3[ver3]||.1,.13);cabeca.localToWorld(alvo);C.position.set(alvo.x,alvo.y+.1,alvo.z+1.3)}else{alvo.set(0,.56,0);C.position.set(0,1,3.5)}C.lookAt(alvo);R.render(S3,C)})()}

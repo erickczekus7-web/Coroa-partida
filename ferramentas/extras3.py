@@ -95,14 +95,17 @@ def chapeu(y0,R_,cs_,az=0.,ax=15.,npt=34,ach=1.,ponta_=1.,desl=(0,0),fr_=None): 
     MB.add(*grade(lm,7,151 if DET>.5 else 121,2,fech=False))
 def arco(sx,ang0,esc,cs_g,brilho_,puxa=None,dfl=None):
     b=BR_[sx][1];m0=esp(MAO,sx);d=nz(m0-JW[b]) if dfl is None else dfl;up=ang0;up=nz(V(up,float)-d*(V(up,float)@d));h=m0+d*.032*gb
+    puxa=puxa or .215*esc;ic=NJ-1;fl_=NJ-2;NO_=h-d*(puxa if brilho_ else .040*esc)
+    ex_=dict(d=[float(x) for x in d],puxa=float(.20*esc),folga=float(puxa-.040*esc));NOVOS.append(('flecha',b,NO_,'flecha',ex_));NOVOS.append(('corda',b,NO_,'corda',0))
     for s_ in(1,-1):
+        def WC(X,s_=s_):c=np.clip((X-NO_)@(up*s_)/(.40*esc),0,1);W=np.zeros((len(X),NJ));W[:,b]=c;W[:,ic]=1-c;return W
         P_=[h,h+up*s_*.10*esc+d*.030*esc,h+up*s_*.22*esc+d*.022*esc,h+up*s_*.33*esc-d*.045*esc,h+up*s_*.40*esc-d*.030*esc,h+up*s_*.43*esc+d*.010*esc];MD.add(*tubo(P_,lambda u:(.0150-.0095*u)*esc*(1+.16*np.sin(u*34)),lambda u,v,X:pal(cs_g,ruido(X*1.,60.)),b,30,11))
         lat=np.cross(d,up);MD.add(*tubo([P_[1]+lat*.016*esc*np.cos(k)+(d*np.sin(k))*.016*esc+up*s_*(k*.011)*esc for k in np.linspace(0,11,14)],lambda u:.0042*esc+0*u,lambda u,v,X:pal(cs_g,ruido(X,40.)),b,40,7))
         joia(P_[2]+d*.012*esc,d,.013*esc,b)
-        FG.add(*tubo([P_[4],P_[4]*.5+h*.5-d*.034*esc,h-d*.040*esc],lambda u:.0028*esc+0*u,lambda u,v,X:pal(('9a5cf8','e0c0ff'),u),b,8,7)) if not brilho_ else FG.add(*tubo([P_[4],P_[4]*.5+(h-d*(puxa or .215*esc))*.5,h-d*(puxa or .215*esc)],lambda u:.0030*esc+0*u,lambda u,v,X:pal(('9a5cf8','e0c0ff'),u),b,8,7))
-    if brilho_:
-        a,z_=h-d*(puxa or .215*esc),h+d*.155*esc;FG.add(*tubo([a,a*.5+z_*.5,z_],lambda u:.0048*esc+0*u,lambda u,v,X:pal(('8a48f0','f0e0ff'),u),b,10,7))
-        for g in range(4):o=up*np.cos(g*np.pi/2)+np.cross(d,up)*np.sin(g*np.pi/2);FG.add(*tubo([z_+d*.060*esc,z_+o*.030*esc,z_-d*.020*esc+o*.042*esc],lambda u:.0105*esc*np.sin(np.pi*np.clip(.12+.8*u,0,1))+.0004,lambda u,v,X:pal(('e8d0ff','8a40f0'),u),b,10,7))
+        FG.add(*tubo([P_[4],P_[4]*.5+NO_*.5,NO_],lambda u:.0029*esc+0*u,lambda u,v,X:pal(('9a5cf8','e0c0ff'),u),WC,8,7))
+    if 1:
+        a=NO_;z_=a+d*(puxa+.155*esc);FG.add(*tubo([a,a*.5+z_*.5,z_],lambda u:.0048*esc+0*u,lambda u,v,X:pal(('8a48f0','f0e0ff'),u),fl_,10,7))
+        for g in range(4):o=up*np.cos(g*np.pi/2)+np.cross(d,up)*np.sin(g*np.pi/2);FG.add(*tubo([z_+d*.060*esc,z_+o*.030*esc,z_-d*.020*esc+o*.042*esc],lambda u:.0105*esc*np.sin(np.pi*np.clip(.12+.8*u,0,1))+.0004,lambda u,v,X:pal(('e8d0ff','8a40f0'),u),fl_,10,7))
 PZN={}
 ROXO=('3c1a6a','5a2a98','7a48b8')
 if ESP=='zorbin':
