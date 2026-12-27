@@ -1,10 +1,10 @@
 # Cenário 3D da vila a partir da grade do jogo (grade.json).  uso: python3 vila.py saida.glb [rapido]
 import numpy as np,json,struct,sys,cv2,ctypes,time
 from numba import njit,prange
-OUT=sys.argv[1];RAP='rapido' in sys.argv;V=np.array;rng=np.random.default_rng(7);f4='f4';T0=time.time()
+OUT=sys.argv[1];RAP='rapido' in sys.argv;REG='pantano' if 'pantano' in sys.argv else 'vale';V=np.array;rng=np.random.default_rng(7);f4='f4';T0=time.time()
 s_=open('/home/claude/gera/arena.py').read();exec(s_[s_.index("hx=lambda"):s_.index("B=[dict(")].replace("nz=lambda v:v/","nz=lambda v:v/"))
 D=json.load(open('/home/claude/gera/grade.json'));M=V(D['M']);GH,GW=M.shape;SOL=nz(V([-1.5,3.,2.1]))
-X0,X1,Z0,Z1=-10.,42.,15.,54.
+X0,X1,Z0,Z1=dict(vale=(-10.,42.,15.,54.),pantano=(19.,70.,15.,54.))[REG]
 rio=lambda z:26.5+2*np.sin(z/5.)
 def dist_rio(x,z):return np.minimum(dist_so_rio(x,z),(.5-le(LAGO,np.asarray(x,float),np.asarray(z,float)))*4)
 def dist_so_rio(x,z):return np.abs(x-rio(z)+.18*(n2(x,z,1.1,3.)-.5)*2)/1.18
@@ -12,7 +12,7 @@ def dist_so_rio(x,z):return np.abs(x-rio(z)+.18*(n2(x,z,1.1,3.)-.5)*2)/1.18
 R=24;NXm,NZm=int((X1-X0)*R),int((Z1-Z0)*R);mgx,mgz=np.meshgrid(X0+(np.arange(NXm)+.5)/R,Z0+(np.arange(NZm)+.5)/R)
 def mascara(teste,bl=.16,wob=.30):
     wx=mgx+wob*(n2(mgx,mgz,1.3,5.)-.5)*2;wz=mgz+wob*(n2(mgx,mgz,1.3,17.)-.5)*2;ix=np.clip(np.round(wx),0,GW-1).astype(int);iz=np.clip(np.round(wz),0,GH-1).astype(int);dn=(mgx>-.5)&(mgz<GH-.5)
-    return cv2.GaussianBlur((teste(ix,iz)&dn).astype('f4'),(0,0),bl*R)
+    return cv2.GaussianBlur((teste(ix,iz)&dn&(mgx<GW-.5)).astype('f4'),(0,0),bl*R)
 via=lambda ix,iz:(M[iz,ix]==4)|(M[iz,ix]==6)
 LAGO=mascara(lambda ix,iz:(M[iz,ix]==3)&(np.abs(ix-rio(iz))>1.9),.30,.45);CAM=mascara(via);MATO=mascara(lambda ix,iz:M[iz,ix]==1,.22,.35);PED=mascara(lambda ix,iz:via(ix,iz)&(ix<=19)&(iz>=37)&(iz<=45),.12,.18);PED=PED*ss(20.6,19.2,mgx+.8*(n2(mgx,mgz,.9,30.)-.5))
 QUI=mascara(lambda ix,iz:(ix>=1)&(ix<=20)&(iz>=34)&(iz<=46),.5)  # dentro da vila
@@ -21,13 +21,13 @@ def le(A,x,z):
     if l:u=np.zeros((l,8192),'f4');v=u.copy();u.ravel()[:n]=(x-X0)*R-.5;v.ravel()[:n]=(z-Z0)*R-.5
     else:u=((x-X0)*R-.5).astype('f4');v=((z-Z0)*R-.5).astype('f4')
     r=cv2.remap(A.astype('f4'),u,v,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);return r.ravel()[:n] if l else r
-FL=cv2.GaussianBlur(((mgx>-.6)&(mgz<GH-1.4)).astype('f4'),(0,0),1.0*R)
+FL=cv2.GaussianBlur(((mgx>-.6)&(mgz<GH-1.4)&(mgx<GW-.8)).astype('f4'),(0,0),1.0*R)
 def alt(x,z):
     x=np.asarray(x,float);z=np.asarray(z,float);f=le(FL,np.clip(x,X0,X1),np.clip(z,Z0,Z1));h=(1-f)*(.25+1.3*n2(x,z,.22,3.))
     d=dist_rio(x,z);return h*ss(1.0,2.6,d)-.42*ss(1.28,.72,d)
 al=lambda x,z:float(alt(V([x]),V([z]))[0])
 # ---- peças ----
-PT={k:[] for k in('solido','folha','folha2','capim','luz','vela','bauF','bauA')};TF=[(np.eye(3),np.zeros(3))]
+PT={k:[] for k in('brilha','solido','folha','folha2','capim','luz','vela','bauF','bauA')};TF=[(np.eye(3),np.zeros(3))]
 class em:
     def __init__(s,x,y,z,g=0):c,q=np.cos(g),np.sin(g);s.m=(V([[c,0,q],[0,1,0],[-q,0,c]]),V([x,y,z],float))
     def __enter__(s):A,b=TF[-1];TF.append((A@s.m[0],A@s.m[1]+b))
@@ -73,7 +73,7 @@ def tubo(pts,rs,cor,nv=9,k='solido',can=WOOD,var=.1,liso=False,cores=None,tampa=
     if tampa:o=len(P);c=pts[-1];q=P[-m:];add(np.vstack([q,c]),np.tile(t[-1],(m+1,1)),C[-1],[(x,x+1,m) if np.cross(q[1]-q[0],c-q[0])@t[-1]>0 else (x+1,x,m) for x in range(nv)],k,None,can)
 s2=s_[s_.index("def ico(n)"):s_.index("def pedra")];exec(s2)
 def bola(c,r,cor,n=2,can=ROUGH,k='solido',amassa=0.):
-    v,f=(IV3,IF3) if n==3 else (IV2,IF2) if n==2 else ico(1);r=V(r,float)*np.ones(3);q=v*(1+amassa*(fb(v+rng.random(3)*9,2.,1.,2)-.5))[:,None] if amassa else v;add(V(c,float)+q*r,nz(v/r),np.clip(cv_(cor)*(.9+.2*v[:,1:2]*.5),0,1),f,k,v[:,:2]*.5,can)
+    v,f=(IV3,IF3) if n==3 else (IV2,IF2) if n==2 else ico(n);r=V(r,float)*np.ones(3);q=v*(1+amassa*(fb(v+rng.random(3)*9,2.,1.,2)-.5))[:,None] if amassa else v;add(V(c,float)+q*r,nz(v/r),np.clip(cv_(cor)*(.9+.2*v[:,1:2]*.5),0,1),f,k,v[:,:2]*.5,can)
 def pedra(x,z,r,esc=(1,.75,1),cor='a39c8a',cor2='6e685c',musgo=True,y=None,can=ROUGH):
     I,F=(IV3,IF3) if r>.42 else (IV2,IF2);q=I.copy();o=rng.random(3)*50
     for _ in range(9):n=nz(rng.normal(size=3));d=rng.uniform(.62,.9);h=q@n;q-=np.maximum(h-d,0)[:,None]*n
@@ -301,5 +301,6 @@ def casa(cx,zf,w,d,h1,h2,inc,telha,parede_c='ecd9ae',gab=False,ven='3f7a8c',tipo
         if 'cham' in J_:x,z=J_['cham'];chamine(x,z,ht*.6,yr+.32);CHAM.append((cx+x,yr+.55,zf+z))
         return yr
 print('pronto para montar',round(time.time()-T0,1),flush=True)
-exec(open('vila_lugares.py').read())
+sl_=open('vila_lugares.py').read();exec(sl_ if REG=='vale' else sl_[:sl_.index('# ---- mata, moitas')]+sl_[sl_.index('# baús (nós'):])
+if REG!='vale':[PT[k].clear() for k in('brilha','solido','folha','folha2','capim','luz')];CHAM.clear();LUZES.clear();PONTE.clear();CLAR=[];VELAS=[];exec(open(REG+'_lugares.py').read())
 exec(open('vila_grava.py').read())

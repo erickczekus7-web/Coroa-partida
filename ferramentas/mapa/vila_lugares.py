@@ -342,4 +342,4 @@ def bau(k,aberto):
         TF.pop()
     for x in(-.18,.18):viga((x,0,.185),(x,.32,.185),.045,.02,'d8a83c',(0,0,1),can=ROUGH,seg=1,k=k)
     caixa((0,.27,.195),(.05,.055,.015),'f0c450',can=ROUGH,seg=1,k=k);TF.pop()
-bau('bauF',False);bau('bauA',True)
+bau('bauF',False);bau('bauA',True);CLAR=[];VELAS=[(20,2.22,42.90)]
