@@ -10,11 +10,15 @@ def pesos(p):
         k=ss(.030,.0,np.minimum(elip(p,KC,KR),elip(p,(0,.285,-.05),(.255,.085,.225))));k=np.maximum(k,ss(.02,.0,rolos(q,ESPS[(ESPS[:,8]<6)|(ESPS[:,8]>11)],.006))*(q[:,1]>.22));L=np.minimum.reduce([caps(q,a,b,.046,.054) for a,b,c,e in PER]);k=k*(1-ss(.27,.33,q[:,0])*ss(.02,.0,L));k=np.maximum(k,ss(.012,.0,np.minimum(placas7(q),aba7(q)))*ss(-.004,.012,L));_doma(W,k,2)
         for s_,dd,b0 in((-1,braco_e(p*V([-1,1,1])),4),(1,braco_d(p),6)):
             d_=dd;m=ss(.016,.0,d_)*(p[:,0]*s_>.24);a,b,c=BR7[s_];t=ss(-.02,.02,(p-b)@nz(c-b));_doma(W,m*(1-t),b0);_doma(W,m*t,b0+1)
-    if RAN:
+    if VLD:
+        k=ss(.06,.13,p[:,2])*ss(.33,.39,p[:,1]);_doma(W,np.clip(np.maximum(k,(p[:,1]>.54)*(p[:,2]>.05)),0,1),2);j=.38*ss(.012,-.030,p[:,1]-yb_(p))*ss(.14,.26,p[:,2])*ss(.32,.37,p[:,1]);W[:,3]+=W[:,2]*j;W[:,2]*=1-j
+        for a in(8,9,10,11):m=ss(-.38,-.44,p[:,2])*(p[:,1]>.25);W[:,12]+=W[:,a]*m;W[:,a]*=1-m
+        for b in(8,10,9,11):m=ss(.11,.08,q[:,0]);W[:,1]+=W[:,b]*m;W[:,b]*=1-m
+    if RAN and not VLD:
         k=ss(.02,.09,p[:,2]+.6*(p[:,1]-.40))*ss(.285,.34,p[:,1]);_doma(W,np.clip(np.maximum(k,(p[:,1]>.50)*(p[:,2]>.0)),0,1),2);j=.38*ss(.012,-.030,p[:,1]-yb_(p))*ss(.08,.19,p[:,2])*ss(.28,.34,p[:,1]);W[:,3]+=W[:,2]*j;W[:,2]*=1-j
         for a,b in((8,12),(9,12),(10,12),(11,12)):m=ss(-.32,-.36,p[:,2])*(p[:,1]>.2);W[:,12]+=W[:,a]*m;W[:,a]*=1-m
         for b in(8,10,9,11):m=ss(.12,.09,q[:,0]);W[:,1]+=W[:,b]*m;W[:,b]*=1-m
-    if GNO:
+    if GNO or MON:
         dT=np.minimum(tronco_(q),perna_(q));dC=cabeca_(q);h=ss(NEC-.02,NEC+.03,p[:,1])*ss(.03,-.03,dC-np.minimum(tronco_(q),bracos_(p)));_doma(W,h,2)
         for s_,b0 in((-1,4),(1,6)):
             d_=braco_(p,s_);a,b,c=BR7[s_];m=ss(.012,-.012,d_-np.minimum(dT,dC))*(p[:,0]*s_>(TR[0][1][0]*.30 if not PK else -.02));t=ss(-.03,.03,(p-b)@nz(nz(c-b)+nz(b-a)));o=ss(.0,.06,(p-a)@nz(b-a)+BRR[0]*.55);_doma(W,m*o*(1-t),b0);_doma(W,m*o*t,b0+1)
@@ -22,13 +26,13 @@ def pesos(p):
             for k in(o_,o_+1):z=m*o;W[:,k]*=1-z
         t=ss(CIN-.02,CIN-.10,p[:,1])*(1-ss(.012,-.012,bracos_(p)-np.minimum(dT,dC)))
         for b in(4,5,6,7):W[:,1]+=W[:,b]*t;W[:,b]*=1-t
-    if GNO:  # barriga e peito acompanham o colete, sem atravessar a roupa
+    if GNO or MON:  # barriga e peito acompanham o colete, sem atravessar a roupa
         k=ss(.010,-.010,tronco_(q)-np.minimum(np.minimum(bracos_(p),dC),perna_(q)))*ss(NEC+.02,NEC-.03,p[:,1])*ss(CIN-.05,CIN-.01,p[:,1]);_doma(W,k,1)
     return W/np.maximum(W.sum(1,keepdims=True),1e-9)
 fluxo_base=fluxo
 def fluxo(p,n):
     z0=0*p[:,0]
-    if GNO:f=np.stack([z0,-1+z0,-.1+z0],1);k=ss(.03,.0,bracos_(p))[:,None];s_=np.where(p[:,0]<0,-1,1);a=np.stack([V(BR7[s][1])-V(BR7[s][0]) for s in(-1,1)]);f=f*(1-k)+a[(s_>0).astype(int)]*3*k
+    if GNO or MON:f=np.stack([z0,-1+z0,-.1+z0],1);k=ss(.03,.0,bracos_(p))[:,None];s_=np.where(p[:,0]<0,-1,1);a=np.stack([V(BR7[s][1])-V(BR7[s][0]) for s in(-1,1)]);f=f*(1-k)+a[(s_>0).astype(int)]*3*k
     elif RAN:f=np.stack([np.sign(p[:,0])*.2,-.25+z0,-1+z0],1);t=ss(-.30,-.40,p[:,2])[:,None];f=f*(1-t)+V([0,.6,-.6])*t
     else:f=np.stack([p[:,0]-KC[0],-.2+z0,(p[:,2]-KC[2])],1)*4
     return nz(f-n*(f*n).sum(1,keepdims=True))
@@ -37,8 +41,8 @@ def pintas7(p):  # manchinhas do sapo
     if 'PT7' not in globals():
         r_=np.random.default_rng(5);a=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1);c=P[I[r_.choice(len(I),6000,p=a/a.sum()),0]];n=norm(c);L=[]
         for q,m in zip(c,n):
-            if m[1]>.12 and q[1]>.10 and not(q[2]>.16 and q[1]<.52) and all(np.linalg.norm(q-z)>.040 for z in L):L.append(q)
-        PT7=(cKDTree(V(L)),r_.uniform(.0070,.0165,len(L)))
+            if m[1]>.12 and q[1]>.10 and not(q[2]>(.16 if not VLD else .24) and q[1]<.52) and not(VLD and abs(q[0])>.24) and all(np.linalg.norm(q-z)>(.040 if not VLD else .052) for z in L):L.append(q)
+        PT7=(cKDTree(V(L)),r_.uniform(.0070,.0165,len(L))*(1.3 if VLD else 1.))
     d,i=PT7[0].query(p,workers=-1);return ss(1.10,.84,d/PT7[1][i]*(1+.35*(ruido(p,55.)-.5)))
 def runas(p,n):
     if not CGX:return np.zeros(len(p))
@@ -68,7 +72,7 @@ def corz(p,n,cabz):
         for s_,(a,b,c_) in BR7.items():
             c=mix(c,'5a0c06',ss(.010,.002,np.abs(np.linalg.norm(p-b,axis=1)-.052))*(p[:,0]*s_>.28)*.6)
         c=mix(c,'3a0806',ss(.010,.003,np.abs(p[:,1]-(.312-.9*ax_**2*3)))*(ax_<.10)*(p[:,2]>.20)*.85);c=mix(c,'4a0a06',ss(.020,.0,np.abs(p[:,1]-.300))*(ax_<.30)*.5);rn=runas(p,n)*(1-ss(.62,.85,tp_)*ss(.008,.0,dp));c=mix(c,'5a0a04',ss(.0,.3,rn)*(1-rn)*.6);c=mix(c,'ffc050',rn)
-    if RAN:
+    if RAN and not VLD:
         be=ss(.30,-.25,n[:,1]-.45*ss(.10,.30,p[:,2])*0)*ss(.405,.36,p[:,1])*ss(.235,.17,ax_)*(p[:,2]>-.36);be=np.maximum(be,ss(.010,-.010,p[:,1]-yb_(p)+.012+.012*(r2-.5))*ss(.06,.14,p[:,2])*ss(.205,.16,ax_)*(p[:,1]>.20));lb=ss(.10,.14,ax_)*ss(.20,.10,p[:,1]);be=be*(1-lb)
         c=mix(c,PAL[1],ss(.1,-.7,n[:,1])*.55);c=mix(c,PAL[2],ss(.35,1.,n[:,1])*.62);c=mix(c,PAL[2],ss(.1,.8,g1)*.30);c=mix(c,PAL[1],ss(-.1,-.8,g1)*.30);c=mix(c,PAL[3],be*.95);c=mix(c,'e0b070',be*ss(.1,.8,g1)*.35)
         c=mix(c,PAL[2],ss(.055,.0,np.abs(np.linalg.norm(q-OLHO,axis=1)-.075))*ss(.45,.50,p[:,1])*.5)
@@ -90,3 +94,5 @@ def corz(p,n,cabz):
         CC=('2e1a10','5a3420','8a5634') if not MG else ('26241a','4a4630','6e6844');cal=w(CC,.12+.45*n1+.35*do*ss(.2,.6,n1)+.15*n2);LB=('4a2414','854a28','b87440');bt=w(LB,.10+.50*n1+.25*n2+.28*ss(.1,.9,n[:,1]));sl=ss(.024,.020,p[:,1]);bt=bt*(1-sl)[:,None]+hx('1c100a')*sl[:,None];ct=ss(.004,.0015,np.abs(p[:,1]-.030))*(p[:,1]>.02);bt=bt*(1-ct*.6)[:,None];mg=w(('a88a62','d8c094','f6e8c8'),.10+.40*n1+.45*do)
         for k_,cc in((ca,cal),(bo,bt),(ma,mg)):c=c*(1-k_)[:,None]+cc*k_[:,None]
     c=mix(c,LIVO[3],ss(.0062 if not GNO else .0045,.0010,od)*.92*(p[:,2]>.02));return np.clip(c,0,1),z0,z0,z0
+
+if NV8:exec(open('fam_n2.py').read())

@@ -12,7 +12,7 @@ if CGX:
     pass
     for sx in(-1,1):MD.add(*tubo([V([sx*.030,.330,.275]),V([sx*.055,.335,.34]),V([sx*.095,.310,.39]),V([sx*.13,.265,.41])],lambda u:.0050*(1-u)+.0008,lambda u,v,X:pal(('8a1a0c','ff8a4a'),u),Wn(2),18,7))
     bolhas([((.30,.10,.42),.018),((-.30,.06,.46),.014),((-.62,.62,.10),.020),((.40,.86,-.10),.016),((-.10,.80,-.10),.013)])
-if RAN:
+if RAN and not VLD:
     # língua com ponta de dente
     WL_=lambda X:np.tile(.38*np.eye(NJ)[3]+.62*np.eye(NJ)[2],(len(X),1))
     LG=[V(q) for q in((0,.404,.180),(.004,.396,.300),(.012,.392,.370),(.010,.372,.440),(-.010,.335,.500),(-.030,.300,.540))]
@@ -27,7 +27,7 @@ if RAN:
     MB.add(*grade(folhao,17,61,Wn(2),fech=True));MB.add(*grade(lambda u,v:(lambda X,c:(X-V([0,.0075,0])*(1-.5*u)[:,None],c*.55))(*folhao(u,v)),17,61,Wn(2),fech=True))
     MD.add(*tubo([HL+V([0,.045,-.01]),HL+V([.006,.080,-.018]),HL+V([.028,.112,-.030])],lambda u:.0085*(1-.45*u),c_madeira(('3a4a14','6a8a2a','a8c050')),Wn(2),12,9))
     bolhas([((.33,.20,.24),.012),((-.34,.14,.20),.015),((.30,.66,-.10),.013)])
-if GNO:
+if GNO or MON:
     KG=HR[0]/.172 if PI else HR[0]/.150
     def peliça(ps,nn_,W,n,l=.030,lg=.0085,cs0=('b89060','e0c498'),cs1=('f0dcb4','fff4dc'),cai=.12):  # gola/punho de pelo: ps(t)->ponto, nn_(t)->para fora, caimento
         n=int(n*FR**.7)+24;t=rng.random(n);Q=[(ps(a),nn_(a)) for a in t];p=V([q[0] for q in Q])+rng.normal(0,.0045,(n,3));o=nz(V([q[1] for q in Q]));mechas(p,o,nz(o+V([0,-.55,0])+rng.normal(0,.35,(n,3))),l*rng.uniform(.65,1.25,n),lg*rng.uniform(.8,1.3,n)*ESPES**.6,.35+0*t,pal(cs0,rng.random(n)),pal(cs1,rng.random(n)),W(p),.82+.2*rng.random(n),seg=3,junta=9,cai=cai,sol=.12)
@@ -39,6 +39,7 @@ if GNO:
         OM.add(*grade(f,20 if DET>.5 else 12,d*6+1 if DET>.5 else d*4+1,W))
     def toro(c,nn,R_,r_,W,cs_,alvo=None,ach=1.):c=V(c,float);nn=nz(V(nn,float));a=nz(np.cross([.05,1,.05],nn));b=np.cross(nn,a);(alvo or OM).add(*tubo([c+(a*np.cos(g)+b*np.sin(g))*R_ for g in np.linspace(0,2*np.pi,25)],lambda u:r_+0*u,lambda u,v,X:np.clip(pal(cs_,.35+.45*ruido(X,60.)+.35*np.cos(v*6.283)),0,1),W,37 if DET>.5 else 22,9,ach))
     def bola(c,r_,W,cs_,alvo=None,esc=(1,1,1),R=np.eye(3)):(alvo or MD).add(*esf(c,V(esc)*r_,lambda X,q:np.clip(pal(cs_,.30+.35*q[:,1]+.45*(ruido(X,34.)-.2))*(.84+.26*ruido(X,150.))[:,None],0,1),W,14,19,R=R))
+if GNO:
     # óculos: aro grosso, rebites, ponte e tira de couro
     r_o=max(OE[0],OE[1])*1.16
     for s_ in(-1,1):
@@ -197,4 +198,5 @@ if GNO:
             w=(5,7)[i];sg=(-1,1)[i];q=a+d*.03+V([sg*rf(.06),.02,0]);MD.add(*tubo([q,q+V([sg*.090,.02,-.02]),q+V([sg*.150,.085,-.02])],lambda u:.0075*(1-.3*u),gr('6a4a28','e8c890'),w,14,8));chama(q+V([sg*.150,.085,-.02]),(sg*.12,1,0),.170,.044,w,5)
             for t in(.25,.60):engr(a+d*L_*t+V([(-1,1)[i]*rf(t)*1.02,.0,0]),((-1,1)[i],0,.1),.022,w)
         for x,l in((-.10,.070),(.06,.080)):q=V([x,CIN-.020,.245]);MD.add(*tubo([q,q+V([0,-l*.6,.006])],lambda u:.0034+0*u,gr('8a7a6a','e0d8c8'),1,6,6));bola(q+V([0,-l*.85,.008]),.015,1,LAT_,OM,esc=(.8,1.3,.6))
+if NV8:exec(open('extras8.py').read())
 OM.fim(5)
