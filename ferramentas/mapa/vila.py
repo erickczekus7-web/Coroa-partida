@@ -4,16 +4,17 @@ from numba import njit,prange
 OUT=sys.argv[1];RAP='rapido' in sys.argv;V=np.array;rng=np.random.default_rng(7);f4='f4';T0=time.time()
 s_=open('/home/claude/gera/arena.py').read();exec(s_[s_.index("hx=lambda"):s_.index("B=[dict(")].replace("nz=lambda v:v/","nz=lambda v:v/"))
 D=json.load(open('/home/claude/gera/grade.json'));M=V(D['M']);GH,GW=M.shape;SOL=nz(V([-1.5,3.,2.1]))
-X0,X1,Z0,Z1=-10.,36.,20.,54.
+X0,X1,Z0,Z1=-10.,42.,15.,54.
 rio=lambda z:26.5+2*np.sin(z/5.)
-def dist_rio(x,z):return np.abs(x-rio(z)+.18*(n2(x,z,1.1,3.)-.5)*2)/1.18
+def dist_rio(x,z):return np.minimum(dist_so_rio(x,z),(.5-le(LAGO,np.asarray(x,float),np.asarray(z,float)))*4)
+def dist_so_rio(x,z):return np.abs(x-rio(z)+.18*(n2(x,z,1.1,3.)-.5)*2)/1.18
 # ---- máscaras do chão ----
 R=24;NXm,NZm=int((X1-X0)*R),int((Z1-Z0)*R);mgx,mgz=np.meshgrid(X0+(np.arange(NXm)+.5)/R,Z0+(np.arange(NZm)+.5)/R)
 def mascara(teste,bl=.16,wob=.30):
     wx=mgx+wob*(n2(mgx,mgz,1.3,5.)-.5)*2;wz=mgz+wob*(n2(mgx,mgz,1.3,17.)-.5)*2;ix=np.clip(np.round(wx),0,GW-1).astype(int);iz=np.clip(np.round(wz),0,GH-1).astype(int);dn=(mgx>-.5)&(mgz<GH-.5)
     return cv2.GaussianBlur((teste(ix,iz)&dn).astype('f4'),(0,0),bl*R)
 via=lambda ix,iz:(M[iz,ix]==4)|(M[iz,ix]==6)
-CAM=mascara(via);PED=mascara(lambda ix,iz:via(ix,iz)&(ix<=19)&(iz>=37)&(iz<=45),.12,.18);PED=PED*ss(20.6,19.2,mgx+.8*(n2(mgx,mgz,.9,30.)-.5))
+LAGO=mascara(lambda ix,iz:(M[iz,ix]==3)&(np.abs(ix-rio(iz))>1.9),.30,.45);CAM=mascara(via);MATO=mascara(lambda ix,iz:M[iz,ix]==1,.22,.35);PED=mascara(lambda ix,iz:via(ix,iz)&(ix<=19)&(iz>=37)&(iz<=45),.12,.18);PED=PED*ss(20.6,19.2,mgx+.8*(n2(mgx,mgz,.9,30.)-.5))
 QUI=mascara(lambda ix,iz:(ix>=1)&(ix<=20)&(iz>=34)&(iz<=46),.5)  # dentro da vila
 def le(A,x,z):
     x=np.asarray(x,float);z=np.asarray(z,float);n=x.size;l=max(1,-(-n//8192)) if x.ndim==1 else 0
@@ -96,11 +97,11 @@ def flores(c,r,cor,n,t=.05):  # florzinhas sobre um arbusto
         N+=[u]*11;Lp+=[q+u*.05]*11
     add(V(P),V(N),np.clip(V(C),0,1),V(I),'folha',None,0,np.full(len(P),.25),V(Lp))
 FLOR=('fff6e0','f59ac0','e8486a','ffffff','b99cff','ffc845','6a8ae8')
-def arvore(x,z,e=1.,perto=1.,co=None):
-    y=al(x,z);b=V([x,y,z]);co=co or (VERDES[rng.integers(4)] if rng.random()<.88 else OUTONO[rng.integers(2)]);inc=rng.normal(0,.10,2);H=rng.uniform(1.15,1.6)*e;ts=np.linspace(0,1,7);pts=[b+V([inc[0]*t*t*2,H*t-.1,inc[1]*t*t*2]) for t in ts];tubo(pts,[.21*e*(1.5-.8*min(1,t*3) if t<.33 else .7-.3*(t-.33)) for t in ts],'6b4a30',8);top=pts[-1]
+def arvore(x,z,e=1.,perto=1.,co=None,casca='6b4a30'):
+    y=al(x,z);b=V([x,y,z]);co=co or (VERDES[rng.integers(4)] if rng.random()<.88 else OUTONO[rng.integers(2)]);inc=rng.normal(0,.10,2);H=rng.uniform(1.15,1.6)*e;ts=np.linspace(0,1,7);pts=[b+V([inc[0]*t*t*2,H*t-.1,inc[1]*t*t*2]) for t in ts];tubo(pts,[.21*e*(1.5-.8*min(1,t*3) if t<.33 else .7-.3*(t-.33)) for t in ts],casca,8,var=.04 if casca!='6b4a30' else .1);top=pts[-1]
     for _ in range(4):a=rng.random()*6.28;tubo([b+V([0,.1,0]),b+V([np.cos(a)*.24,.02,np.sin(a)*.24])*e,b+V([np.cos(a)*.48,-.08,np.sin(a)*.48])*e],[.09*e,.06*e,.02],'5f4229',5)
     ce=top+V([0,.30*e,0]);q=6 if perto>.8 else 5
-    for k in range(q):a=k/(q-1)*6.28+rng.random();o=V([np.cos(a)*.58,rng.uniform(-.2,.30),np.sin(a)*.58])*e*(k>0);folhas(ce+o,V([.66,.52,.66])*e*rng.uniform(.8,1.1),co,int(118*perto),.36*e/perto**.4)
+    for k in range(q):a=k/(q-1)*6.28+rng.random();o=V([np.cos(a)*.58,rng.uniform(-.2,.30),np.sin(a)*.58])*e*(k>0);folhas(ce+o,V([.66,.52,.66])*e*rng.uniform(.8,1.1),co,int(118*perto*(2.2 if e>1.4 else 1)),.36*min(e,1.1)/min(perto,1)**.4)
 def pinheiro(x,z,e=1.,perto=1.):
     y=al(x,z);b=V([x,y,z]);H=rng.uniform(2.3,3.1)*e;tubo([b-V([0,.1,0]),b+V([0,H*.5,0]),b+V([0,H,0])],[.15*e,.09*e,.02],'5a4030',7);co=(('2f5a3a','5f8a4e'),('385f36','78934c'))[rng.integers(2)];LL=9
     for q in range(LL):

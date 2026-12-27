@@ -196,7 +196,7 @@ def ponte(x0,x1,z):
     for s in(-1,1):
         for i in range(6):t0,t1=i/6,(i+1)/6;p=lambda t,h:(x0+(x1-x0)*t,f(t)+h,z+s*.62);viga(p(t0,-.09),p(t1,-.09),.10,.12,CARV,seg=1);viga(p(t0,.42),p(t1,.42),.06,.06,'8a5a34',seg=1);viga(p(t0,-.1),p(t0,.46),.075,.075,CARV,(1,0,0),seg=1)
         viga(p(1,-.1),p(1,.46),.075,.075,CARV,(1,0,0),seg=1)
-rx_=float(rio(39.));ponte(rx_-1.75,rx_+1.75,39.12);PONTE=(rx_-1.75,rx_+1.75)
+rx_=float(rio(39.));ponte(rx_-1.75,rx_+1.75,39.12);PONTE=[(rx_-1.75,rx_+1.75,39.12)];rx2=float(rio(27.));ponte(rx2-1.75,rx2+1.75,27.12);PONTE.append((rx2-1.75,rx2+1.75,27.12))
 # postes de luz em cantos já ocupados e bancos
 for x,z,l in((10.9,37.28,-1),(6.42,37.30,1),(8.15,42.9,1),(14.35,43.4,-1),(14.38,37.45,1)):lampiao(x,z,0,1.5,l)
 def banco(x,z,g=0):
@@ -206,11 +206,73 @@ def banco(x,z,g=0):
 banco(7.6,37.32) if False else None
 for x,z in((7,37),(9,37),(14,38)):  # tochas (chama no jogo)
     viga((x,0,z),(x,.95,z),.065,.065,CARV,(0,0,1));tubo([(x,.90,z),(x,1.06,z)],[.05,.095],'3a3638',9,can=ROUGH,liso=True);[pedra(x+.10*np.cos(a),z+.10*np.sin(a),.07,y=.02) for a in(0,2.1,4.2)]
+# ---- campos do vale: círculo de menires, placas, carroça, fogueira, píer com barco, barracas, ruína, casa do pântano ----
+for i,(x,z) in enumerate(((4,28),(6,28),(3,30),(7,30),(5,31))):
+    H=(1.25,1.45,1.05,1.3,.8)[i];n=7;k_=rng.normal(0,.07,2);C_=[]
+    for q in range(n):t=q/(n-1);C_.append((x+k_[0]*t*2,H*t-.08,z+k_[1]*t*2))
+    rs=[.27*(1-.28*(q/(n-1))**2)*(1 if q<n-1 else .55) for q in range(n)];o=len(PT['solido']);tubo(C_,rs,'9a9486',9,can=ROUGH,var=.05);P,N,C,I,U,W,L_=PT['solido'][o];f_=.80+.42*fb(P,2.6,x*3.,3)[:,None];P2=P.copy();P2[:,[0,2]]=V([x,z])+(P[:,[0,2]]-V([x,z]))*f_;mu=ss(.35,.62,fb(P,3.,4.,3))[:,None]*.75;PT['solido'][o]=(P2,N,np.clip(C*(1-mu)+hx('7f9a45')*mu,0,1),I,U,W,L_)
+    pedra(x+k_[0]*2,z+k_[1]*2,.17,(1.1,.5,1.1),y=H-.12);[pedra(x+.34*np.cos(a),z+.30*np.sin(a),rng.uniform(.07,.13)) for a in(1.,2.9,5.)]
+    y=H*.52;[viga((x-.05+k_[0],y+a,z+.262*.93),(x+.05+k_[0],y+b,z+.262*.93),.022,.02,'9fe8ff',(0,0,1),seg=1,k='luz') for a,b in((.12,.03),(.03,.12),(-.08,-.08))]
+pedra(5,29.4,.40,(1.3,.42,1.0));a=np.linspace(0,6.283,25);tubo(np.stack([5+np.cos(a)*1.25,0*a+.012,29.45+np.sin(a)*.95],1),[.035]*25,'8a8474',5,can=ROUGH,liso=True) if False else None
+def placas(x,z,l):
+    tubo([(x,-.05,z),(x+.015,1.12,z)],[.05,.04],CARV,8);bola((x+.015,1.13,z),.05,CARV,1,WOOD)
+    for i,(s,c) in enumerate(l):
+        y=.96-.21*i
+        with em(x,y,z+.05,rng.uniform(-.16,.16)):viga((-.12*s,0,0),(.36*s,0,0),.028,.155,c,seg=2,ch=.3);viga((.36*s,0,0),(.47*s,0,0),.028,.155,c,seg=1,h2=.02,var=.02);[viga((s*(-.02+.075*k),0,.018),(s*(.02+.075*k),0,.018),.008,.03,'3a2414',seg=1) for k in range(4)]
+    [pedra(x+.11*np.cos(a),z+.1*np.sin(a),.07,y=.02) for a in(0,2.1,4.2)];arbusto(x-.22,z-.12,.45,['ffc845'])
+placas(19,28,((1,'9a7040'),(-1,'8a6238'),(1,'a5743e')));placas(11,32,((-1,'9a7040'),(1,'8a6238')));placas(29,38,((1,'8a6238'),(-1,'9a7040')))
+def roda(x,y,z,r,g=0):
+    with em(x,y,z,g):
+        a=np.linspace(0,6.283,17);tubo(np.stack([np.cos(a)*r,np.sin(a)*r,0*a],1),[.028]*17,'6b4527',6);bola((0,0,0),.05,'5a3820',1,WOOD);[viga((0,0,0),(np.cos(q)*r,np.sin(q)*r,0),.024,.024,'8a5a34',(0,0,1),seg=1) for q in np.arange(6)*1.047]
+with em(14,0,29,.35):
+    for s in(-1,1):roda(-.12,.24,.33*s,.24);viga((-.48,.34,.25*s),(.95,.20,.16*s),.05,.05,CARV)
+    for k in range(6):viga((-.46+.15*k,.36,-.26),(-.46+.15*k,.36,.26),.14,.03,'9a6a3a',seg=1)
+    for s in(-1,1):
+        for k in(0,1):viga((-.52,.44+.11*k,.26*s),(.34,.44+.11*k,.26*s),.025,.09,'8a5a34',seg=2);
+        for x in(-.48,.30):viga((x,.34,.28*s),(x,.62,.28*s),.04,.04,CARV,(0,0,1),seg=1)
+    feno((-.10,.46,0),(.34,.26,.22),620);tubo([(.72,0,.42),(.72,.10,.42),(.72,.2,.42)],[.10,.12,.07],'c8b48a',10,can=ROUGH)
+with em(21,0,30):
+    for k in range(9):a=k/9*6.283;pedra(np.cos(a)*.27,np.sin(a)*.24,.085,y=.02)
+    for k in range(5):a=k*1.257+.3;viga((np.cos(a)*.20,.03,np.sin(a)*.18),(-np.cos(a)*.03,.20,-np.sin(a)*.03),.055,.055,'4a3020',seg=1)
+    bola((0,.03,0),(.16,.03,.15),'2a2220',1)
+    viga((-.42,.09,.36),(.10,.09,.50),.17,.17,'6b4a30',ch=.5);
+def barraca(x,z,g,cor):
+    with em(x,0,z,g):
+        for s in(-1,1):
+            e,r=V([s*.44,0,.42]),V([0,.82,.42]);u=V([0,0,-.84]);sv=r-e
+            painel(*( (e,u,sv) if np.cross(u,sv)[1]>0 else (e+u,-u,sv)),6,6,cor);painel(*((e,u,sv) if np.cross(u,sv)[1]<0 else (e+u,-u,sv)),4,4,'6a5232')
+            viga(e-V([0,0,-.02])+V([0,.0,0]),V([-s*.05,.92,.44]),.035,.035,CARV,(0,0,1));painel((0 if s>0 else -.44,0,.40),(.44,0,0),(0,.02,0),2,1,cor)
+        viga((0,.83,.50),(0,.83,-.48),.035,.035,CARV)
+barraca(7,19,.3,'c0a060');barraca(9,20,-.35,'a86a4a')
+def ruina(x,z):
+    for dx,H in((-.32,1.25),(.30,.6)):
+        y=0
+        while y<H:pedra(x+dx+rng.normal(0,.012),z,.20,(1,.55,1),y=y+.02);y+=.17
+    pedra(x+.05,z+.32,.18,(1.4,.6,.9));arbusto(x-.1,z+.3,.5)
+ruina(22,20);ruina(39,20)
+casa(33,29+FR,2.3,1.7,1.15,0,.95,'6a5a44',parede_c='b8a888',gab=True,ven='5a6a4a',portax=.4,jan=dict(t=[(-.5,.66)],cham=(.8,-1.1)))
+# píer e barco
+px_r=float(rio(42.));
+for k in range(8):viga((px_r-1.35+.155*k,.03,41.72),(px_r-1.35+.155*k,.03,42.28),.140,.045,'9a6f42',ch=.3,var=.18,seg=2)
+for x_ in(-1.25,-.72,-.18):
+    for s in(-1,1):tubo([(px_r+x_,-.42,42+s*.27),(px_r+x_,.16 if x_<-.3 else .30,42+s*.27)],[.042,.038],CARV,7,tampa=True)
+def barco(x,z,g):
+    with em(x,-.17,z,g):
+        n=11;P=[];m=7
+        for i in range(n):
+            t=-1+2*i/(n-1);w=.24*(1-abs(t)**2.4)+.012;hh=.17+.10*t*t
+            for j in range(m):a=np.pi*(j/(m-1));P.append((-np.cos(a)*w,hh-np.sin(a)**.7*(hh+.03),t*.62))
+        P=V(P);I=[q for i in range(n-1) for j in range(m-1) for q in((i*m+j,i*m+j+1,i*m+j+m),(i*m+j+1,i*m+j+m+1,i*m+j+m))];N=nz(np.stack([P[:,0],P[:,1]*0-.15,P[:,2]*.2],1));add(P,N,cv_('8a5a34'),I,'solido',P[:,[2,1]],WOOD);add(P*V([.93,1,.96])+V([0,.012,0]),-N,cv_('6a4428'),V(I)[:,::-1],'solido',P[:,[2,1]],WOOD)
+        for s in(0,m-1):L_=P[np.arange(n)*m+s];[viga(L_[i],L_[i+1],.03,.025,'a5743e',seg=1,var=.02) for i in range(n-1)]
+        for t in(-.25,.22):viga((-.20,.13,t),(.20,.13,t),.11,.025,'a5743e',seg=1)
+        viga((-.10,.17,-.35),(.16,.19,.50),.022,.022,'c09058',seg=1);viga((.16,.19,.50),(.19,.19,.66),.075,.016,'c09058',seg=1)
+barco(px_r+.18,42.62,1.35)
+for x,z in((12.4,25.2),(13.3,24.7),(12.9,26.0)):feno((x,.0,z),(.36,.42,.34),520)
 # ---- mata, moitas, pedras ----
 def longe_via(x,z):return le(CAM,V([x]),V([z]))[0]<.05
-cont=0
-for y in range(22,48):
-    for x in range(0,36):
+cont=0;GIGANTE={(20,28),(2,27)}
+for y in range(16,48):
+    for x in range(0,42):
         if M[y,x]==2 and dist_rio(V([float(x)]),V([float(y)]))[0]>1.25:
             jx,jz=rng.normal(0,.13,2);p=1. if(33<=y and x<=22) else .75;e=rng.uniform(.72,.98)
             if y==47:e*=.62
@@ -218,13 +280,21 @@ for y in range(22,48):
             if viz:e*=.74;c_=np.mean(viz,0);q=V([x,y])-c_;q=q/max(np.linalg.norm(q),.1)*.26;x_,y_=x+q[0],y+q[1]
             else:x_,y_=x,y
             if x==21:e*=.86
-            (pinheiro if rng.random()<.25 else arvore)(x_+jx,y_+jz,e,p);cont+=1
+            cont+=1
+            if (x,y) in GIGANTE:arvore(x,y,1.75,1.5,VERDES[2]);[pedra(x+1.0*np.cos(a),y+.8*np.sin(a),rng.uniform(.10,.2)) for a in(.4,2.3,4.4)];continue
+            if y<33 and (x*7+y*13)%9==0 and not viz:  # pedreira musgosa no lugar de uma árvore
+                for q in range(4):a=q*1.7+x;pedra(x+(.26*np.cos(a) if q else 0),y+(.24*np.sin(a) if q else 0),(.52 if q==0 else rng.uniform(.18,.30)),(1,.85 if q else 1.15,1))
+                arbusto(x+.35,y+.32,.6,['ffffff']);continue
+            r_=rng.random();serra=y<24 or x>30
+            if r_<(.55 if serra else .22):pinheiro(x_+jx,y_+jz,e,p)
+            elif r_>.86 and y<33:arvore(x_+jx,y_+jz,e*.95,p,('8fae3a','d2d868'),'d8d4c8')
+            else:arvore(x_+jx,y_+jz,e,p)
 pts=[]
 for _ in range(4000):  # fora da grade
     x=rng.uniform(X0+.8,-1.) if rng.random()<.45 else rng.uniform(X0+.8,X1-.8);z=rng.uniform(Z0+1,Z1-1)
     if x>-.9 and z<47.8 or dist_rio(V([x]),V([z]))[0]<1.7 or any((x-a)**2+(z-b)**2<2.1 for a,b in pts):continue
     pts.append((x,z));(pinheiro if rng.random()<.35 else arvore)(x,z,rng.uniform(.8,1.1),.62)
-    if len(pts)>=105:break
+    if len(pts)>=125:break
 print('árvores',cont,len(pts))
 G0=(M==0)|(M==1);
 def solto(x,z,f=.55):  # ponto de grama livre, perto de borda
@@ -237,12 +307,21 @@ for x in np.arange(.9,20.6,1.15):
 for z in np.arange(34.2,46.5,1.1):
     arbusto(.55,z,rng.uniform(.8,1.2),[FLOR[rng.integers(7)]] if rng.random()<.6 else None)
     if abs(z-39)>1.3:arbusto(20.55 if z<40.5 or z>44 else 21.0,z,rng.uniform(.7,1.1),[FLOR[rng.integers(7)]] if rng.random()<.6 else None)
-for _ in range(90):
-    x,z=rng.uniform(22,35),rng.uniform(22,47)
+for _ in range(290):
+    x,z=(rng.uniform(22,41),rng.uniform(17,47)) if rng.random()<.5 else (rng.uniform(.5,29),rng.uniform(17,32.6))
     if solto(x,z) and dist_rio(V([x]),V([z]))[0]>1.35:arbusto(x,z,rng.uniform(.5,1.),[FLOR[rng.integers(7)]] if rng.random()<.4 else None) if rng.random()<.6 else pedra(x,z,rng.uniform(.14,.34))
-for _ in range(70):  # margem do rio
+for _ in range(260):  # juncos, vitórias-régias e pedras do lago
+    z=rng.uniform(Z0+1,47);x=float(rio(z))+rng.choice([-1,1])*rng.uniform(.85,1.35) if rng.random()<.7 else rng.uniform(12,41);d_=float(dist_rio(V([x]),V([z]))[0]);k_=rng.random()
+    if abs(z-39)<1.1 or abs(z-27)<1.1 or not .55<d_<1.25:continue
+    if d_>.92 and k_<.75:
+        for _k in range(9):p=V([x+rng.normal(0,.10),-.20,z+rng.normal(0,.08)]);h=rng.uniform(.45,.80);a=rng.random()*3.14;s=V([np.cos(a),0,np.sin(a)])*.016;q=p+V([rng.normal(0,.10),h,rng.normal(0,.08)]);add(V([p-s,p+s,q]),np.tile(V([0,.7,.7]),(3,1)),V([hx('4a6a30')]*2+[hx('9ab854')]),[(0,1,2)],'folha',None,0,V([0,0,h*2.2]),np.tile(p+V([0,.4,0]),(3,1)))
+        if k_<.4:q=V([x,.42,z]);tubo([q,q+V([.01,.07,0]),q+V([.012,.14,0])],[.017,.02,.014],'6a4020',6,liso=True);tubo([V([x,-.2,z]),q],[.006,.006],'5a7a34',4,liso=True)
+    elif d_<.92 and k_<.55:
+        r_=rng.uniform(.08,.14);a=np.linspace(.35,6.0,13)+rng.random()*6;P=np.vstack([[x,-.128,z],np.stack([x+np.cos(a)*r_,0*a-.126,z+np.sin(a)*r_],1)]);add(P,np.tile([0,1.,0],(14,1)),np.vstack([hx('7aa04a'),np.tile(hx('4f8038'),(13,1))]),[(0,i+1,i) for i in range(1,13)],'folha',None,0,np.zeros(14),P+V([0,.08,0]))
+        if k_<.22:flores((x,-.10,z),(.03,.03,.03),['f8c0d8'],2,.075)
+for _ in range(150):  # margem do rio
     z=rng.uniform(Z0+1,Z1-1);s=rng.choice([-1,1]);x=float(rio(z))+s*rng.uniform(1.2,1.7)
-    if abs(z-39)>.9:pedra(x,z,rng.uniform(.10,.30))
+    if abs(z-39)>.9 and abs(z-27)>.9:pedra(x,z,rng.uniform(.10,.30))
 for _ in range(26):
     x,z=rng.uniform(1,20),rng.uniform(34,36)
     if solto(x,z):pedra(x,z,rng.uniform(.06,.13))

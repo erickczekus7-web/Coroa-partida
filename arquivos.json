@@ -1,5 +1,5 @@
 {
- "versao": "2026.12.27-41",
+ "versao": "2026.12.27-42",
  "armazem": "https://coroa-modelos.erickczekus7.workers.dev/",
  "arquivos": {
   "modelos/arenas/0.glb": "b9501cd55d4b",
@@ -204,18 +204,23 @@
   "modelos/criaturas/048_m.glb": "cf2fb0b29999",
   "modelos/mapas/cavalo.glb": "fd5afc04bbda",
   "modelos/mapas/gente.glb": "266cf4e62685",
-  "modelos/mapas/vila.glb": "24437f4713a6",
+  "modelos/mapas/vila.glb": "673260542746",
   "lib/GLTFLoader.js": "5c15967ba830",
   "lib/efeitos.js": "02ec4e50f0cf",
   "lib/fflate.js": "f1207c7b7730",
   "lib/golpes.js": "d66763464e78",
-  "lib/mapa.js": "a8b25bf68b49",
+  "lib/mapa.js": "19718706025b",
   "lib/meshopt_decoder.js": "fabafaaa29cb",
   "lib/musica.js": "ff8aeafc95e5",
   "lib/sons.js": "42b68f8e6efb",
   "lib/three.min.js": "9274bbcec8d9",
   "icones/192.png": "6248ae15d3ff",
   "icones/512.png": "a6cbf7be53ac",
+  "icones/retrato_abadessa.webp": "76c639e607b4",
+  "icones/retrato_alde.webp": "2e07a2e4b4f7",
+  "icones/retrato_aldeao.webp": "dd619ce3a14a",
+  "icones/retrato_campones.webp": "562387368d4a",
+  "icones/retrato_mercador.webp": "46959e28e316",
   "manifest.webmanifest": "dc3321e5456f"
  }
 }
