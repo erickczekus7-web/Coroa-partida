@@ -97,4 +97,4 @@ def corz(p,n,cabz):
 
 if NV8:exec(open('fam_n2.py').read())
 
-if NV9:exec(open('fam_o2.py').read())
+if NV9:exec(open('fam_p2.py' if GEL else 'fam_o2.py').read())

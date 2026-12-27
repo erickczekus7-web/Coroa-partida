@@ -78,3 +78,5 @@ if NEB:
             def fio(t,s=s,a0=a0,a1=a1,b0=b0,b1=b1):x=a0+(b0-a0)*t;y=a1+(b1-a1)*t+.16*np.sin(np.pi*t);r=min(np.hypot(x,y),.97);return bolha(np.array([np.arcsin(r)/np.pi]),np.array([np.mod(np.arctan2(y,x),6.28318)/6.28318]))[0][0]+Rb@V([0,0,.002])
             FG.add(*tubo([fio(t) for t in np.linspace(0,1,9)],lambda u:.0020*np.sin(np.pi*np.clip(u,.03,.97))+.0003,lambda u,v,X:pal(('8ae0ee','f4ffff','8ae0ee'),u),W9,20,5))
     BO.fim(11)
+
+if GEL:exec(open('extras10.py').read())

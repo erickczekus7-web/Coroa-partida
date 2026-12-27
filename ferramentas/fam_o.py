@@ -141,3 +141,5 @@ if NEB:
         p=p.astype('f4');a=p.copy();a[...,0]=np.abs(a[...,0]);d=corpo9(a);d=un(d,rolos(p,RAS,.010),.022);d=un(d,rolos(p,TUF,.01),.02);w=ss(.045,.075,np.linalg.norm((a-OLHO.astype('f4'))*V([1,1,.6],'f4'),axis=-1))*ss(.035,.06,np.linalg.norm((p-V([0,.706,.106],'f4'))*V([1,1,.6],'f4'),axis=-1))
         d=d-.0065*w*(np.sin(p[...,0]*61+3*np.sin(p[...,1]*21))*np.sin(p[...,1]*57+2*np.sin(p[...,2]*31))*np.sin(p[...,2]*53+1.));d=tira(d,elip(a,OA,OE,RA),.008);return tira(d,bocal(p),.008).astype('f4')
     sdc=sdf;JW=V([[0,0,0],[0,.42,0],[0,.67,0],[0,.70,.06],[-.10,.60,.015],[-.205,.445,.06],[.10,.60,.015],[.205,.445,.06],[-.05,.3,0],[-.05,.2,0],[.05,.3,0],[.05,.2,0],[0,.36,0],[0,.24,0],[0,.13,0]]);OMB,COT,MAO=JW[6],JW[7],JW[7]
+
+if GEL:PLS=dict(glacior=('bdb1d4','7c6da6','e6def0','43346a'),yetarion=('c2afc6','806790','e6d8e4','432c58')).get(ESP);exec(open('fam_p.py').read())
