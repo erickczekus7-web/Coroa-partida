@@ -23,3 +23,8 @@ for(int i=0;i<n;i++){unsigned s=i*2654435761u+12345u;s|=1;for(int k=0;k<4;k++)rx
  float nl=m[0]*sol[0]+m[1]*sol[1]+m[2]*sol[2];if(nl>-.2f){for(int j=0;j<ns;j++){float d[3];for(int k=0;k<3;k++)d[k]=sol[k]+(RF(&s)-.5f)*.07f;if(raio(o,d,60)>=59.9f)v+=1;}}out[i*2]=v/ns;
  float a[3]={fabsf(m[0])>.8f?0:1,fabsf(m[0])>.8f?1:0,0},b[3],c[3];b[0]=a[1]*m[2]-a[2]*m[1];b[1]=a[2]*m[0]-a[0]*m[2];b[2]=a[0]*m[1]-a[1]*m[0];float l=1/sqrtf(b[0]*b[0]+b[1]*b[1]+b[2]*b[2]+1e-12f);for(int k=0;k<3;k++)b[k]*=l;c[0]=m[1]*b[2]-m[2]*b[1];c[1]=m[2]*b[0]-m[0]*b[2];c[2]=m[0]*b[1]-m[1]*b[0];float q=0,r0=RF(&s);
  for(int j=0;j<na;j++){float u=(j+RF(&s))/na,ph=6.2831853f*(j*.61803399f+r0),r=sqrtf(u),h=sqrtf(1-u),d[3];for(int k=0;k<3;k++)d[k]=(b[k]*cosf(ph)+c[k]*sinf(ph))*r+m[k]*h;float t=raio(o,d,tm);if(d[1]<0)t=t<tm?t:tm;float f=t/tm;q+=f>=1?1:f*f*.0f+f*.75f;}out[i*2+1]=q/na;}}
+// luz de um ponto (lampada, vela, fogo): soma visibilidade * cosseno * queda, com fonte de tamanho s
+void ponto(float*P,float*N,int n,float*lp,float s,float r2,int ns,float eps,float*out){
+#pragma omp parallel for schedule(dynamic,512)
+for(int i=0;i<n;i++){unsigned q=i*2654435761u+777u;q|=1;for(int k=0;k<4;k++)rx(&q);float o[3],*m=N+i*3,v=0;for(int k=0;k<3;k++)o[k]=P[i*3+k]+m[k]*eps;
+ for(int j=0;j<ns;j++){float d[3],l=0;for(int k=0;k<3;k++){d[k]=lp[k]+(RF(&q)-.5f)*2*s-o[k];l+=d[k]*d[k];}float L=sqrtf(l)+1e-6f;for(int k=0;k<3;k++)d[k]/=L;float c=m[0]*d[0]+m[1]*d[1]+m[2]*d[2];c=c*.85f+.15f;if(c<=0||l>r2*30)continue;if(raio(o,d,L-.10f)>=L-.11f)v+=c/(1+l/r2);}out[i]=v/ns;}}

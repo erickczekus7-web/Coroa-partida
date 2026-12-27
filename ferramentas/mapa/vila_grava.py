@@ -123,7 +123,7 @@ def pa(x,ct,tp,nm=False,mm=False,al=34962,st=None):
     a=dict(bufferView=pb(x.tobytes(),al,st),componentType=ct,count=len(x) if x.ndim>1 else x.size,type=tp);nm and a.update(normalized=True);mm and a.update(min=x.min(0).tolist(),max=x.max(0).tolist());ac.append(a);return len(ac)-1
 ME=[]
 def prim(P,C,I,m,UV=None):
-    q9=(0,1024,512,256,1024,1024)[m];P=np.round(P*(q9 or 1024))/(q9 or 1024);UV=None if UV is None else np.round(UV*512)/512
+    q9=(0,1024,512,256,1024,1024,1024,1024)[m];P=np.round(P*(q9 or 1024))/(q9 or 1024);UV=None if UV is None else np.round(UV*512)/512
     A=dict(POSITION=pa(P.astype('<f4'),5126,'VEC3',mm=True),COLOR_0=pa((np.clip(C,0,1)*255+.5).astype('u1'),5121,'VEC4',True))
     if UV is not None:A['TEXCOORD_0']=pa(UV.astype('<f4'),5126,'VEC2')
     return dict(attributes=A,indices=pa(I.ravel().astype('<u4' if len(P)>65535 else '<u2'),5125 if len(P)>65535 else 5123,'SCALAR',al=34963),material=m)
