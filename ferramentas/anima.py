@@ -41,7 +41,7 @@ for a in j['animations']:
     cl=a['name'];sm=[];chn=[];T=0
     for c in a['channels']:
         s_=a['samplers'][c['sampler']];y=ac(j,B,s_['output']).astype(float);k=JI.index(c['target']['node']) if c['target']['node'] in JI else -1;T=max(T,float(ac(j,B,s_['input']).max()))
-        if ESP=='zefirin' and c['target']['path']=='rotation' and k in(4,5,6,7) and cl!='defeat':y=y*np.where(y[:,3:]<0,-1,1)*V([.2,.2,.2,1.]);y=y/np.linalg.norm(y,axis=1,keepdims=True)
+        if ESP in('zefirin','pirotek') and c['target']['path']=='rotation' and k in(4,5,6,7) and cl!='defeat':y=y*np.where(y[:,3:]<0,-1,1)*V([.2,.2,.2,1.]);y=y/np.linalg.norm(y,axis=1,keepdims=True)
         if c['target']['path']=='rotation' and k in POSE:y=qm(POSE[k],y)
         if c['target']['path']=='translation' and k==1:y=y+(DESCE if ESP not in('zefirin','velbin') else np.outer((np.linspace(1,0,len(y))**.5 if cl=='defeat' else np.ones(len(y))),V([0,.075,0])))
         sm.append({**s_,'input':c_(s_['input']),'output':pa(y.astype('<f4'),5126,'VEC4' if y.shape[1]==4 else 'VEC3',alvo=None)});chn.append({**c,'sampler':len(sm)-1})

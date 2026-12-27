@@ -90,3 +90,4 @@ if REP:
         c=mix(c,'2a1a1a',ss(.0085,.0045,np.linalg.norm((q-na)*V([1,1.3,.8]),axis=1))*.9);b=ss(.0065,.0035,np.abs(p[:,1]-yb))*(p[:,2]>.375);c=mix(c,'3a1a18',b*.92);return np.clip(c,0,1),0*b,b,z0
 
 exec(open('fam_l2.py').read())
+if NV7:exec(open('fam_m2.py').read())

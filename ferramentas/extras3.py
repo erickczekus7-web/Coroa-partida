@@ -195,7 +195,7 @@ if ESP=='noctivar':
             def f(u,v,k=k,Ta=Ta,Tb=Tb):
                 uu=u*(1-.22*np.sin(np.pi*v));a=cur(Ta,uu,k);b=cur(Tb,uu,k+1) if Tb is not None else np.outer(1-uu,A0)+np.outer(uu,A0+E((.0,-.30,-.03)));X=a*(1-v)[:,None]+b*v[:,None]-np.outer(np.sin(np.pi*v)*np.sin(np.pi*np.clip(u,0,1)*.8)*.030,V([0,.1,1]));vv=ss(.10,.02,np.abs(np.mod(v*3+.25*np.sin(u*9),1)-.5));g=pal(AS_,u**1.4+.14*(ruido(X,18.)-.5));return X,np.clip(g*(1-.25*vv)[:,None]*(.85+.25*ruido(X,60.)[:,None])+hx('c05080')*(vv*ss(.6,.75,ruido(X,9.,5.))*.35)[:,None],0,1)
             MB.add(*grade(f,19,11,wa,fech=False))
-if LIV:exec(open('extras4.py').read());exec(open('extras6.py').read())
+if LIV:exec(open('extras4.py').read());exec(open('extras6.py').read());NV7 and exec(open('extras7.py').read())
 if ESP in('marelis','gorbin','gorath','velbin','umbralis','florbin','silvaris','calangui','calanguix','albadrag'):
     exec(open('extras4.py').read());exec(open('extras5.py').read())
 for q_p,mt_ in((GE,8),(BZ,9)):q_p.fim(mt_)
