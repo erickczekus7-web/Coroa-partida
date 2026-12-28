@@ -119,7 +119,7 @@ def jacira(p,q):  # moradora do fim do pântano: trança grisalha, faixa, xale a
     m=MD+V((-.004,-.030,.020));z=m*V((1,0,1));yield 'madeira',caps(p,z+V((0,.012,0)),z+V((.004,.700,0)),.0095,.0120)
 B=dict(damiao='aldeao',anselmo='marceneiro',valdo='mercador',mensageiro='aldeao',iolanda='alde_',marta='alde_',jurandir='mercador',ciro='mercador',otavio='mercador',nair='campones',jacira='campones')
 G.BASE_DE.update(B);G.OCULOS.update(('valdo','otavio'))
-CABELO=dict(damiao='1c1412',anselmo='a8481c',valdo='e4e0d8',mensageiro='7a3a1c',iolanda='c4c0d2',marta='6a3418',jurandir='17100e',ciro='d8a848',otavio='8c8680',nair='b8461a',jacira='6c6664')
+CABELO=dict(damiao='1c1412',anselmo='a8481c',valdo='e4e0d8',mensageiro='7a3a1c',iolanda='c4c0d2',marta='6a3418',jurandir='17100e',ciro='b88e4e',otavio='8c8680',nair='b8461a',jacira='6c6664')
 PELES=dict(damiao='8a5a3c',anselmo='c98f6c',valdo='e6b898',mensageiro='e2a884',iolanda='ecc8b4',marta='f2c4a4',jurandir='9c6846',ciro='f0c0a0',otavio='eebb9c',nair='f4c8aa',jacira='a26c4a')
 OLHOS=dict(damiao='3a2412',anselmo='4a7a5a',valdo='4a7a9a',mensageiro='4a6a2a',iolanda='7a5aa8',marta='5a3a20',jurandir='3a2412',ciro='3a7ab0',otavio='5a6a7a',nair='3a8a4a',jacira='3a2412')
 G.CB.update(CABELO);G.PL.update(PELES);G.OLH.update(OLHOS)

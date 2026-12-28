@@ -54,7 +54,7 @@ def desenha(nome):
         T=V([0,-1.,0])+V([0,0,.25]);T=nz(T-(N0*(N0@T)[:,None]));fi=G.fios(S)*.55;T1=nz(T+N0*(.10+fi)[:,None]);T2=nz(T+N0*(-.16+fi*1.4)[:,None]);an_=lambda T_,p:np.sqrt(np.clip(1-(T_*hv).sum(1)**2,0,1))**p
         esp=pele*(nh**26*.085+nh**90*.10)*(.20+.80*s)+pele*nf**30*.03+tec*nh**10*.020*s;ecab=(cab*(.12+.88*s)*ao*np.clip(nl+.45,0,1))[:,None]*(an_(T1,170)[:,None]*.17*V([1.,.95,.85])+an_(T2,48)[:,None]*.30*np.clip(c*1.7,0,1))
         hz=R[:,1]+.05*G.ru(X,30.,3.,2);env=(ss(.05,.12,hz)*(1-.55*ss(.12,.9,hz))*.24+ss(.82,.95,R@K)*1.15*(.3+.7*s)+ss(.70,.90,R@F)*.22+ss(.0,-.7,hz)*.10+fr**4*.25)*met*(.25+.75*ao)
-        x,y,z=S.T;ax=np.abs(x);lin=c**np.where(pele,1.90,2.15)[:,None];o=lin*luz+rim[:,None]*V([.72,.80,1.10])*(.22+.78*lin)*.9+esp[:,None]*V([1.,.93,.84])+ecab+env[:,None]*(.30+.70*lin/np.maximum(lin.max(1,keepdims=True),.05))*V([1.,.96,.90])
+        x,y,z=S.T;ax=np.abs(x);lin=c**np.where(pele,2.12,np.where(cab,1.85,2.15))[:,None];lc=lin.mean(1,keepdims=True);lin=np.where((nomes=='cabelo')[:,None],lc+(lin-lc)*.80,lin);o=lin*luz+rim[:,None]*V([.72,.80,1.10])*(.22+.78*lin)*.9+esp[:,None]*V([1.,.93,.84])+ecab+env[:,None]*(.30+.70*lin/np.maximum(lin.max(1,keepdims=True),.05))*V([1.,.96,.90])
         # olho úmido: sombra da pálpebra e dois reflexos da janela
         if olho.any():
             RO.ATUAL=nome;g=RO.par();r_=.0142*g['olh'];u=(x-np.sign(x)*.0262+.0013)/r_;v=(y-.8893)/r_;fe=RO.fenda(ax,y);sb=.42+.58*ss(.0,.0036,-fe)*ss(.95,.10,v);oo=lin*(.86*sb*(.75+.25*s))[:,None]*V([1.05,1.,.97])
