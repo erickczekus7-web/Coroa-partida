@@ -10,11 +10,16 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();SITE.pedido=e;SITE.pronto&&SITE.pronto()});
 addEventListener('appinstalled',()=>{SITE.pedido=null;document.getElementById('inst')?.remove()});
 SITE.lista=fetch('arquivos.json').then(r=>r.json()).then(j=>{SITE.versao=j.versao;return j}).catch(()=>({}));
+// descompacta em segundo plano, para não travar o jogo enquanto uma região carrega
+SITE.abre=(()=>{let w=null,n=0;const esp=new Map;return b=>{if(w===0)return null;if(!w)try{w=new Worker('lib/abre.js');w.onmessage=e=>{const f=esp.get(e.data[0]);esp.delete(e.data[0]);f&&f(e.data[1])};w.onerror=()=>{w=0;for(const f of esp.values())f(null);esp.clear()}}catch(e){w=0;return null}
+return new Promise(ok=>{esp.set(++n,ok);w.postMessage([n,b],[b])})}})();
 // baixa um modelo: primeiro do próprio site (ou do que já está guardado no aparelho), depois do armazém externo; e descompacta
 SITE.pega=async f=>{const vai=u=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('GET',u);x.responseType='arraybuffer';x.timeout=120000;x.onload=()=>x.status<300&&x.response&&x.response.byteLength?ok(x.response):no(Error('HTTP '+x.status));x.onerror=x.ontimeout=()=>no(Error('falha de rede'));x.send()});
 let b;const j=await SITE.lista,g=(j.armazem||'')&&f.startsWith('modelos/')&&j.armazem+f+'?v='+((j.arquivos||{})[f]||j.versao);const dono=navigator.serviceWorker&&navigator.serviceWorker.controller;
 try{b=await vai(g&&!dono?g:f)}catch(e){if(!g)throw e;b=await vai(dono?g:f)}
-const c=new Uint8Array(b);if(c[0]!=31||c[1]!=139)return b;SITE.kb=b.byteLength/1024|0;
+let c=new Uint8Array(b);if(c[0]!=31||c[1]!=139)return b;SITE.kb=b.byteLength/1024|0;
+if(window.DecompressionStream)try{const r=await SITE.abre(b);if(r)return r}catch(e){}
+if(!b.byteLength){b=await vai(dono||!g?f:g);c=new Uint8Array(b)}
 if(window.DecompressionStream)try{return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}catch(e){}
 if(!window.fflate)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/fflate.js';s.onload=ok;s.onerror=()=>no(Error('falha de rede'));document.head.append(s)});return fflate.gunzipSync(c).slice().buffer};
 </script>
@@ -115,7 +120,7 @@ window.GOLPEIA3=(g,id)=>{const G=window.GOLPES;if(G)for(const n of['attack','hit
 function recurso(id){const n=NIVEIS[M.nivel],url='modelos/criaturas/'+String(id).padStart(3,'0')+(COM_LEVE[id]?['_b','_l','_m'][M.nivel]:M.nivel<2?'_l':'')+'.glb';const ck=url+(n.simples?'#':'');let r=recs.get(ck);if(r){recs.delete(ck);recs.set(ck,r);return r}
 r={id,url,ck,usos:0,livres:[]};recs.set(ck,r);
 r.p=baixar(url).then(bin=>new Promise((ok,no)=>{const cib=window.createImageBitmap,t0=performance.now();window.createImageBitmap=undefined;
-leitor().parse(bin.slice(0),'',g=>{FOGO(g.scene);n.simples||LUZ(g.scene);if(n.simples)g.scene.traverse(m=>{if(m.isMesh&&!m.material.isMeshBasicMaterial){const a=m.material;m.material=new T.MeshLambertMaterial({color:a.color,map:a.map,vertexColors:a.vertexColors,emissive:a.emissive,emissiveMap:a.emissiveMap,side:a.side,skinning:true});a.dispose()}});
+leitor().parse(bin.partes?bin:bin.slice(0),'',g=>{FOGO(g.scene);n.simples||LUZ(g.scene);if(n.simples)g.scene.traverse(m=>{if(m.isMesh&&!m.material.isMeshBasicMaterial){const a=m.material;m.material=new T.MeshLambertMaterial({color:a.color,map:a.map,vertexColors:a.vertexColors,emissive:a.emissive,emissiveMap:a.emissiveMap,side:a.side,skinning:true});a.dispose()}});
 const c=cargas.find(c=>c.url==url);if(c&&c.preparo==null)c.preparo=performance.now()-t0|0;GOLPEIA3(g,id);r.g=g;pelagem(g.scene);ok(g)},no);window.createImageBitmap=cib}));return r}
 // cópia leve de uma criatura: ossos próprios (um esqueleto só), resto compartilhado
 // todos com o mesmo número de ossos: assim as criaturas dividem os mesmos efeitos, sem compilar nada no meio da luta
