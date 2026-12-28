@@ -1,5 +1,5 @@
 {
- "versao": "2026.12.28-56",
+ "versao": "2026.12.28-57",
  "armazem": "https://coroa-modelos.erickczekus7.workers.dev/",
  "arquivos": {
   "modelos/arenas/0.glb": "b9501cd55d4b",
@@ -217,7 +217,7 @@
   "lib/golpes.js": "d66763464e78",
   "lib/mapa.js": "cac8022ad189",
   "lib/meshopt_decoder.js": "fabafaaa29cb",
-  "lib/musica.js": "fbca3e7592ea",
+  "lib/musica.js": "16a2a703473d",
   "lib/sons.js": "42b68f8e6efb",
   "lib/three.min.js": "9274bbcec8d9",
   "icones/192.png": "6248ae15d3ff",
