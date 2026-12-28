@@ -46,10 +46,11 @@ def saia(p,y0,y1,r0,r1,ez=.85,n=9,a=.010,s=0.,fr=0.):
     y=p[...,1];t=np.clip((y0-y)/(y0-y1),0,1);z=p[...,2]-fr*t;r=np.hypot(p[...,0],z/ez);R=r0+(r1-r0)*t**.85+dobra(p,n,s,y0-.02,y1,a,s);k=(r-R)*ez*.93;return np.maximum(np.maximum(k,y-y0),y1+.006*np.sin(np.arctan2(p[...,0],z)*n+s)-y)
 def cabeca(p,q,pele,sexo,idade=0):
     d=eli(p,(0,.897,-.004),(.068,.082,.076));d=un(d,eli(p,(0,.856,.022),(.048,.040,.048)),.03);d=un(d,eli(p,(0,.832,.048),(.018 if sexo=='m' else .013,.013,.014)),.022)
-    d=un(d,caps(p,(0,.893,.066),(0,.868,.082),.0055,.0095 if sexo=='m' else .0075),.012);d=un(d,eli(q,(.0105,.866,.073),(.006,.005,.006)),.006)
+    hf=globals().get('HD',0) and sexo=='f'
+    d=un(d,caps(p,(0,.893,.0655 if hf else .066),(0,.868,.0795 if hf else .082),.0045 if hf else .0055,.0095 if sexo=='m' else .0062 if hf else .0075),.012);d=un(d,eli(q,(.0085 if hf else .0105,.866,.0715 if hf else .073),(.0045,.004,.005) if hf else (.006,.005,.006)),.006)
     d=un(d,eli(q,(.030,.868,.052),(.018,.016,.014)),.014) # maçãs
     d=-un(-d,eli(q,(.0275,.890,.076),(.0165,.0125,.0095)),.010)
-    d=un(d,eli(q,(.0265,.8895,.0575),(.0128,.0128,.0128)),.002);d=un(d,caps(q,(.012,.9095,.0725),(.040,.9100,.0595),.0050,.004),.010)
+    d=un(d,eli(q,(.0265,.8895,.0575),(.0128,.0128,.0128)),.002);d=un(d,caps(q,(.012,.9115 if hf else .9095,.0700 if hf else .0725),(.040,.9120 if hf else .9100,.0580 if hf else .0595),.0032 if hf else .0050,.003 if hf else .004),.010)
     d=un(d,eli(p,(0,.848,.0665),(.0165,.0045,.0060)),.006);d=un(d,eli(q,(.0705,.885,-.004),(.0085,.017,.012)),.006)
     q_=caps(p,(0,.76,-.006),(0,.84,-.008),.036 if sexo=='m' else .029,.034 if sexo=='m' else .028);return un(d,q_,.016)
 def maos(q):
@@ -347,7 +348,7 @@ def pesos(nome,P):
 # ---- pintura ----
 CB=dict(coroa1='c8902a',coroa2='c8902a',coroa3='c8902a',tecela='b9b2ac',marceneiro='3a2318',pescador='a8a49a',cavalarico='a04a1c',armadura='8f8a86',freira='7a5232',isolda='c8923a',morvane='1c1620',guarda='3a3440',baldo='8f8a86',bruxa='2f7a4e',heroi='5a3218',aldeao='7a4a24',alde_='d8a24a',mercador='4a3020',campones='2c1c16',abadessa='999999');PL=dict(coroa1='c8902a',coroa2='c8902a',coroa3='c8902a',tecela='e6b494',marceneiro='b87a54',pescador='cf9a78',cavalarico='e8b08c',armadura='e0a884',freira='f0c4a2',isolda='f0c4a4',morvane='d6c2c0',guarda='a89c98',baldo='e0a884',bruxa='c9c69c',heroi=PELE,abadessa='e8bd9c',aldeao='d99c74',alde_='efc09c',mercador='dfa380',campones='c98d66');OLH=dict(coroa1='c8902a',coroa2='c8902a',coroa3='c8902a',tecela='4a6a5a',marceneiro='4a2c18',pescador='5a7a8a',cavalarico='3a7a8a',armadura='4a6a8a',freira='4a7a4a',isolda='2f7fa8',morvane='d02818',guarda='c03828',baldo='4a6a8a',bruxa='b8c020',heroi='4a7a3a',abadessa='4a6a9a',aldeao='5a3a20',alde_='3a78b0',mercador='5a3a20',campones='4a2a18')
 def mix(c,k,w):k=hx(k) if isinstance(k,str) else k;return c*(1-w[:,None])+k*w[:,None]
-BASE_DE={};VAR={};OCULOS=set();FRISO={}  # moradores.py preenche: modelo de base, cores por peça, óculos e friso da capa
+EXPR='';HD=0;SERIO=set();BASE_DE={};VAR={};OCULOS=set();FRISO={}  # moradores.py preenche: modelo de base, cores por peça, óculos e friso da capa
 def pinta(q,nome,P,N):
     q0=q;q=BASE_DE.get(q,q);vc=VAR.get(q0,{})
     n=len(P);x,y,z=P.T;ax=np.abs(x);r1=ru(P,30.,1.,3);r2=ru(P,110.,2.,2);tec=.5+.5*np.sin(y*1500)*np.sin((x+z)*1500)
@@ -366,11 +367,16 @@ def pinta(q,nome,P,N):
         if nome=='pele':
             f=z>.02;c=mix(c,'e07058',.34*f*np.exp(-(((ax-.036)/.015)**2+((y-.868)/.012)**2)));c=mix(c,'e07058',.22*f*np.exp(-((x/.010)**2+((y-.868)/.009)**2)))
             c=mix(c,'7a3a28',.30*np.exp(-(((ax-.0265)/.020)**2+((y-.8895)/.015)**2))*f)
-            mo='b8584a' if q in('alde_','campones','freira','isolda') else 'a85c48';c=mix(c,mo,f*.85*ss(1.15,.75,np.hypot(x/.0165,(y-.8465-ax*ax*12)/.0055)));c=mix(c,'5a2018',f*.8*ss(.0020,.0006,np.abs(y-.8468-ax*ax*14))*(ax<.0150))
+            fem=q in('alde_','campones','freira','isolda','abadessa','tecela') and HD;kk=12+(16 if HD and q0 not in SERIO else 0);lb=.0055*(1.25 if fem else 1);es=(1.24 if fem else 1.12) if HD else 1.;mo='c4504e' if fem else 'b8584a' if q in('alde_','campones','freira','isolda') else 'a85c48';c=mix(c,mo,f*.85*ss(1.15,.75,np.hypot(x/.0165,(y-.8465-ax*ax*kk)/lb)));c=mix(c,'5a2018',f*.8*ss(.0020,.0006,np.abs(y-.8468-ax*ax*(kk+2)))*(ax<.0150))
             # olhos
-            u=(ax-.0265)*1.;v=y-.8895;ol=f*ss(1.12,.98,np.hypot(u/.0118,v/(.0080+.0012*(u<0))));c=mix(c,'fbf6ee',ol);ir=np.hypot(u+.0008,(v+.0002)/1.05);c=mix(c,OLH[q0],ol*ss(.0068,.0060,ir));c=mix(c,'140a08',ol*ss(.0036,.0029,ir));c=mix(c,hx(OLH[q0])*.35,ol*ss(.0052,.0066,ir)*ss(.0076,.0068,ir)*.8);c=mix(c,'ffffff',ol*ss(.0019,.0012,np.hypot(x-np.sign(x)*.0265+.0022,v-.0028)))
-            ci=f*ss(.0024,.0010,np.abs(np.hypot(u/.0125,v/.0088)-1)*.009)*ss(-.0005,.0025,v)*(np.abs(u)<.0135);c=mix(c,'2a1410',ci*.95);c=mix(c,'8a4a38',f*.35*ss(.0016,.0006,np.abs(v+.0098-u*u*22))*(np.abs(u)<.010))
-            so=f*ss(.0042,.0022,np.abs(y-((.9095+.0025*np.sin((ax-.010)*85)) if q not in('abadessa','alde_','campones') else .9115+.0030*np.sin((ax-.008)*82))))*ss(.009,.013,ax)*ss(.043,.037,ax);c=mix(c,hx('c8c4c0' if q=='abadessa' else CB[q0])*(.8 if q!='alde_' else .75),so*.92)
+            u=(ax-.0265)/es;v=(y-.8895)/es;ol=f*ss(1.12,.98,np.hypot(u/.0118,v/(.0080+.0012*(u<0))));c=mix(c,'fbf6ee',ol);ir=np.hypot(u+.0008,(v+.0002)/1.05);c=mix(c,OLH[q0],ol*ss(.0068,.0060,ir));c=mix(c,'140a08',ol*ss(.0036,.0029,ir));c=mix(c,hx(OLH[q0])*.35,ol*ss(.0052,.0066,ir)*ss(.0076,.0068,ir)*.8);c=mix(c,'ffffff',ol*ss(.0019,.0012,np.hypot(x-np.sign(x)*.0265+.0022,v-.0028)))
+            if fem:c=mix(c,'8a4a5a',f*.30*ss(1.75,1.05,np.hypot(u/.0125,(v-.002)/.0098))*(1-ol))
+            ci=f*ss(.0024,.0010,np.abs(np.hypot(u/.0125,v/.0088)-1)*.009)*ss(-.0005,.0025,v)*(np.abs(u)<.0135);c=mix(c,'2a1410',ci*.95);c=mix(c,'2a1410',f*.95*fem*ss(.0022,.0010,np.abs(v-.0040-.55*(u-.0115)))*(u>.0095)*(u<.0165));c=mix(c,'8a4a38',f*.35*ss(.0016,.0006,np.abs(v+.0098-u*u*22))*(np.abs(u)<.010))
+            so=f*ss(.0042-.0014*fem,.0022-.0010*fem,np.abs(y-((.9095+.0025*np.sin((ax-.010)*85)) if not fem and q not in('abadessa','alde_','campones') else (.9115+.0035*fem)+(.0030+.0012*fem)*np.sin((ax-.008)*82))))*ss(.009,.013,ax)*ss(.043,.037,ax);c=mix(c,hx('c8c4c0' if q=='abadessa' else CB[q0])*(.8 if q!='alde_' else .75),so*.92)
+            if EXPR=='fala':  # boca aberta
+                bo=f*ss(1.06,.94,np.hypot(x/(.0128),(y-.8452)/.0088));c=mix(c,mo,f*.9*ss(1.30,1.12,np.hypot(x/.0140,(y-.8452)/.0100)));c=mix(c,'3a0e10',bo);c=mix(c,'c05a56',bo*ss(1.05,.85,np.hypot(x/.0095,(y-.8385)/.0045)));c=mix(c,'fbf4ea',bo*ss(.8498,.8506,y)*(ax<.0100))
+            if EXPR=='pisca':  # pálpebra fechada
+                pal=hx(base)*np.array([.93,.86,.84]);lo=f*ss(1.30,1.10,np.hypot(u/.0125,v/.0098));c=mix(c,pal,lo);c=mix(c,'2a1410',f*.95*ss(.0019,.0009,np.abs(v+.0046-u*u*26))*(np.abs(u)<.0128))
             if q in('abadessa','bruxa'):c=mix(c,'9a6048',.40*f*(ss(.0016,.0005,np.abs(ax-.020-.35*(.866-y)))*(y<.868)*(y>.845)+ss(.0014,.0004,np.abs(v-.004+(ax-.045)*.6))*(ax>.040)*(ax<.052)))
             if q=='tecela' or q0 in OCULOS:
                 d=np.minimum(np.abs(np.hypot(ax-.0275,(y-.8880)/.95)-.0178),np.maximum(np.abs(y-.8915),ax-.0100));d=np.minimum(d,np.maximum(np.abs(y-.8905),.0450-ax));c=mix(c,'c8902a',(z>-.01)*ss(.0019,.0009,d))
@@ -445,7 +451,7 @@ def pinta(q,nome,P,N):
     if nome=='flamula':c=mix(c,'f0e2b8',.9*ss(.004,.002,np.abs(np.abs(y-.885)-.026)))
     if nome=='manto':g=np.arctan2(x,z);c=mix(c,'1e1230',.45*ss(.4,.95,.5-.5*np.sin(g*9+ru(P*V([1,.25,1]),9.,6.)*2.2+6)));c=mix(c,'7ae08a',.85*(ss(.004,.002,np.abs(y-.105))+ss(.004,.002,np.abs(np.hypot(((g*4)%1-.5)*.045,y-.135)-.013))));c=mix(c,'5a5238',.5*ss(.09,.02,y)*ss(.3,.6,r1))
     if nome=='manga_b':c=mix(c,'7ae08a',.8*ss(MA[1]+.018,MA[1]+.012,y))
-    if nome=='chapeu' and q=='bruxa':c=mix(c,'6a4a8a',.35*ss(.4,.8,r1));c=mix(c,'8a7a50',.6*(ru(P,22.,3.)>.70)*(y>.99))
+    if nome=='chapeu' and q=='bruxa':c=mix(c,'6a4a8a',.35*ss(.4,.8,r1));c=mix(c,'8a7a50',(0. if HD else .6)*(ru(P,22.,3.)>.70)*(y>.99))
     if nome=='musgo':c=mix(c,'8a9a50',.6*ss(.45,.7,r1));c=mix(c,'34452a',.5*ss(.4,.9,np.sin(np.arctan2(x,z)*26)*np.sin(y*180)))
     if nome in('cristal','pocao','pocao2'):return mix(np.tile(hx(base),(n,1)),'ffffff',.5*ss(.3,.9,N[:,1]))
     if nome=='xale':g=np.arctan2(x,z);c=mix(c,'c8a8d8',.75*ss(.003,.0015,np.abs(y-.625+.060*np.cos(g))));c=mix(c,'e0cce8',.55*ss(.4,.7,np.sin(g*26)*np.sin(y*260))*(y<.72));
