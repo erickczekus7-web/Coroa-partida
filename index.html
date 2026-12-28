@@ -531,7 +531,7 @@ else{let a0=d>.01?Math.atan2(-u,-v):Math.atan2(-vx,-vy),a=a0;
 if(vh>.3&&vh<14){const h=Math.atan2(vx,vy),k=gira(h,a0);if(Math.abs(k)<1.45){if(!pet.lado)pet.lado=k<0?-1:1;a=h+pet.lado*1.75}else pet.lado=0}else pet.lado=0;
 const pos=(t,r)=>[px+Math.sin(t)*r,py+Math.cos(t)*r];if(d<R-.03||a!=a0){if(!livre(...pos(a,R))){const s=pet.lado||1;for(const k of[.4,-.4,.8,-.8,1.2,-1.2,1.7,-1.7,2.2,-2.2,2.7,-2.7,3.14])if(livre(...pos(a+k*s,R))){if(pet.lado&&k<-1)pet.lado=-pet.lado;a+=k*s;break}}
 const g=gira(a0,a),p=Math.max(-dt*7,Math.min(dt*7,g)),r=Math.min(R,d+dt*(vh+5));[pet.x,pet.y]=pos(a0+p,r)}}
-const mx=pet.x-ox,my=pet.y-oy,q=Math.hypot(mx,my);pet.v=(pet.v||0)+(Math.min(9,q/Math.max(dt,.004))-(pet.v||0))*Math.min(1,dt*10);if(pet.v>.35&&q>.002)pet.g=Math.atan2(mx,my);else if(d<R+.8&&vh<.2)pet.g=Math.atan2(px-pet.x,py-pet.y)}
+const mx=pet.x-ox,my=pet.y-oy,q=Math.hypot(mx,my);pet.v=(pet.v||0)+(Math.min(9,q/Math.max(dt,.004))-(pet.v||0))*Math.min(1,dt*10);if(pet.v>.35&&q>.002)pet.g=Math.atan2(mx,my);else if(d<R+.8&&vh<.2||pet.g==null)pet.g=Math.atan2(px-pet.x,py-pet.y)}
 // ===== Salas em 3D: igreja, loja, estábulo e casa =====
 const SALA3={cura:0,loja:1,estabulo:2,casa:3,tecela:4,marceneiro:5,pantano:6},LIM3={cura:[3.1,6.9,3.95,7.9],loja:[1.5,8.6,3.95,7.9],estabulo:[1.4,8.6,3.6,7.9],casa:[1.2,8.4,4.6,7.9],tecela:[2.4,8.5,4.6,7.9],marceneiro:[1.3,8.1,4.6,7.9],pantano:[2.0,8.2,4.6,7.9]};let sala3k='';
 // cada casa do mapa: [interior, quem mora, modelo]
