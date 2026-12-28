@@ -1,5 +1,5 @@
 {
- "versao": "2026.12.28-60",
+ "versao": "2026.12.28-61",
  "armazem": "https://coroa-modelos.erickczekus7.workers.dev/",
  "arquivos": {
   "modelos/arenas/0.glb": "b9501cd55d4b",
@@ -206,7 +206,7 @@
   "modelos/mapas/chefes.glb": "8412e7148182",
   "modelos/mapas/ermos.glb": "af8bb9110c96",
   "modelos/mapas/gente.glb": "266cf4e62685",
-  "modelos/mapas/interior.glb": "fc2d43c60fc5",
+  "modelos/mapas/interior.glb": "13958257ebc5",
   "modelos/mapas/moradores.glb": "7e3abe956a7c",
   "modelos/mapas/pantano.glb": "9ebc1698b26c",
   "modelos/mapas/serra.glb": "cb4a5b90b9ad",
@@ -216,7 +216,7 @@
   "lib/efeitos.js": "02ec4e50f0cf",
   "lib/fflate.js": "f1207c7b7730",
   "lib/golpes.js": "d66763464e78",
-  "lib/mapa.js": "64493d377861",
+  "lib/mapa.js": "8cfe33dc6e24",
   "lib/meshopt_decoder.js": "fabafaaa29cb",
   "lib/musica.js": "16a2a703473d",
   "lib/sons.js": "42b68f8e6efb",
