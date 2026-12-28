@@ -27,7 +27,7 @@ def damiao(p,q):  # viajante: chapéu de feltro, capa de estrada, cajado e manta
 def anselmo(p,q):  # mineiro: barba ruiva cheia, gorro de couro com lamparina, picareta
     yield from sem(marceneiro,p,q,'pele','pena','avental','lamina','madeira','cabelo');yield 'pele',cabeca(p,q,'c98f6c','m');y=p[...,1]
     for n,d in marceneiro(p,q):
-        if n=='cabelo':yield n,un(d,eli(p,(0,.770,.066),(.036,.052,.024))-.003*np.sin(p[...,0]*260+ru(p,28.)*6),.02)
+        if n=='cabelo':yield n,un(d,eli(p,(0,.770,.066),(.036,.052,.024))-.0012*np.sin(p[...,0]*260+ru(p,28.)*6),.02)
     ca=np.maximum(eli(p,(0,.915,-.008),(.0845,.090,.090)),.925-y+.10*p[...,2]);ca=un(ca,np.maximum(np.abs(y-(.928+.10*p[...,2]*-1))-.0065,np.hypot(p[...,0],p[...,2]+.008)-.097),.010);yield 'capacete',np.maximum(ca,-eli(p,(0,.890,-.004),(.070,.066,.074)))
     yield 'ouro_l',np.maximum(caps(p,(0,.956,.070),(0,.956,.092),.018,.020),-9.);yield 'lamp',eli(p,(0,.956,.104),(.0155,.0155,.012))
     m=MD+V((-.004,-.032,.018));a=m+V((0,.075,-.022));b=m+V((0,-.235,.060));yield 'madeira',caps(p,a,b,.0090,.0110);k=b+V((0,.012,-.003));cu=9.
@@ -36,8 +36,8 @@ def anselmo(p,q):  # mineiro: barba ruiva cheia, gorro de couro com lamparina, p
     yield 'cordao',np.maximum(np.hypot(tronco(p,1.20,.022,k=.013),(p[...,0]*.75+(y-.62)*.66))-.0095+.001*np.sin(y*500),.52-y)
 def valdo(p,q):  # o mais velho da rua: careca, barba branca comprida, óculos, colete comprido e bengala
     yield 'pele',cabeca(p,q,'e6b898','m');yield 'pele_mao',maos(q);y=p[...,1]
-    c=np.maximum(np.maximum(cabelo(p,1.5),y-.915+.35*np.maximum(p[...,2]+.02,0)),p[...,2]-.020);c=un(np.maximum(c,.840-y),eli(q,(.074,.900,-.022),(.017,.024,.026))-.002*np.sin(y*300),.012);b=un(eli(p,(0,.832,.034),(.050,.044,.050)),mecha(p,((0,.815,.062),(0,.755,.078),(.004,.690,.092),(.0,.640,.094)),.036),.03)-.003*np.sin(p[...,0]*240+ru(p,26.)*6);b=np.maximum(b,-eli(p,(0,.890,.080),(.062,.036,.050)));b=np.maximum(b,-eli(p,(0,.849,.082),(.016,.005,.020)));yield 'cabelo',np.minimum(np.minimum(un(c,b,.010),bigode(q,1.25,.012)),caps(q,(.013,.9120,.0755),(.043,.9135,.0605),.0062,.004))
-    yield 'camisa',np.maximum(braco(q,(.041,.038,.033))-.0025*np.sin(y*160+q[...,0]*60),.490-y);t=un(tronco(p,1.06,.018),saia(p,.545,.400,.084,.112,.84,8,.005,3.),.02);yield 'camisa',t
+    c=np.maximum(np.maximum(cabelo(p,1.5),y-.915+.35*np.maximum(p[...,2]+.02,0)),p[...,2]-.020);c=un(np.maximum(c,.840-y),eli(q,(.074,.900,-.022),(.017,.024,.026))-.002*np.sin(y*300),.012);b=un(eli(p,(0,.832,.034),(.050,.044,.050)),mecha(p,((0,.815,.062),(0,.755,.078),(.004,.690,.092),(.0,.640,.094)),.036),.03)-.0012*np.sin(p[...,0]*240+ru(p,26.)*6);b=np.maximum(b,-eli(p,(0,.890,.080),(.062,.036,.050)));b=np.maximum(b,-eli(p,(0,.849,.082),(.016,.005,.020)));yield 'cabelo',np.minimum(np.minimum(un(c,b,.010),bigode(q,1.25,.012)),caps(q,(.013,.9120,.0755),(.043,.9135,.0605),.0062,.004))
+    yield 'camisa',np.maximum(braco(q,(.041,.038,.033)),.490-y);t=un(tronco(p,1.06,.018),saia(p,.545,.400,.084,.112,.84,8,.005,3.),.02);yield 'camisa',t
     v=np.minimum(tronco(p,1.06,.018,k=.008),saia(p,.550,.255,.094,.142,.86,9,.009,2.));v=np.maximum(v,-(np.maximum(np.abs(p[...,0])-.026-.06*np.maximum(y-.55,0),.0-p[...,2])));yield 'gibao',v
     yield 'calca',perna(q);yield 'bota',bota(q,.10,.034);yield 'cinto',np.maximum(np.maximum(tronco(p,1.06,.018,k=.004),np.abs(y-.520)-.010),np.abs(p[...,0])-.05)
     m=MD+V((-.004,-.030,.020));z=m*V((1,0,1));yield 'madeira',un(caps(p,z+V((0,.01,.03)),m+V((0,.030,0)),.0080,.0090),caps(p,m+V((0,.030,-.018)),m+V((0,.030,.026)),.0105,.0100),.006)
@@ -56,10 +56,10 @@ def iolanda(p,q):  # vizinha dos Ermos: cabelo prateado solto, faixa, xale lilá
     yield from so(tecela,p,q,'xale');yield 'cinto',np.maximum(tronco(p,.90,k=.009),np.abs(y-.572)-.012);yield 'ouro',np.minimum(cx(p,(0,.572,.066),(.013,.013,.005),.003),eli(p,(0,.752,.078),(.011,.011,.006)))
     a,b=lanterna(MD)(p);yield 'lanterna',a;yield 'luz_l',b
 def marta(p,q):  # padeira: robusta, touca alta de padeiro, bochechas coradas e pão debaixo do braço
-    y=p[...,1];yield 'pele',un(cabeca(p,q,'f2c4a4','f'),eli(p,(0,.838,.034),(.042,.024,.036)),.02);yield 'pele_mao',maos(q)
+    y=p[...,1];yield 'pele',cabeca(p,q,'f2c4a4','f');yield 'pele_mao',maos(q)
     c=np.maximum(cabelo(p,1.1),np.minimum(p[...,2]-.022,.942-y));c=np.maximum(c,.850-y);c=un(c,eli(p,(0,.880,-.092),(.036,.034,.028))-.002*np.sin(y*200),.010);yield 'cabelo',c
     g=np.arctan2(p[...,0],p[...,2]+.012);to=un(eli(p,(0,1.022,-.014),(.098,.046,.098))-.0045*np.sin(g*11),np.maximum(np.hypot(p[...,0],p[...,2]+.012)-.0855,np.maximum(y-1.005,.946-y)),.014);yield 'touca',np.maximum(to,-np.maximum(eli(p,(0,.92,-.010),(.074,.080,.078)),9*0-9))
-    yield 'vestido',un(tronco(p,1.14,.030,busto=1),saia(p,.590,.050,.090,.182,.90,9,.012,1.),.03);yield 'blusa',np.maximum(braco(q,(.046,.044,.040))-.0025*np.sin(y*170),.600-y);yield 'blusa',np.maximum(np.abs(braco(q,(.043,.043,.040)))-.0075,np.abs(y-.606)-.012);yield 'pele_mao',np.maximum(braco(q,(.034,.031,.021)),y-.61)
+    yield 'vestido',un(tronco(p,1.14,.030,busto=1),saia(p,.590,.050,.090,.182,.90,9,.012,1.),.03);yield 'blusa',np.maximum(braco(q,(.046,.044,.040)),.600-y);yield 'blusa',np.maximum(np.abs(braco(q,(.043,.043,.040)))-.0075,np.abs(y-.606)-.012);yield 'pele_mao',np.maximum(braco(q,(.034,.031,.021)),y-.61)
     e=np.minimum(saia(p,.585,.115,.098,.180,.90,9,.012,1.)-.004,np.maximum(tronco(p,1.14,.030,busto=1,k=.008),.57-y));e=np.maximum(e,np.abs(p[...,0])-.064-.028*ss(.55,.2,y)+.020*ss(.60,.70,y));e=np.maximum(np.maximum(e,.02-p[...,2]),y-.715);yield 'avental',np.minimum(e,np.maximum(tronco(p,1.14,.030,busto=1,k=.020),np.abs(y-.580)-.013));yield 'bota',bota(q,.10,.032)
     k=MA+V((.004,-.020,.050));pa=caps(p,k+V((-.010,-.050,-.085)),k+V((.006,.070,.085)),.0270,.0230);u=(p-k)@V((.0,.58,.81));yield 'pao',pa-.004*np.abs(np.sin(u*95))
 def jurandir(p,q):  # vendedor de rua: bigode torcido, cartola, mochila alta com panelas penduradas
@@ -82,9 +82,9 @@ def otavio(p,q):  # vendedor de velas: calvo, suíças grisalhas, óculos, barri
     for n,d in mercador(p,q):
         if n in('cabelo','boina','pena','pele','couro','gibao','camisa'):continue
         yield n,d
-    yield 'pele',un(cabeca(p,q,'eebb9c','m'),eli(p,(0,.836,.034),(.044,.026,.038)),.02)
+    yield 'pele',cabeca(p,q,'eebb9c','m')
     c=np.maximum(np.maximum(cabelo(p,1.4),y-.912+.25*np.maximum(p[...,2]+.02,0)),p[...,2]-.014);c=np.maximum(c,.842-y);c=un(c,caps(q,(.067,.892,.028),(.058,.846,.044),.013,.011)-.002*np.sin(y*260),.010);yield 'cabelo',np.minimum(c,bigode(q,1.15,-.004))
-    yield 'camisa',np.maximum(braco(q,(.045,.042,.037))-.0025*np.sin(y*160+q[...,0]*60),.500-y);yield 'camisa',tronco(p,1.18,.052)
+    yield 'camisa',np.maximum(braco(q,(.045,.042,.037)),.500-y);yield 'camisa',tronco(p,1.18,.052)
     v=np.minimum(tronco(p,1.18,.052,k=.007),saia(p,.545,.300,.098,.140,.92,8,.007,2.,.01));v=np.maximum(v,-(np.maximum(np.abs(p[...,0])-.022-.10*np.maximum(y-.60,0),.0-p[...,2])));yield 'gibao',v
     yield 'laco',np.minimum(eli(p,(0,.768,.066),(.010,.010,.010)),eli(q,(.024,.768,.062),(.020,.013,.009)))
     m=MD+V((-.002,-.020,.034));yield 'ouro_l',np.minimum(np.maximum(np.hypot(p[...,0]-m[0],p[...,2]-m[2])-.030,np.abs(y-m[1]-.006)-.0045),caps(p,m-V((0,.030,0)),m+V((0,.012,0)),.0110,.0130));yield 'vela',caps(p,m+V((0,.012,0)),m+V((0,.066,0)),.0105,.0100);yield 'chama',un(eli(p,m+V((0,.092,0)),(.0080,.0110,.0080)),caps(p,m+V((0,.092,0)),m+V((0,.114,0)),.0060,.0015),.006)
