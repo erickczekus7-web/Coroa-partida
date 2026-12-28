@@ -1,5 +1,5 @@
 {
- "versao": "2026.12.27-47",
+ "versao": "2026.12.27-48",
  "armazem": "https://coroa-modelos.erickczekus7.workers.dev/",
  "arquivos": {
   "modelos/arenas/0.glb": "b9501cd55d4b",
@@ -203,10 +203,10 @@
   "modelos/criaturas/048_l.glb": "3ce574347450",
   "modelos/criaturas/048_m.glb": "cf2fb0b29999",
   "modelos/mapas/cavalo.glb": "fd5afc04bbda",
-  "modelos/mapas/chefes.glb": "d959dfe72f79",
+  "modelos/mapas/chefes.glb": "a95a85bc1058",
   "modelos/mapas/ermos.glb": "af8bb9110c96",
   "modelos/mapas/gente.glb": "266cf4e62685",
-  "modelos/mapas/interior.glb": "9b1eabf9f21a",
+  "modelos/mapas/interior.glb": "fc2d43c60fc5",
   "modelos/mapas/pantano.glb": "9ebc1698b26c",
   "modelos/mapas/serra.glb": "cb4a5b90b9ad",
   "modelos/mapas/vila.glb": "52584bcbd6c5",
@@ -231,8 +231,11 @@
   "icones/retrato_freira.webp": "b391edc93ec5",
   "icones/retrato_guarda.webp": "7a5d30f33e07",
   "icones/retrato_isolda.webp": "8f47027e431f",
+  "icones/retrato_marceneiro.webp": "c6c81ca952b3",
   "icones/retrato_mercador.webp": "46959e28e316",
   "icones/retrato_morvane.webp": "1bb45d54bf49",
+  "icones/retrato_pescador.webp": "961a10f5ed57",
+  "icones/retrato_tecela.webp": "4fb5c4518896",
   "manifest.webmanifest": "dc3321e5456f"
  }
 }

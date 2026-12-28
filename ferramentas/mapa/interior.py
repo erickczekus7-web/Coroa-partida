@@ -289,15 +289,210 @@ def casa_():
     barril(9.55,7.6,1.2);saco(9.15,8.1);vaso(.5,8.2,1.5,0,('f59ac0','ffffff'));vaso(9.5,4.75,1.4,0,('ffc845','e8486a'));cadeira(6.55,3.05,-.7);cadeira(3.75,2.95,.7)
     tapete(3.3,6.7,4.6,7.2,'35608a','e8d8a8','c8603a');lampiao_teto(2.1,4.3,2.1,.95);lampiao_teto(7.9,4.6,2.1,.95)
 casa_.nome='casa'
+# ======== CASA DA TECELÃ ========
+LAS=('c23a4a','e0902e','e8c84a','4a9a5a','3a7ab8','7a4aa8','e88ab0','2a9a9a','f0e8d8')
+def novelo(x,y,z,r,cor):
+    bola((x,y+r,z),(r,r,r),cor,2);a=np.linspace(0,6.283,13)
+    for g in(.5,1.5,2.5):u=V([np.cos(g),.3*np.sin(g*3),np.sin(g)]);v=nz(np.cross(u,V([.2,1,.1])));w=np.cross(nz(u),v);tubo(V([x,y+r,z])+(np.cos(a)[:,None]*v+np.sin(a)[:,None]*w)*r*1.02,[r*.10]*13,tuple(np.clip(hx(cor)*1.18,0,1)) if False else cor,4,can=ROUGH,liso=True,var=.25)
+def cesto(x,z,r=.2,h=.22,cor='b8803c',y=0.):
+    for k in range(6):t=k/5;a=np.linspace(0,6.283,15);R_=r*(.80+.22*t);tubo(np.stack([x+np.cos(a)*R_,0*a+y+.025+h*t,z+np.sin(a)*R_],1),[h*.115]*15,cor if k%2 else 'a06c30',5)
+    tubo([(x,y+.01,z),(x,y+h*.55,z)],[r*.8,r*.8],'5a3a20',10,tampa=True)
+def pano(x0,x1,y0,y1,z,cor,listra,seg=10):  # pano pendurado com dobras e listras
+    n,m=seg,8;P=[];C=[];N=[]
+    for j in range(m+1):
+        for i in range(n+1):
+            u=i/n;v=j/m;q=u*9+x0;P.append((x0+(x1-x0)*u,y0+(y1-y0)*v,z+.035*np.sin(q)*(1.2-v*.8)));N.append((-.30*np.cos(q),0,1.));C.append(hx(listra if (j%4==1) else cor)*(.86+.16*np.sin(q+.8)))
+    k=[(j*(n+1)+i,j*(n+1)+i+1,(j+1)*(n+1)+i+1,(j+1)*(n+1)+i) for j in range(m) for i in range(n)];add(V(P),nz(V(N)),np.clip(V(C),0,1),[t for a,b,c,d in k for t in((a,b,c),(a,c,d))],'solido',V(P)[:,:2],ROUGH)
+def tecela_():
+    tabuado(0,10,1.2,8.75,'a87c50',.27);F=[(1.5,1.62,.85,.85),(5.0,1.62,.85,.85)];parede_f(0,10,1.2,'d6dfd2',F);sala('tecela','cdd8ca','b4c0b0');[ceu_janela(*f[:2],1.2,*f[2:]) for f in F]
+    for x in(.05,3.2,6.6,9.95):viga((x,0,1.25),(x,H,1.25),.13,.10,CARV,(0,0,1),seg=9)
+    viga((0,.08,1.24),(10,.08,1.24),.07,.16,CARV,seg=20);viga((0,2.72,1.9),(10,2.72,1.9),.14,.16,CARV,seg=24)
+    for s,x in((1,.03),(-1,9.97)):[viga((x,0,z),(x,H,z),.13,.09,CARV,(1,0,0),seg=9) for z in(3.4,6.2,8.0)]
+    # tear grande com o pano pela metade
+    with em(8.05,0,2.55):
+        T='7a5232'
+        for a in(-1,1):
+            for z in(-.75,.55):viga((a*.95,0,z),(a*.95,1.75 if z<0 else 1.05,z),.12,.12,T,(0,0,1),seg=6)
+            viga((a*.95,1.02,-.75),(a*.95,1.02,.60),.08,.12,T,seg=4);viga((a*.95,.20,-.75),(a*.95,.20,.55),.08,.10,T,seg=4);viga((a*.95,1.70,-.75),(a*.95,1.05,.50),.06,.08,T,seg=4)
+        viga((-1.05,1.72,-.75),(1.05,1.72,-.75),.13,.13,T,seg=7);tubo([(-.98,1.0,.55),(.98,1.0,.55)],[.075,.075],'9a7040',10,tampa=True);tubo([(-.98,.45,.50),(.98,.45,.50)],[.06,.06],'9a7040',10)
+        def tear(P,C):
+            x,y=P[:,0]-TF[-1][1][0],P[:,1];b=(np.floor(y/.085).astype(int));q=V([hx(c) for c in('c23a4a','f0e2c0','2f6a8a','e0a83a','f0e2c0')])[b%5];l=np.abs(((x*4)%1)-.5)+np.abs(((y*4)%1)-.5)<.22;return np.where(l[:,None],hx('f8f0dc'),q)*(.92+.12*fb(P,20.,1.,2))[:,None]
+        painel((-.84,.46,.575),(1.68,0,0),(0,.55,0),24,14,'c23a4a',mancha=tear);painel((-.84,1.06,.52),(1.68,0,0),(0,.12,-.30),24,5,'c23a4a',mancha=tear)
+        for k in range(42):x=-.82+k*.04;viga((x,1.18,.22),(x,1.70,-.68),.007,.007,('f0e8d8','e0c890')[k%2],seg=1,can=ROUGH)
+        for z,y in((.02,1.30),(-.16,1.40)):viga((-.88,y+.13,z),(.88,y+.13,z),.03,.035,'a5743e',seg=3);viga((-.88,y-.10,z),(.88,y-.10,z),.03,.03,'a5743e',seg=3)
+        viga((-.55,.38,1.05),(.55,.38,1.05),.26,.05,'8a5e34',seg=4);[viga((a*.45,0,1.05),(a*.45,.36,1.05),.06,.20,'8a5e34',(0,0,1),seg=2) for a in(-1,1)];viga((-.15,1.09,.50),(.12,1.09,.52),.05,.04,'c89a5a',ch=.4,seg=1)
+    # panos tingidos no varal
+    tubo([(3.2,2.42,1.9),(4.9,2.32,1.9),(6.6,2.42,1.9)],[.012]*3,'c8b48a',4,liso=True)
+    for x0,x1,y0,c,l in((3.32,3.98,1.10,'3a7ab8','e8e0c8'),(4.06,4.52,1.45,'e0902e','f8e8c0'),(5.52,5.98,1.40,'7a4aa8','e8d0f0'),(6.04,6.50,1.10,'c23a4a','f8e0b0')):pano(x0,x1,y0,2.36,1.9,c,l);[viga((x,2.33,1.92),(x,2.42,1.92),.022,.02,'c89a5a',(0,0,1),seg=1) for x in(x0+.05,x1-.05)]
+    def las(i,x0,x1,y,z):
+        x=x0+.09;k=i
+        while x<x1-.05:novelo(x,y,z-.02,.082,LAS[k%9]);(k%3==0) and novelo(x+.07,y+.13,z,.07,LAS[(k+4)%9]);x+=.185;k+=2 if i%2 else 1
+    estante(2.45,1.45,1.15,4,las,.44)
+    # roca de fiar
+    with em(1.35,0,3.55,.35):
+        viga((-.42,.34,0),(.46,.40,0),.15,.07,'8a5a34',seg=4);[viga((x,0,z),(x*.86,.35,z*.4),.05,.05,'8a5a34',(0,0,1),seg=2) for x,z in((-.38,.16),(-.38,-.16),(.42,0))]
+        roda(.22,.80,0,.38);[viga((.22,.36,s*.07),(.22,.84,s*.07),.05,.035,'7a4a2a',(0,0,1),seg=2) for s in(-1,1)];viga((-.34,.36,0),(-.34,1.18,0),.04,.04,'7a4a2a',(0,0,1),seg=3);bola((-.34,1.16,0),(.095,.17,.095),'f4ecdc',2);tubo([(-.34,1.02,.03),(-.10,.80,.03),(.20,1.17,.03)],[.006]*3,'f4ecdc',3,liso=True);bola((-.18,.50,0),(.05,.06,.05),'c23a4a',1)
+    cadeira(.62,4.25,1.2)
+    # tinas de tingir
+    for x,z,c in((9.35,5.15,'3a7ab8'),(9.30,5.95,'c23a4a'),(9.40,6.75,'e0a02e')):
+        tubo([(x,0,z),(x,.34,z)],[.27,.32],'8a5a30',14);[tubo(np.stack([x+np.cos(a)*r_,0*a+y,z+np.sin(a)*r_],1),[.016]*17,'4a4644',5,can=ROUGH,liso=True) for a in[np.linspace(0,6.283,17)] for y,r_ in((.09,.29),(.27,.318))];a=np.linspace(0,6.283,17);add(V([(x,.30,z)]+[(x+np.cos(q)*.30,.30,z+np.sin(q)*.30) for q in a]),np.tile([0,1.,0],(18,1)),np.vstack([np.clip(hx(c)*1.35,0,1),np.tile(hx(c),(17,1))]),[(0,k+1,k) for k in range(1,17)],'solido',None,ROUGH);viga((x-.12,.24,z+.05),(x+.30,.70,z-.12),.035,.035,'a5743e',seg=2)
+    # mesa de costura
+    mesa(1.05,6.35,.95,1.75,.56)
+    for k,c in enumerate(('3a7ab8','f0e2c0','c23a4a','4a9a5a')):viga((.72,.615+.05*k,5.85),(1.22,.615+.05*k,5.85),.36-.02*k,.045,c,can=ROUGH,ch=.45,seg=2)
+    painel((.72,.592,7.10),(.66,0,0),(0,0,-.80),8,8,'e0a83a',mancha=lambda P,C:np.where((np.abs(((P[:,0]*7)%1)-.5)<.12)[:,None]|(np.abs(((P[:,2]*7)%1)-.5)<.12)[:,None],hx('f8f0dc'),C));[viga((1.24,.60,6.45),(1.24+s*.05,.60,6.70),.016,.012,'b8c0c8',can=ROUGH,seg=1) for s in(-1,1)];[bola((1.24+s*.035,.60,6.41),(.03,.010,.04),'2a2a30',1) for s in(-1,1)];vela(.70,.59,6.22,.15,luz_=.35);novelo(1.32,.59,6.05,.06,'e88ab0');cadeira(1.95,6.3,-1.57)
+    for x,z,cs in((2.95,2.25,(0,2,4)),(8.9,7.75,(5,3,1)),(.65,7.95,(6,7,8))):
+        cesto(x,z,.24,.24);[novelo(x+np.cos(i*2.1)*.10,.17,z+np.sin(i*2.1)*.10,.105,LAS[c]) for i,c in enumerate(cs)];novelo(x,.28,z,.09,LAS[(cs[0]+3)%9])
+    novelo(3.35,0,4.15,.085,'c23a4a');a=np.linspace(0,9,28);tubo(np.stack([3.35+a*.10,0*a+.012,4.22+np.sin(a)*.10+a*.02],1),[.008]*28,'c23a4a',3,liso=True)
+    tapete(3.2,6.8,4.9,7.3,'2f6a72','f0dca8','e0703a');vaso(5.0,2.0,1.1,0,('f59ac0','ffffff'));vaso(9.55,8.15,1.3,0,('ffc845','e8486a'))
+    lampiao_teto(2.0,4.6,2.1,1.0);lampiao_teto(7.9,4.7,2.1,1.0);lampiao_teto(5.0,2.7,2.2,.75)
+tecela_.nome='tecela'
+# ======== OFICINA DO MARCENEIRO ========
+def marceneiro_():
+    tabuado(0,10,1.2,8.75,'8a6440',.33);F=[(2.6,1.70,1.1,.80),(7.6,1.70,1.1,.80)];parede_f(0,10,1.2,'d8b88a',F);sala('marceneiro','d0ae80','b08e62');[ceu_janela(*f[:2],1.2,*f[2:]) for f in F]
+    for x in(.05,4.2,5.8,9.95):viga((x,0,1.25),(x,H,1.25),.14,.10,CARV,(0,0,1),seg=9)
+    for k in range(34):x=k*.295+.147;viga((x,0,1.235),(x,1.02,1.235),.28,.05,('9a7040','8a6238','a87c4a')[k%3],(0,0,1),seg=5)
+    viga((0,1.05,1.27),(10,1.05,1.27),.10,.07,CARV,seg=20);viga((0,2.72,1.9),(10,2.72,1.9),.14,.16,CARV,seg=24)
+    for s,x in((1,.03),(-1,9.97)):[viga((x,0,z),(x,H,z),.13,.09,CARV,(1,0,0),seg=9) for z in(3.4,6.2,8.0)]
+    for cx_,cz_,n,r in((2.6,3.0,420,1.2),(7.4,3.4,300,1.0),(5.0,3.3,90,1.3)):  # serragem e cavacos
+        for _ in range(n):
+            a=rng.random()*6.28;q=r*rng.random()**.6;x,z=np.clip(cx_+np.cos(a)*q*1.3,.2,9.8),max(1.5,cz_+np.sin(a)*q);b=rng.random()*3.14;L=rng.uniform(.02,.055);d=V([np.cos(b),0,np.sin(b)])*L;s=V([-np.sin(b),0,np.cos(b)])*L*.45;p=V([x,.010+rng.random()*.01,z]);add(V([p-d-s,p-d+s+V([0,.02,0]),p+d]),np.tile([0,1.,0],(3,1)),hx(('ecd0a0','d8b070','f4e0b8')[rng.integers(3)]),[(0,1,2)],'folha',None,0,np.zeros(3),V([p]*3)+V([0,.04,0]))
+    # bancada
+    mesa(2.6,1.95,2.5,.85,.66,'9a6e3e');viga((1.45,.24,1.95),(3.75,.24,1.95),.62,.05,'8a5e34',seg=6)
+    with em(1.62,.70,2.38):viga((0,-.10,.05),(0,.05,.05),.34,.10,'7a4a2a',(0,0,1),seg=1);tubo([(0,-.05,.05),(0,-.05,.22)],[.022,.022],'8a929c',7,can=ROUGH,liso=True);viga((-.13,-.05,.21),(.13,-.05,.21),.022,.022,'6b4527',seg=1)
+    viga((2.0,.725,2.0),(3.4,.725,2.05),.20,.045,'e0b878',seg=5)
+    with em(2.62,.755,2.02,.03):viga((-.17,.04,0),(.17,.04,0),.085,.075,'7a4424',seg=2,ch=.25);viga((-.03,.09,0),(.02,.17,0),.05,.016,'c8d2dc',(0,0,1),can=ROUGH,seg=1);bola((-.12,.11,0),(.028,.045,.024),'5a3018',1);bola((.12,.10,0),(.026,.03,.026),'5a3018',1)
+    for k in range(7):a=np.linspace(0,8,12);x,z=2.85+.09*k+rng.normal(0,.03),2.1+rng.normal(0,.09);tubo(np.stack([x+np.cos(a)*.030,0*a+.755+.030+np.sin(a)*.026,z+a*.007],1),[.009]*12,'f4dca8',3,liso=True)
+    viga((3.5,.72,1.8),(3.5,.72,1.62),.22,.06,'c89a5a',seg=1);[viga((1.9+.10*k,.70,1.68),(1.9+.10*k,.90,1.62),.022,.022,('c8902e','8a3a2a','6b4527')[k%3],(0,0,1),seg=1) for k in range(4)]
+    for k,z in enumerate((1.75,2.1)):viga((1.55+1.0*k,.33,z),(2.35+1.0*k,.33,z),.30,.12,('b8834a','caa06a')[k],seg=3)
+    # painel de ferramentas entre as janelas
+    painel((4.32,1.18,1.262),(1.36,0,0),(0,1.10,0),8,8,'6b4a2c',WOOD);[viga((4.28,y,1.28),(5.72,y,1.28),.05,.06,CARV,seg=4) for y in(1.16,2.30)]
+    with em(4.72,1.98,1.31):add(V([(-.30,.05,0),(.30,.02,0),(.30,-.05,0),(-.30,-.13,0)]),np.tile([0,0,1.],(4,1)),hx('c0c8d0'),[(0,2,1),(0,3,2)],'solido',None,ROUGH);[add(V([(x,-.13+.13*(x+.3)-.0,0),(x+.03,-.13+.13*(x+.33),0),(x+.015,-.165+.13*(x+.3),0)]),np.tile([0,0,1.],(3,1)),hx('a8b0b8'),[(0,2,1)],'solido',None,ROUGH) for x in np.arange(-.30,.28,.035)];caixa((-.36,-.03,.01),(.075,.10,.018),'8a4a2a',seg=1)
+    for x,h,t in((5.20,.34,0),(5.42,.30,1),(5.60,.32,0)):
+        viga((x,1.66,1.31),(x,1.66+h,1.31),.028,.028,'a06a38',(0,0,1),seg=1)
+        if t:viga((x-.09,1.66+h,1.31),(x+.09,1.66+h,1.31),.085,.09,'8a5a30',seg=1)
+        else:viga((x-.075,1.66+h,1.31),(x+.075,1.66+h,1.31),.05,.055,'7a828c',can=ROUGH,seg=1)
+    for k in range(7):x=4.46+.10*k;viga((x,1.34,1.31),(x,1.47,1.31),.022,.012,'c0c8d0',(0,0,1),can=ROUGH,seg=1);tubo([(x,1.47,1.31),(x,1.58,1.31)],[.017,.021],('8a3a2a','c8902e','3a6a8a')[k%3],6,tampa=True)
+    an=np.linspace(0,6.283,15);tubo(np.stack([5.42+np.cos(an)*.13,1.42+np.sin(an)*.13,0*an+1.32],1),[.016]*15,'c89a50',5)
+    # pilha de tábuas e toras
+    for i in range(5):
+        for j in range(3-(i>3)):viga((9.05+.28*j-.28,.10+.115*i,2.0+rng.normal(0,.05)),(9.05+.28*j-.28,.10+.115*i,4.7+rng.normal(0,.08)),.25,.09,('d0a468','b8834a','e0b878','a8743e')[(i*2+j)%4],seg=10,ch=.12)
+    for x,l in((6.35,2.25),(6.6,2.45),(6.85,2.15),(7.08,2.4)):viga((x,0,1.75),(x+.06,l,1.33),.20,.045,('d0a468','b8834a','e0b878')[int(x*10)%3],(0,0,1),seg=9)
+    # cavaletes, com uma cadeira em construção
+    for x in(7.0,8.1):
+        for z in(3.15,3.65):[viga((x+s*.13,0,z+(.05 if z>3.4 else -.05)),(x,.56,z),.05,.05,'8a5e34',(0,0,1),seg=2) for s in(-1,1)]
+        viga((x,.58,3.0),(x,.58,3.8),.08,.09,'8a5e34',seg=3)
+    viga((6.65,.655,3.28),(8.5,.655,3.28),.26,.05,'e0b878',seg=8);viga((6.75,.655,3.60),(8.35,.655,3.60),.24,.05,'d0a468',seg=8);viga((7.35,.70,3.28),(7.95,.86,3.36),.012,.13,'c0c8d0',can=ROUGH,seg=2);caixa((7.30,.70,3.27),(.08,.06,.02),'8a4a2a',seg=1)
+    cadeira(8.95,6.35,-.5,'e0b878')
+    # carrinho de cavalo de brinquedo e prateleira de brinquedos
+    with em(8.95,0,7.65,-.5):
+        a=np.linspace(-.9,.9,9)
+        for s in(-1,1):tubo(np.stack([np.sin(a)*.52,.52-np.cos(a)*.48,0*a+s*.14],1),[.026]*9,'8a3a2a',6);[viga((x,.06,s*.14),(x*.8,.36,s*.07),.05,.05,'d8a860',(0,0,1),seg=2) for x in(-.22,.22)]
+        viga((-.30,.43,0),(.28,.43,0),.19,.18,'d8a860',ch=.45,seg=3);viga((.24,.46,0),(.40,.76,0),.12,.15,'d8a860',(0,0,1),ch=.4,seg=3);viga((.36,.78,0),(.60,.70,0),.11,.12,'d8a860',ch=.4,seg=2);viga((.24,.56,0),(.33,.88,0),.05,.06,'8a3a2a',(0,0,1),seg=2);bola((-.02,.54,0),(.15,.045,.11),'c23a4a',1);[bola((.46,.77,s*.06),(.018,.018,.012),'1a1410',1) for s in(-1,1)];viga((.38,.70,-.17),(.38,.70,.17),.026,.026,'8a3a2a',seg=1);bola((-.38,.44,0),(.05,.12,.04),'8a3a2a',1)
+    def brinq(i,x0,x1,y,z):
+        x=x0+.12;k=i
+        while x<x1-.06:
+            c=VID[(k*3+i)%8]
+            if k%4==0:tubo([(x,y,z),(x,y+.05,z),(x,y+.13,z),(x,y+.17,z)],[.03,.075,.06,.03],c,10,can=ROUGH,liso=True);tubo([(x,y+.16,z),(x,y+.24,z)],[.012,.012],'d8a860',5,tampa=True)
+            elif k%4==1:caixa((x,y+.06,z),(.06,.06,.06),c,can=ROUGH,ch=.2,seg=1);caixa((x+.01,y+.165,z),(.045,.045,.045),VID[(k+5)%8],can=ROUGH,ch=.2,seg=1)
+            elif k%4==2:tubo([(x,y,z),(x,y+.15,z)],[.055,.045],c,9,can=ROUGH,tampa=True,liso=True);bola((x,y+.20,z),(.050,.050,.050),'e8b890',1);bola((x,y+.235,z),(.052,.032,.052),'6b4527',1)
+            else:viga((x-.09,y+.07,z),(x+.09,y+.07,z),.08,.05,c,can=ROUGH,ch=.3,seg=1);[tubo([(x+a*.055,y+.03,z+.045),(x+a*.055,y+.03,z+.06)],[.03,.03],'3a2a20',9,tampa=True) for a in(-1,1)];viga((x,y+.09,z),(x,y+.22,z),.012,.012,'d8a860',(0,0,1),seg=1)
+            x+=.215;k+=1
+    with em(.22,0,4.95,np.pi/2):estante(0,0,1.75,4,brinq,.42)
+    # roda de carroça, barris de ripas, tamborete
+    with em(.30,.62,7.05,1.35):
+        a=np.linspace(0,6.283,21);tubo(np.stack([np.cos(a)*.56,np.sin(a)*.56,0*a],1),[.05]*21,'8a5a34',7);bola((0,0,0),(.10,.10,.09),'5a3820',1,WOOD);[viga((0,0,0),(np.cos(q)*.55,np.sin(q)*.55,0),.045,.045,'a87848',(0,0,1),seg=2) for q in np.arange(8)*.785]
+    barril(.62,8.15,1.25);[viga((.62+rng.normal(0,.06),.30,8.15+rng.normal(0,.06)),(.62+rng.normal(0,.16),.95+rng.random()*.3,8.15+rng.normal(0,.14)),.04,.03,('d0a468','e0b878')[k%2],(0,0,1),seg=2) for k in range(7)]
+    tubo([(4.35,0,3.05),(4.35,.30,3.05),(4.35,.34,3.05)],[.18,.17,.19],'9a7040',12,tampa=True);[viga((4.35+rng.normal(0,.05),.35+.02*k,3.02),(4.45,.36+.02*k,3.10),.05,.02,'e0b878',seg=1) for k in range(2)]
+    saco(9.45,8.3,'d8c8a0',1.0);lampiao_teto(2.6,3.6,2.1,1.05);lampiao_teto(7.6,4.4,2.1,1.05);lampiao_teto(5.0,2.6,2.2,.8);tapete(3.5,6.5,5.4,7.3,'7a5a3a','d8b070','a83a2a')
+marceneiro_.nome='marceneiro'
+# ======== CABANA DO PÂNTANO ========
+def verde_(P,C):  # madeira úmida, com limo que sobe do chão
+    m=ss(.42,.66,fb(P,2.2,5.,3))*ss(1.7,.0,P[:,1]);return np.clip(C*(.75+.4*fb(P,3.,1.,3))[:,None]*(1-.6*m[:,None])+hx('5f7a3a')*.6*m[:,None],0,1)
+def rede(x0,x1,y0,y1,z,cor='b8a878',n=11):  # rede de pesca pendurada
+    f=lambda u,v:(x0+(x1-x0)*u,y1-(y1-y0)*v-.34*np.sin(np.pi*u)*(.35+.65*(1-v)),z+.05*np.sin(u*8+v*3)+.03)
+    for s in(1,-1):
+        for k in range(-7,n+1):
+            pts=[f(u,(u*n-k)/7 if s>0 else (k+7-u*n)/7) for u in np.linspace(0,1,2*n+1) if 0<=((u*n-k)/7 if s>0 else (k+7-u*n)/7)<=1]
+            if len(pts)>1:tubo(pts,[.0065]*len(pts),cor,3,liso=True)
+    tubo([f(u,0) for u in np.linspace(0,1,13)],[.014]*13,'8a7a50',5);[bola(f(u,1),(.035,.035,.035),'c8562e',1) for u in np.linspace(.05,.95,7)]
+def peixe(x,y,z,e=1.,cor='8a9aa8',g=0):
+    with em(x,y,z,g):bola((0,-.13*e,0),(.045*e,.13*e,.022*e),cor,2);[add(V([(0,-.25*e,0),(s*.06*e,-.34*e,0),(0,-.31*e,0)]),np.tile([0,0,1.],(3,1)),hx(cor)*.8,[(0,1,2),(0,2,1)],'solido',None,ROUGH) for s in(-1,1)];bola((.012*e,-.045*e,.020*e),(.009*e,)*3,'1a1410',1);tubo([(0,-.01,0),(0,.06*e,0)],[.004,.004],'c8b48a',3,liso=True)
+def limo_(pc):
+    P,C=pc[0],pc[2];x=P[:,0]-TF[-1][1][0];b=np.minimum(np.minimum(x,10-x),P[:,2]-1.2);m=ss(.40,.62,fb(P,2.0,5.,3))*ss(1.0,.05,b)*ss(2.4,.1,P[:,1]);C[:]=C*(1-.70*m[:,None])+hx('5a7a38')*.70*m[:,None]
+def pantano_():
+    i0_=len(PT['solido'])
+    tabuado(0,10,1.2,8.75,'6a5a3e',.34,.2);painel((0,-.02,8.75),(10,0,0),(0,0,-7.55),30,24,'1c2a20')
+    F=[(1.7,1.62,.80,.80),(8.35,1.62,.80,.80)]
+    parede_f(0,10,1.2,'5a4a34',F)
+    for k in range(36):
+        x=(k+.5)*10/36
+        for a,b in(((0,H),) if not any(abs(x-f[0])<.55 for f in F) else ((0,1.16),(2.08,H))):viga((x,a,1.22),(x,b,1.22),.268,.05,('7a6a4a','6a5c40','847450')[k%3],(0,0,1),seg=9 if b-a>2 else 4,var=.14)
+    sala('pantano','6e6044','564a34',can=WOOD);[ceu_janela(*f[:2],1.24,*f[2:],quad=(2,2)) for f in F]
+    for s,x in((1,.02),(-1,9.98)):
+        [viga((x,0,q),(x,H,q),.02,.05,'463a28',(1,0,0),seg=9) for q in np.arange(1.5,8.7,.36)]
+        for q in(1.4,3.5,6.1,8.2):tubo([(x+s*.06,0,q),(x+s*.04,1.4,q+.03),(x+s*.07,H,q-.02)],[.115,.095,.105],'5a4a32',9)
+    for x in(.10,3.3,6.7,9.90):tubo([(x,0,1.34),(x+.03,1.5,1.32),(x-.02,H,1.34)],[.12,.10,.11],'5a4a32',9)
+    tubo([(-.1,2.76,1.75),(3.3,2.70,1.78),(6.7,2.76,1.74),(10.1,2.72,1.75)],[.10]*4,'5a4a32',9)
+    for x in np.arange(.5,9.8,.62):q=V([x+rng.normal(0,.1),2.66,1.80]);(rng.random()<.45) and musgo(q,.42,1)
+    for x,y in((.9,2.5),(4.1,2.75),(6.0,2.75),(9.2,2.5)):cipos((x,y,1.45),.12,2,.55)
+    # fogareiro de pedra com caldeirão no centro
+    with em(5.0,0,2.35):
+        for k in range(11):a=k/11*6.283;pedra(np.cos(a)*.62,np.sin(a)*.46,.15,(1.1,.8,1.),y=.05,cor='7a7a6c',cor2='4e5248')
+        bola((0,.03,0),(.50,.05,.36),'2a2420',2);[tubo([(np.cos(a)*.40,.05,np.sin(a)*.30),(-np.cos(a)*.12,.16,-np.sin(a)*.09)],[.05,.045],'4a3020',7,tampa=True) for a in(.4,1.7,2.9,4.2,5.4)]
+        bola((0,.07,0),(.26,.05,.20),'ff7a28',2,k='brilha');[tubo([(np.cos(a)*.60,0,np.sin(a)*.42),(np.cos(a)*.02,1.62,0)],[.030,.024],'5a4a32',6) for a in(.5,2.65,4.71)];tubo([(0,1.55,0),(0,.92,0)],[.010,.010],'2a2628',4,can=ROUGH,liso=True)
+        with em(0,.40,0):
+            t=np.linspace(0,1,8);tubo([(0,.10+.40*q,0) for q in t],[.12+.17*np.sin(min(1,q*1.35)*np.pi*.5)-.05*ss(.6,1,V(float(q))) for q in t],'2e2c34',14,can=ROUGH,liso=True);a=np.linspace(0,6.283,17);tubo(np.stack([np.cos(a)*.245,0*a+.50,np.sin(a)*.245],1),[.028]*17,'3a3842',6,can=ROUGH,liso=True)
+            add(V([(0,.475,0)]+[(np.cos(q)*.225,.465,np.sin(q)*.225) for q in a]),np.tile([0,1.,0],(18,1)),np.vstack([hx('f0c070'),np.tile(hx('b8622a'),(17,1))]),[(0,k+1,k) for k in range(1,17)],'solido',None,ROUGH);[bola((np.cos(q)*.12,.48,np.sin(q)*.12),(.045,.03,.035),c,1) for q,c in((.4,'e88a3a'),(1.9,'f0e0c0'),(3.2,'8ab04a'),(4.8,'e88a3a'))];viga((.05,.46,.05),(.26,.86,.12),.026,.026,'a5743e',(0,0,1),seg=2)
+            a_=np.linspace(0,np.pi,9);tubo(np.stack([np.cos(a_)*.24,.50+np.sin(a_)*.30,0*a_],1),[.012]*9,'3a3842',5,can=ROUGH,liso=True)
+        FOGOS.append((TF[-1][1][0],.16,2.35,1.4));lampada(0,.40,.62,'ff9040',1.9,2.4);CLAR.append((*(TF[-1][1]+V([0,.05,.55])),1.,.52,.18,1.8))
+    rede(5.95,8.0,1.0,2.35,1.36);rede(2.25,4.0,1.25,2.40,1.36,'98a088',9)
+    # varal de peixes
+    tubo([(6.75,2.52,2.0),(8.3,2.40,2.02),(9.9,2.52,2.0)],[.012]*3,'c8b48a',4,liso=True)
+    for k,x in enumerate(np.arange(7.05,9.7,.30)):peixe(x,2.36,2.02,1.15+.25*np.sin(k*2.3),('8a9aa8','a8a088','7a94a0','b08a70')[k%4],.3*np.sin(k*3))
+    # rede de dormir
+    with em(8.85,0,4.45):
+        tubo([(.95,1.55,-1.0),(.42,1.02,-.72)],[.018,.018],'c8b48a',5);tubo([(.95,1.55,1.15),(.42,1.02,.88)],[.018,.018],'c8b48a',5)
+        n=14;m=8;P=[];C=[];cs=('4a7a6a','e0d0a0','8a4a3a','e0d0a0')
+        for i_ in range(n+1):
+            t=i_/n;w=.36*np.sin(np.pi*min(max(t,.04),.96))**.5
+            for j in range(m+1):u=-1+2*j/m;P.append((.36+u*w-.10*np.sin(np.pi*t),1.02-.50*np.sin(np.pi*t)+.20*u*u*np.sin(np.pi*t),-.72+1.60*t));C.append(hx(cs[(i_)%4]))
+        P=V(P);I=[q for i_ in range(n) for j in range(m) for a in[i_*(m+1)+j] for q in((a,a+m+1,a+1),(a+1,a+m+1,a+m+2))];N=np.zeros_like(P);T_=V(I);g=np.cross(P[T_[:,1]]-P[T_[:,0]],P[T_[:,2]]-P[T_[:,0]]);[np.add.at(N,T_[:,k],g) for k in range(3)];N=nz(N);N*=np.sign(N[:,1:2])+(N[:,1:2]==0);I=[(a,b,c) if np.cross(P[b]-P[a],P[c]-P[a])[1]>0 else (a,c,b) for a,b,c in I];add(P,N,V(C),I,'solido',P[:,[0,2]],ROUGH);add(P-V([0,.012,0]),-N,V(C)*.7,[(a,c,b) for a,b,c in I],'solido',P[:,[0,2]],ROUGH);bola((.24,.80,-.42),(.17,.08,.13),'d8c8a0',2)
+    # bancada de iscas e frascos
+    def pote(i_,x0,x1,y,z_):
+        x=x0+.08;k=i_
+        while x<x1:
+            if k%5==3:caveira((x,y,z_),.95,rng.normal(0,.3))
+            elif k%5==1:frasco(x,y,z_,('6adf7a','c8f08a')[i_%2],1.3,1);CLAR.append((*(TF[-1][1]+TF[-1][0]@V([x,y+.1,z_])),.45,1.,.5,.22))
+            else:frasco(x,y,z_,('6a7a3a','8a5a3a','4a7a7a','a8a060')[k%4],1.25,k%3)
+            x+=.20;k+=1
+    with em(.24,0,4.6,np.pi/2):estante(0,0,1.7,4,pote,.42,cor='5e5038')
+    mesa(1.30,7.0,1.0,1.3,.56,'6e5c3e');vela(1.05,.59,6.65,.14,luz_=.4);caveira((1.55,.585,6.60),1.15,.5);[peixe(1.05+.02*k,.62,7.05+.16*k,1.2,'8a9aa8') if False else bola((1.20,.615,7.02+.15*k),(.17,.030,.045),('8a9aa8','a8a088','7a94a0')[k],2) for k in range(3)];viga((1.48,.60,7.2),(1.62,.60,7.40),.03,.012,'c0c8d0',can=ROUGH,seg=1)
+    # armadilhas, remos, barris, cogumelos
+    for x,q,g in((9.35,7.1,.2),(9.2,7.8,-.3),(9.35,7.45,.1)):
+        y=.42 if q==7.45 else 0
+        with em(x,y,q,g):
+            for t in(-.28,0,.28):a=np.linspace(0,np.pi,9);tubo(np.stack([np.cos(a)*.26,np.sin(a)*.36+.03,0*a+t],1),[.016]*9,'9a7a48',5)
+            [tubo([(np.cos(a)*.26,np.sin(a)*.36+.03,-.30),(np.cos(a)*.26,np.sin(a)*.36+.03,.30)],[.012,.012],'b08c54',4) for a in np.linspace(0,np.pi,9)];viga((-.28,.02,0),(.28,.02,0),.60,.03,'7a6238',seg=2)
+    for x,a_ in((3.55,.05),(3.75,-.03)):viga((x,0,1.62),(x+a_,1.65,1.42),.04,.04,'a5743e',(0,0,1),seg=4);viga((x+a_,1.62,1.43),(x+a_*1.2,2.10,1.39),.15,.03,'8a5a34',(0,0,1),ch=.3,seg=3)
+    [viga((6.45+.09*k,0,1.72),(6.30+.12*k,2.35,1.42),.018,.018,('c8a868','a88848')[k%2],(0,0,1),seg=4) for k in range(3)]
+    barril(.62,2.15,1.35,cor='6e5a38');barril(1.05,1.75,1.1,cor='7a6640');cesto(9.4,2.9,.25,.28,'9a7a48');[bola((9.4+np.cos(a)*.11,.28,2.9+np.sin(a)*.11),(.07,.05,.07),('7a94a0','8a9aa8')[int(a)%2],1) for a in(0.,1.6,3.2,4.7)]
+    for x,q,e,c in((.45,8.25,1.0,1),(9.62,5.95,1.0,0),(2.75,1.75,.9,1),(9.55,8.45,.8,1),(6.2,1.6,.72,0),(.40,3.35,.8,0)):cogus(x,q,e,c,3)
+    for x,q in((.35,3.2),(9.7,3.55),(7.6,1.5),(2.2,8.55),(7.9,8.55),(4.2,1.5)):folhas((x,.06,q),(.24,.08,.16),('4f6a30','8aa04a'),46,.10,.1)
+    tapete(3.4,6.6,4.9,7.1,'4a5a3a','c8b070','8a5a3a');tubo([(6.55,0,2.95),(6.55,.30,2.95)],[.17,.19],'6a5436',10,tampa=True);tubo([(3.45,0,3.05),(3.45,.30,3.05)],[.19,.17],'6a5436',10,tampa=True)
+    for pc in PT['solido'][i0_:]:  # limo subindo das paredes e dos cantos
+        limo_(pc)
+    lampiao_teto(2.0,4.9,2.05,.80);lampiao_teto(7.7,5.4,2.05,.80);[lampada(x,y,z,c,i,2.4) for x,y,z,c,i in((.75,1.15,4.6,'6aff8a',.75),(9.35,.60,5.95,'5affd0',.70),(.75,.65,8.0,'a8ff70',.65),(2.75,.55,2.0,'a8ff70',.55),(9.2,.55,8.3,'a8ff70',.5))]
+pantano_.nome='pantano'
 SALAS=[]
 def grava_sala(k,f):
     with em(k*20,0,0):f()
     SALAS.append(f.nome)
-for k,f in enumerate((igreja_,loja_,estabulo_,casa_)):grava_sala(k,f)
+for k,f in enumerate((igreja_,loja_,estabulo_,casa_,tecela_,marceneiro_,pantano_)):grava_sala(k,f)
 print('peças',{k:sum(len(x[3]) for x in v) for k,v in PT.items() if v},'luzes',len(LZ),round(time.time()-T0,1),flush=True)
 # ---- luz ----
 gv=open('vila_grava.py').read();i=gv.index("lib=ctypes.CDLL");exec(gv[i:gv.index("JT={k:junta")]);lib.ponto.argtypes=[fp,fp,ctypes.c_int,fp,ctypes.c_float,ctypes.c_float,ctypes.c_int,ctypes.c_float,fp]
-JT={k:junta(k) for k in PT if PT[k]};tr=np.ascontiguousarray(np.concatenate([JT[k][0][JT[k][3]].reshape(-1,9) for k in('solido','folha','folha2','ceu') if k in JT]).astype('f4'));lib.prepara(tr,len(tr))
+# palha e cavacos no chão não fazem sombra
+JT={k:junta(k) for k in PT if PT[k]};tr=np.concatenate([JT[k][0][JT[k][3]].reshape(-1,9) for k in('solido','folha','folha2','ceu') if k in JT]);tr=np.ascontiguousarray(tr[~((tr[:,[1,4,7]].max(1)<.05)&(tr[:,[1,4,7]].min(1)>.0095))].astype('f4'));  lib.prepara(tr,len(tr))
 lin=lambda c:np.clip(c,0,1)**2
 def ilumina(P,N):
     P=np.ascontiguousarray(P.astype('f4'));N=np.ascontiguousarray(N.astype('f4'));n=len(P);o=np.zeros((n,2),'f4');lib.luz(P,N,n,np.array([0,1,0],'f4'),1,8 if RAP else 34,1.7,.012,o);ao=np.clip(o[:,1],0,1)**1.35;k=(P[:,0]+5)//20
@@ -325,5 +520,5 @@ for k,m in(('solido',1),('folha',2),('folha2',2),('luz',4),('brilha',5),('ceu',6
 jpg=lambda im,q:cv2.imencode('.jpg',(np.clip(im,0,1)[...,::-1]*255+.5).astype('u1'),[1,q])[1].tobytes()
 ims=[dict(bufferView=pb(x),mimeType='image/jpeg') for x in(jpg(detS,88),jpg(ATL,88))];mt=lambda n,**k:dict(name=n,pbrMetallicRoughness=dict(metallicFactor=0,**k))
 mats=[mt('nada'),{**mt('solido'),'emissiveTexture':dict(index=0)},{**mt('folha'),'doubleSided':True,'emissiveTexture':dict(index=1)},mt('nada2'),mt('luz'),mt('brilha'),mt('ceu'),{**mt('facho'),'doubleSided':True}]
-J=dict(asset=dict(version='2.0',generator='interior.py'),scene=0,scenes=[dict(nodes=list(range(len(ME))))],nodes=[dict(mesh=i,name=m['name']) for i,m in enumerate(ME)],meshes=ME,materials=mats,textures=[dict(source=i,sampler=0) for i in range(2)],samplers=[dict(magFilter=9729,minFilter=9987)],images=ims,accessors=ac,bufferViews=bv,buffers=[dict(byteLength=sum(map(len,bufs)))],extras=dict(x0=-5,x1=75,z0=0,z1=10,chamines=[],luzes=[],pontes=[],clar=[list(map(float,c)) for c in CLAR],velas=[],salas=SALAS,fogos=[list(map(float,c)) for c in FOGOS]))
+J=dict(asset=dict(version='2.0',generator='interior.py'),scene=0,scenes=[dict(nodes=list(range(len(ME))))],nodes=[dict(mesh=i,name=m['name']) for i,m in enumerate(ME)],meshes=ME,materials=mats,textures=[dict(source=i,sampler=0) for i in range(2)],samplers=[dict(magFilter=9729,minFilter=9987)],images=ims,accessors=ac,bufferViews=bv,buffers=[dict(byteLength=sum(map(len,bufs)))],extras=dict(x0=-5,x1=135,z0=0,z1=10,chamines=[],luzes=[],pontes=[],clar=[list(map(float,c)) for c in CLAR],velas=[],salas=SALAS,fogos=[list(map(float,c)) for c in FOGOS]))
 x=json.dumps(J,separators=(',',':')).encode();x+=b' '*(-len(x)%4);y=b''.join(bufs);open(OUT,'wb').write(struct.pack('<III',0x46546c67,2,28+len(x)+len(y))+struct.pack('<II',len(x),0x4e4f534a)+x+struct.pack('<II',len(y),0x4e4942)+y);print(OUT,'tri',TOT,'MB',round((len(x)+len(y))/1e6,2),round(time.time()-T0,1),'s')
