@@ -1,5 +1,5 @@
 {
- "versao": "2026.12.28-72",
+ "versao": "2026.12.28-73",
  "armazem": "https://coroa-modelos.erickczekus7.workers.dev/",
  "arquivos": {
   "modelos/arenas/0.glb": "b9501cd55d4b",
@@ -212,6 +212,7 @@
   "modelos/mapas/pantano.glb": "9ebc1698b26c",
   "modelos/mapas/serpente.glb": "e0562f74bbed",
   "modelos/mapas/serra.glb": "cb4a5b90b9ad",
+  "modelos/mapas/urso.glb": "ada74ee87e29",
   "modelos/mapas/vila.glb": "52584bcbd6c5",
   "lib/GLTFLoader.js": "e446085a28cf",
   "lib/abre.js": "55509870b3cc",
@@ -220,7 +221,7 @@
   "lib/fflate.js": "f1207c7b7730",
   "lib/golpes.js": "d66763464e78",
   "lib/luz.js": "1f4918a17e64",
-  "lib/mapa.js": "e711c4c79029",
+  "lib/mapa.js": "7504b9eddf43",
   "lib/meshopt_decoder.js": "fabafaaa29cb",
   "lib/musica.js": "16a2a703473d",
   "lib/sons.js": "42b68f8e6efb",
@@ -230,6 +231,7 @@
   "icones/montaria_0.webp": "93b271b75269",
   "icones/montaria_1.webp": "c7e31d26d497",
   "icones/montaria_2.webp": "4c5fbf0f48a4",
+  "icones/montaria_3.webp": "afc377a1ae1b",
   "icones/retrato_abadessa.webp": "f2c8c8bda4b7",
   "icones/retrato_abadessa_f.webp": "a2f2a62a410a",
   "icones/retrato_abadessa_p.webp": "1fb6e9b8b75b",
