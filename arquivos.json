@@ -1,5 +1,5 @@
 {
- "versao": "2026.12.28-70",
+ "versao": "2026.12.28-71",
  "armazem": "https://coroa-modelos.erickczekus7.workers.dev/",
  "arquivos": {
   "modelos/arenas/0.glb": "b9501cd55d4b",
@@ -202,6 +202,7 @@
   "modelos/criaturas/048_b.glb": "44040ca6138e",
   "modelos/criaturas/048_l.glb": "3ce574347450",
   "modelos/criaturas/048_m.glb": "cf2fb0b29999",
+  "modelos/mapas/ave.glb": "33fded11b128",
   "modelos/mapas/cavalo.glb": "fd5afc04bbda",
   "modelos/mapas/chefes.glb": "ff1570fd48b2",
   "modelos/mapas/ermos.glb": "af8bb9110c96",
@@ -219,7 +220,7 @@
   "lib/fflate.js": "f1207c7b7730",
   "lib/golpes.js": "d66763464e78",
   "lib/luz.js": "1f4918a17e64",
-  "lib/mapa.js": "fe41c919349a",
+  "lib/mapa.js": "e711c4c79029",
   "lib/meshopt_decoder.js": "fabafaaa29cb",
   "lib/musica.js": "16a2a703473d",
   "lib/sons.js": "42b68f8e6efb",
@@ -228,6 +229,7 @@
   "icones/512.png": "a6cbf7be53ac",
   "icones/montaria_0.webp": "93b271b75269",
   "icones/montaria_1.webp": "c7e31d26d497",
+  "icones/montaria_2.webp": "4c5fbf0f48a4",
   "icones/retrato_abadessa.webp": "f2c8c8bda4b7",
   "icones/retrato_abadessa_f.webp": "a2f2a62a410a",
   "icones/retrato_abadessa_p.webp": "1fb6e9b8b75b",
