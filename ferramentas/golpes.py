@@ -69,34 +69,46 @@ DANO={**{k:recuo for k in(10,11,12,15,16,19,20,21,22,23,24,25,34,39,40,47,48)},1
 QUEDA={**{k:costas for k in(11,12,14,16,19,21,40,46,47)},32:costas,34:Z(costas,-1.),13:lambda:preso(costas()),**{k:frente for k in(10,15,18,20,25,39)},17:Z(frente,-1.),22:Z(frente,-1.),48:Z(frente,-1.),33:lambda:preso(costas(-1.)),23:lado,24:Z(lado,-1.),37:lado,38:Z(lado,-1.),28:vira,29:Z(vira,-1.),30:vira,31:Z(vira,-1.),35:Z(vira,-1.),36:vira,44:vira,26:derrete,27:derrete,45:derrete,41:Z(costas,-1.),42:frente,43:frente}
 # --- andar (ciclo de .6 s; o jogo acelera conforme a velocidade): cada valor é função da fase, de 0 a 1 ---
 S_=lambda t,d=0.:np.sin(2*np.pi*(t+d));C_=lambda t,d=0.:np.cos(2*np.pi*(t+d))
-def pernas(A,B,base=0.,ab=3.):  # coxa vai e volta; o joelho dobra quando a perna vem para a frente
-    cx=lambda d:lambda t:E(base-A*S_(t,d),0,ab*(-1 if d==0 else 1));jo=lambda d:lambda t:E(base-A*S_(t,d)+7+B*max(0,C_(t,d))**1.3,0,ab*(-1 if d==0 else 1));return dict(pD=cx(0),jD=jo(0),pE=cx(.5),jE=jo(.5))
-def corrida(A=34,B=62,inc=15,armas=0,rol=3.,vira=9.,salto=.02):
-    g=dict(corpo=lambda t:(inc+2.5*C_(2*t),vira*S_(t),rol*C_(t)),cabeca=lambda t:(inc*.25+2*C_(2*t,.1),0,0),vai=lambda t:(0,salto*max(0,S_(2*t,.05)),0),chao=1,**pernas(A,B,2))
+# passada com o pé preso: no apoio (fração d do ciclo) a perna recua em ritmo constante, como o corpo avança; depois volta rápido pelo ar. t=.25 é o toque no chão
+def _pg(t,d):
+    q=(t-.25)%1.
+    if q<d:return 1-2*q/d,0.
+    u=(q-d)/(1-d);m=-1.3*(1-d)/d;u2,u3=u*u,u**3;return -(2*u3-3*u2+1)+(u3-2*u2+u)*m+(3*u2-2*u3)+(u3-u2)*m,np.sin(np.pi*u**.8)
+def pernas(A,B,base=0.,ab=3.,d=.5):  # coxa vai e volta; o joelho só dobra quando a perna está no ar
+    def cx(f):return lambda t:E(base-A*_pg(t+f,d)[0],0,ab*(-1 if f==0 else 1))
+    def jo(f):return lambda t:(lambda k,u:E(base-A*k+7+B*u,0,ab*(-1 if f==0 else 1)))(*_pg(t+f,d))
+    return dict(pD=cx(0),jD=jo(0),pE=cx(.5),jE=jo(.5),ritmo='pe',fases={9:(0,d),11:(.5,d)},amp=(A,B,d))
+def corrida(A=34,B=62,inc=15,armas=0,rol=3.,vira=9.,salto=.075,d=.25):
+    g=dict(corpo=lambda t:(inc+2.5*C_(2*t),vira*S_(t),rol*C_(t)),cabeca=lambda t:(inc*.25+2*C_(2*t,.1),0,0),vai=lambda t:(0,salto*max(0,C_(2*(t-.25-d/2),.5)),0),chao=1,**pernas(A,B,2,3.,d))
     if armas==1:g.update(bD=lambda t:E(50+7*S_(t),0,-18),aD=lambda t:E(66+8*S_(t),0,-12),bE=lambda t:E(50-7*S_(t),0,18),aE=lambda t:E(66-8*S_(t),0,12))  # lâminas para trás
     elif armas==0:g.update(bD=lambda t:E(30*S_(t),0,-4),aD=lambda t:E(30*S_(t)-24,0,0),bE=lambda t:E(-30*S_(t),0,4),aE=lambda t:E(-30*S_(t)-24,0,0))
     elif armas==2:g.update(bD=lambda t:E(-6+5*S_(t),0,-4),aD=lambda t:E(-3+4*S_(t),0,0),bE=lambda t:E(-26*S_(t),0,5),aE=lambda t:E(-26*S_(t)-12,0,0))  # lança firme na direita
     elif armas==3:g.update(bD=lambda t:E(8*S_(t),0,0),aD=lambda t:E(10*S_(t),0,0),bE=lambda t:E(-8*S_(t),0,0),aE=lambda t:E(-10*S_(t),0,0))
     return g
-def pesado(A=21,B=36,rol=7.,inc=5.,br=13.,preso_=0):
-    g=dict(corpo=lambda t:(inc+3.5*max(0,C_(2*t,.02)),7*S_(t),rol*C_(t)),cabeca=lambda t:(3+3*C_(2*t,-.08),0,rol*.3*C_(t)),vai=lambda t:(.012*C_(t),0,0),chao=1,**pernas(A,B,0,5.))
+def pesado(A=21,B=36,rol=7.,inc=5.,br=13.,preso_=0,d=.58,salto=0.):
+    g=dict(corpo=lambda t:(inc+3.5*max(0,C_(2*t,.02)),7*S_(t),rol*C_(t)),cabeca=lambda t:(3+3*C_(2*t,-.08),0,rol*.3*C_(t)),vai=lambda t:(.012*C_(t),salto*max(0,C_(2*(t-.25-d/2),.5)),0),chao=1,**pernas(A,B,0,5.,d))
     if not preso_:g.update(bD=lambda t:E(br*S_(t),0,-3),aD=lambda t:E(br*S_(t,-.04)*1.15-3,0,0),bE=lambda t:E(-br*S_(t),0,3),aE=lambda t:E(-br*S_(t,-.04)*1.15-3,0,0))
     return g
-def cajado(lado_='D'):  # apoia o cajado a cada dois passos
-    o={'D':'E','E':'D'}[lado_];k=1 if lado_=='D' else -1;g=dict(corpo=lambda t:(8+2.5*C_(2*t),k*5*S_(t),3.5*C_(t)),cabeca=lambda t:(3+2*C_(2*t,-.1),0,0),chao=1,**pernas(20,34,0))
+def cajado(lado_='D',A=20,B=34,d=.58,inc=8.):  # apoia o cajado a cada dois passos
+    o={'D':'E','E':'D'}[lado_];k=1 if lado_=='D' else -1;g=dict(corpo=lambda t:(inc+2.5*C_(2*t),k*5*S_(t),3.5*C_(t)),cabeca=lambda t:(3+2*C_(2*t,-.1),0,0),vai=lambda t:(0,(.06 if d<.5 else 0)*max(0,C_(2*(t-.25-d/2),.5)),0),chao=1,**pernas(A,B,0,3.,d))
     g['b'+lado_]=lambda t:E(-9-11*S_(t,.5),0,0);g['a'+lado_]=lambda t:E(-2-3*S_(t,.5),0,0);g['b'+o]=lambda t:E(-4+6*S_(t),0,0);g['a'+o]=lambda t:E(-4+8*S_(t,-.05),0,0);return g
 def voo(inc=17.,alto=.10,bra=1):
     g=dict(corpo=lambda t:(inc+4*S_(t),3*S_(t,.25),4*C_(t)),cabeca=lambda t:(4+2*S_(t),0,0),vai=lambda t:(0,alto+.035*S_(t),0),chao=1)
     if bra:g.update(pD=lambda t:E(30+7*S_(t),0,-4),jD=lambda t:E(52+10*S_(t,-.1),0,-4),pE=lambda t:E(22-7*S_(t),0,4),jE=lambda t:E(46-10*S_(t,-.1),0,4))
     return g
-def galope(A=36):  # frente e trás em pares, corpo balançando
-    f=lambda d,A,b=0:lambda t:E(b-A*S_(t,d));j=lambda d,A,B,b=0:lambda t:E(b-A*S_(t,d)+B*max(0,C_(t,d)))
-    return dict(corpo=lambda t:(8*C_(t,.10),0,1.5*S_(t)),cabeca=lambda t:(5*C_(t,.30)+2,0,0),vai=lambda t:(0,.055*max(0,S_(t,-.08)),0),chao=1,bD=f(0,A),aD=j(0,A,52),bE=f(-.09,A),aE=j(-.09,A,52),pD=f(.44,A*.9),jD=j(.44,A*.9,-34),pE=f(.36,A*.9),jE=j(.36,A*.9,-34))
-def rasteja():  # lagarto: diagonal, corpo em S
-    f=lambda d,A:lambda t:E(-A*S_(t,d),0,0);j=lambda d,A:lambda t:E(-A*S_(t,d)+34*max(0,C_(t,d)),0,0);return dict(corpo=lambda t:(1.5*C_(2*t),11*S_(t,.2),2.5*C_(t)),cabeca=lambda t:(0,-7*S_(t,.2),0),chao=1,bD=f(0,34),aD=j(0,34),bE=f(.5,34),aE=j(.5,34),pD=f(.5,32),jD=j(.5,32),pE=f(0,32),jE=j(0,32))
+def quatro(A,B,d,fr,corpo,cab,salto=0.):  # quatro patas; fr = fase de cada uma: frente direita, frente esquerda, trás direita, trás esquerda
+    def f(p,A):return lambda t:E(-A*_pg(t+p,d)[0])
+    def j(p,A,B):return lambda t:(lambda k,u:E(-A*k+B*u))(*_pg(t+p,d))
+    return dict(corpo=corpo,cabeca=cab,vai=salto if callable(salto) else (lambda t:(0,salto,0)),chao=1,ritmo='pe',fases={5:(fr[0],d),7:(fr[1],d),9:(fr[2],d),11:(fr[3],d)},amp=(A,B,d),bD=f(fr[0],A),aD=j(fr[0],A,B),bE=f(fr[1],A),aE=j(fr[1],A,B),pD=f(fr[2],A),jD=j(fr[2],A,-B*.62),pE=f(fr[3],A),jE=j(fr[3],A,-B*.62))
+def galope(A=40):return quatro(A,64,.24,(0,-.10,.46,.36),lambda t:(7*C_(t,.02),0,1.5*S_(t)),lambda t:(-5*C_(t,.06)+2,0,0),lambda t:(0,.075*max(0,C_(t,-.62)),0))
+def passo4(A=24):return quatro(A,40,.64,(.25,.75,0,.5),lambda t:(1.2*C_(2*t),3*S_(t),2.5*C_(t)),lambda t:(2+2.5*C_(2*t,-.1),-2*S_(t),0))
+def rasteja(A=34,d=.46):  # lagarto: diagonal, corpo em S
+    g=quatro(A,38,d,(0,.5,.5,0),lambda t:(1.5*C_(2*t),11*S_(t,.2),2.5*C_(t)),lambda t:(0,-7*S_(t,.2),0));g['jD'],g['jE']=[(lambda p:lambda t:(lambda k,u:E(-A*k+34*u))(*_pg(t+p,d)))(p) for p in(.5,0)];return g
+# quem pula ou rasteja sem pernas anda por impulsos: parado no chão, avança só no salto. x = quanto já andou em cada momento do ciclo
+def impulso(g,x,passo):v=g['vai'] if 'vai' in g else (lambda t:(0,0,0));c=PchipInterpolator(*zip(*x));g['vai']=lambda t:(v(t)[0],v(t)[1],v(t)[2]+passo*(float(c(t))-t));g['ritmo']=passo;return g
 def _pts(*L):t,v=zip(*L);c=PchipInterpolator(t,V(v),axis=0);return lambda x:tuple(c(x%1 if x<1 else 0))
 def pulo(alto=.17):  # agacha, salta esticado, cai amassado
-    e=lambda c:lambda t:E(*c(t));z3=lambda *L:_pts(*[(t,(v,0,0)) for t,v in L]);return dict(corpo=_pts((0,(6,0,0)),(.16,(-4,0,0)),(.34,(-17,0,0)),(.55,(-2,0,0)),(.74,(13,0,0)),(.86,(9,0,0)),(1,(6,0,0))),cabeca=_pts((0,(5,0,0)),(.34,(-10,0,0)),(.74,(5,0,0)),(1,(5,0,0))),vai=_pts((0,(0,0,0)),(.18,(0,0,0)),(.34,(0,alto*.72,.03)),(.50,(0,alto,.04)),(.66,(0,alto*.62,.03)),(.80,(0,0,0)),(1,(0,0,0))),esc=_pts((0,(1.05,.92,1.03)),(.18,(1.02,.96,1.)),(.36,(.96,1.03,1.05)),(.62,(.98,1.02,1.02)),(.84,(1.09,.85,1.06)),(1,(1.05,.92,1.03))),chao=1,
+    e=lambda c:lambda t:E(*c(t));z3=lambda *L:_pts(*[(t,(v,0,0)) for t,v in L]);return dict(corpo=_pts((0,(6,0,0)),(.16,(-4,0,0)),(.34,(-17,0,0)),(.55,(-2,0,0)),(.74,(13,0,0)),(.86,(9,0,0)),(1,(6,0,0))),cabeca=_pts((0,(5,0,0)),(.34,(-10,0,0)),(.74,(5,0,0)),(1,(5,0,0))),vai=_pts((0,(0,0,0)),(.18,(0,0,0)),(.34,(0,alto*.72,.0)),(.50,(0,alto,.0)),(.66,(0,alto*.62,.0)),(.80,(0,0,0)),(1,(0,0,0))),esc=_pts((0,(1.05,.92,1.03)),(.18,(1.02,.96,1.)),(.36,(.96,1.03,1.05)),(.62,(.98,1.02,1.02)),(.84,(1.09,.85,1.06)),(1,(1.05,.92,1.03))),chao=1,
         pD=e(z3((0,-6),(.18,4),(.36,46),(.60,30),(.80,-10),(1,-6))),pE=e(z3((0,-6),(.18,4),(.36,46),(.60,30),(.80,-10),(1,-6))),bD=e(z3((0,4),(.18,10),(.40,-34),(.68,-40),(.82,2),(1,4))),bE=e(z3((0,4),(.18,10),(.40,-34),(.68,-40),(.82,2),(1,4))))
 def nada():return dict(corpo=lambda t:(2*S_(2*t),13*S_(t),9*C_(t)),vai=lambda t:(.03*S_(t,.25),.03*S_(t),0),bD=lambda t:E(0,10*S_(t),-14*S_(t,.1)),bE=lambda t:E(0,-10*S_(t),14*S_(t,.1)))
 def ladeia():return dict(corpo=lambda t:(2.5*C_(2*t),9*S_(t),5*S_(2*t)),vai=lambda t:(.03*S_(t),.018*abs(S_(2*t)),0),bD=lambda t:E(-8+9*S_(2*t),0,-6),aD=lambda t:E(-10+13*S_(2*t,-.08),0,0),bE=lambda t:E(-8-9*S_(2*t),0,6),aE=lambda t:E(-10-13*S_(2*t,-.08),0,0))
@@ -104,8 +116,11 @@ def balanca():return dict(corpo=lambda t:(4+4*S_(2*t),4*S_(t),4*C_(t)),cabeca=la
 def lagarta():return dict(corpo=lambda t:(6*S_(t,.1),3*S_(t),0),cabeca=lambda t:(8*S_(t,-.1),4*S_(t),0),esc=lambda t:(1-.04*S_(t),1+.09*S_(t),1-.13*S_(t)),vai=lambda t:(0,0,-.05*C_(t)),chao=1)
 def desliza():return dict(corpo=lambda t:(13+3*S_(2*t),7*S_(t),6*C_(t)),cabeca=lambda t:(3,0,4*C_(t,-.1)),esc=lambda t:(1-.03*S_(2*t),1+.045*S_(2*t),1-.02*S_(2*t)),chao=1,bD=lambda t:E(16+10*S_(t),0,-8),bE=lambda t:E(16-10*S_(t),0,8))
 def quica():return dict(corpo=lambda t:(5+3*C_(2*t),7*S_(t),10*C_(t)),cabeca=lambda t:(3,5*S_(t),5*C_(t)),vai=lambda t:(0,.05*abs(S_(t)),0),esc=lambda t:(1+.05*C_(2*t),1-.08*C_(2*t),1+.05*C_(2*t)),chao=1,bD=lambda t:E(10*S_(t),0,-10-10*C_(2*t)),bE=lambda t:E(-10*S_(t),0,10+10*C_(2*t)),**pernas(26,20,0,0))
-ANDAR={1:galope,3:galope,4:Z(galope,40),10:Z(corrida,34,62,15,1),11:Z(corrida,36,64,18,1),15:Z(corrida,32,58,14,1),16:Z(corrida,36,64,14,1),12:Z(corrida,30,52,9,3,6),13:voo,14:Z(corrida,34,60,12,3),17:Z(pesado,24,40,8.,5.,8.),18:Z(pesado,20,34,6.,5.,7.),19:Z(cajado,'E'),20:cajado,21:cajado,22:cajado,23:rasteja,24:Z(corrida,36,56,19,3,4,7),25:Z(pesado,27,44,6.,8.,10.),26:desliza,27:desliza,28:nada,29:nada,30:ladeia,31:ladeia,32:Z(corrida,28,50,6,3,8,6),33:Z(pesado,20,34,6.,6.,0.,1),34:Z(pesado,22,38,9.,4.,6.),35:pulo,36:Z(pulo,.15),37:balanca,38:balanca,39:Z(corrida,34,60,12,3),40:Z(corrida,34,60,13,3),41:Z(pesado,20,30,10.,4.,18.),42:Z(pesado,20,32,6.,5.,17.),43:Z(pesado,17,28,7.,4.,15.),44:lagarta,45:Z(voo,13.,.07,0),46:quica,47:Z(corrida,30,52,18,2,6,8),48:Z(corrida,28,50,17,2,7,8)}
-TB=np.unique(np.concatenate([np.linspace(0,1,24),[p,i_,SOLTA]]));CLIPES=dict(attack=(QUEM,T,TB),hit=(DANO,.34,np.linspace(0,1,13)),defeat=(QUEDA,.95,np.linspace(0,1,27)),walk=(ANDAR,.6,np.linspace(0,1,17)))
+PULA=((0,0),(.20,.02),(.80,.98),(1,1));LAG=((0,0),(.30,.05),(.75,.95),(1,1));DOIS=((0,0),(.14,.06),(.36,.44),(.5,.5),(.64,.56),(.86,.94),(1,1))
+Q4=(0,2,5,6,7,8,9)
+ANDAR={**{k:passo4 for k in Q4},1:Z(passo4,22),3:Z(passo4,22),4:Z(passo4,24),10:Z(corrida,22,40,6,1,3,5,0,.58),11:Z(corrida,22,40,8,1,3,5,0,.58),15:Z(corrida,22,38,6,1,3,5,0,.58),16:Z(corrida,22,40,6,1,3,5,0,.58),12:Z(corrida,20,36,4,3,5,6,0,.58),13:voo,14:Z(corrida,22,40,5,3,3,6,0,.58),17:Z(pesado,20,34,8.,5.,8.),18:Z(pesado,18,30,6.,5.,7.),19:Z(cajado,'E'),20:cajado,21:cajado,22:cajado,23:Z(rasteja,28,.56),24:Z(corrida,24,40,10,3,4,7,0,.56),25:Z(pesado,22,36,6.,8.,10.),26:Z(lambda:impulso(desliza(),DOIS,.55)),27:Z(lambda:impulso(desliza(),DOIS,.55)),28:nada,29:nada,30:Z(lambda:impulso(ladeia(),DOIS,.60)),31:Z(lambda:impulso(ladeia(),DOIS,.60)),32:Z(corrida,20,36,3,3,6,6,0,.58),33:Z(pesado,18,30,6.,6.,0.,1),34:Z(pesado,19,32,9.,4.,6.),35:Z(lambda:impulso(pulo(.12),PULA,.70)),36:Z(lambda:impulso(pulo(.10),PULA,.70)),37:Z(lambda:impulso(balanca(),DOIS,.60)),38:Z(lambda:impulso(balanca(),DOIS,.60)),39:Z(corrida,22,38,6,3,3,5,0,.58),40:Z(corrida,22,38,6,3,3,5,0,.58),41:Z(pesado,18,28,10.,4.,18.),42:Z(pesado,18,30,6.,5.,17.),43:Z(pesado,16,27,7.,4.,15.),44:Z(lambda:impulso(lagarta(),LAG,.45)),45:Z(voo,13.,.07,0),46:Z(lambda:impulso(quica(),DOIS,.55)),47:Z(corrida,20,36,9,2,5,6,0,.58),48:Z(corrida,20,36,9,2,5,6,0,.58)}
+CORRER={**{k:galope for k in Q4},1:Z(galope,38),3:Z(galope,38),4:Z(galope,42),10:Z(corrida,40,70,17,1),11:Z(corrida,42,72,20,1),15:Z(corrida,39,66,16,1),16:Z(corrida,42,72,16,1),12:Z(corrida,37,62,11,3,6),14:Z(corrida,40,68,14,3),17:Z(pesado,38,58,8.,9.,14.,0,.25,.085),18:Z(pesado,36,46,7.,8.,12.,0,.25,.080),19:Z(cajado,'E',36,52,.26,13.),20:Z(cajado,'D',36,52,.26,13.),21:Z(cajado,'D',36,52,.26,13.),22:Z(cajado,'D',36,52,.26,13.),23:Z(rasteja,42,.28),24:Z(corrida,42,66,20,3,4,7),25:Z(pesado,38,58,6.,12.,16.,0,.25,.085),26:Z(lambda:impulso(desliza(),DOIS,.95)),27:Z(lambda:impulso(desliza(),DOIS,.95)),30:Z(lambda:impulso(ladeia(),DOIS,1.0)),31:Z(lambda:impulso(ladeia(),DOIS,1.0)),32:Z(corrida,34,58,7,3,8,6),33:Z(pesado,36,46,6.,9.,0.,1,.25,.080),34:Z(pesado,36,48,8.,8.,10.,0,.25,.080),35:Z(lambda:impulso(pulo(.26),PULA,1.50)),36:Z(lambda:impulso(pulo(.24),PULA,1.50)),37:Z(lambda:impulso(balanca(),DOIS,1.0)),38:Z(lambda:impulso(balanca(),DOIS,1.0)),39:Z(corrida,40,68,14,3),40:Z(corrida,40,68,15,3),41:Z(pesado,36,44,9.,8.,24.,0,.25,.080),42:Z(pesado,36,46,6.,9.,22.,0,.25,.080),43:Z(pesado,34,42,7.,8.,20.,0,.26,.075),44:Z(lambda:impulso(lagarta(),LAG,.75)),46:Z(lambda:impulso(quica(),PULA,.95)),47:Z(corrida,37,62,20,2,6,8),48:Z(corrida,36,60,19,2,7,8)}
+TB=np.unique(np.concatenate([np.linspace(0,1,24),[p,i_,SOLTA]]));CLIPES=dict(attack=(QUEM,T,TB),hit=(DANO,.34,np.linspace(0,1,13)),defeat=(QUEDA,.95,np.linspace(0,1,27)),walk=(ANDAR,.6,np.linspace(0,1,21)),run=(CORRER,.6,np.linspace(0,1,25)))
 NC=dict(SCALAR=1,VEC2=2,VEC3=3,VEC4=4,MAT4=16);CT={5121:np.uint8,5123:np.uint16,5125:np.uint32,5126:np.float32}
 SEM_PERNA=(26,27,28,29,30,31,37,38,44,45)
 class Bicho:
@@ -160,7 +175,36 @@ def gera(b,num,clipe):  # -> {nome.faixa: valores}
             P=PA[k];tr=b.t0+vai[a]+V([0,dy,0]) if k==1 else b.TR[k];R[k]=Wt[a][k] if k<12 else qmul(R[P],b.R0[k]);Pp[k]=Pp[P]+S[P]@tr;S[k]=S[P]@mat(qmul(qi(R[P]),R[k]))@(np.diag(esc[a]) if k==1 else np.eye(3))
         return R,Pp,S
     def baixo(a,dy=0.):R,Pp,S=mundo(a,dy);y=sum(b.Ws[:,k]*((b.Xs-b.bind[k])@S[k][1]+Pp[k][1]) for k in range(b.NJ) if b.Ws[:,k].any());return np.percentile(y,.6)
-    if G.get('chao'):
+    if G.get('fases'):  # o pé tem lugar marcado no chão; o corpo segue uma curva suave e a perna dobra o que for preciso
+        A_,B_,du=G['amp'];alt=max(vai[:,1].max(),0);vai[:,1]=0;PN={};SO={};ang_=lambda y,z:np.arctan2(-z,-y)
+        for k in G['fases']:
+            m=b.M[:,k]>.55
+            if m.sum()<8:m=b.M[:,k]>.25
+            if m.sum()<8:continue
+            X=np.stack([rot(W0[k],x)+PW[k] for x in (b.X[m]-b.bind[k])[::max(1,m.sum()//900)]]);F_=X[X[:,1]<=np.percentile(X[:,1],14)].mean(0);F_[1]=np.percentile(X[:,1],2);H_,K_=PW[k-1],PW[k];a1,b1=np.hypot(*(K_-H_)[1:]),np.hypot(*(F_-K_)[1:]);PN[k]=(H_,K_,F_,a1,b1);SO[k]=X[X[:,1]<=np.percentile(X[:,1],45)]-K_
+        ell=np.mean([a1+b1 for _,_,_,a1,b1 in PN.values()]);An=ell*np.sin(np.radians(A_))*.82;corre=du<.4;quad=len(PN)>2
+        # quanto o corpo precisa baixar para as patas alcançarem o começo e o fim do apoio
+        ba=.0
+        for H_,K_,F_,a1,b1 in PN.values():ba=max(ba,(H_[1]-F_[1])-np.sqrt(max(((a1+b1)*.985)**2-(An+abs(F_[2]-H_[2])*.4)**2,(.45*ell)**2)))
+        meio=[(.25-fa+du/2) for fa,_ in G['fases'].values()]
+        for a in range(N):
+            t=ts[a]
+            if quad and corre:y=alt*.62*C_(t-np.mean([.25+.05+du/2,.25-.41+du/2])-.5)
+            elif quad:y=-.006*C_(4*(t-meio[0]))
+            else:y=(-alt*.55 if corre else .010)*C_(2*(t-meio[0]))
+            vai[a][1]=-ba*(1. if corre else .9)-(.012 if corre else .004)+y
+        def _ik(H2,T2,a1,b1,sg):
+            dy,dz=T2[0]-H2[0],T2[1]-H2[1];D=np.clip(np.hypot(dy,dz),.02,(a1+b1)*.998);k_=ang_(dy,dz);c1=np.arccos(np.clip((a1*a1+D*D-b1*b1)/(2*a1*D),-1,1));c2=np.arccos(np.clip((b1*b1+D*D-a1*a1)/(2*b1*D),-1,1));return k_-sg*c1,k_+sg*c2
+        for k,(H_,K_,F_,a1,b1) in PN.items():
+            fa=G['fases'][k][0];sg=(1 if k in(9,11) and not quad else 1 if k in(5,7) else -1);r1_,r2_=ang_(*(K_-H_)[1:]),ang_(*(F_-K_)[1:])
+            for a in range(N):
+                kz,up=_pg(ts[a]+fa,du);R,Pp,Sx=mundo(a);q_=(ts[a]+fa-.25)%1;x_=q_/du if q_<du else 2;ro=(.55 if corre else .30)*(max(0,(x_-.62)/.38)**1.5 if x_<=1 else max(0,1-(q_-du)/(1-du)*1.6))
+                T2=(F_[1]+up*ell*(B_/62)*(.50 if corre else .42)+.25*ell*np.sin(ro)*.35,F_[2]+An*kz);t1,t2=_ik(Pp[k-1][1:],T2,a1,b1,sg)
+                for _ in range(3):  # a sola gira com a canela: levanta o tornozelo para ela não entrar no chão
+                    g_=t2-r2_+ro*.5;Y_=SO[k][:,1]*np.cos(g_)-SO[k][:,2]*np.sin(g_);f_=(F_-K_);fy=f_[1]*np.cos(g_)-f_[2]*np.sin(g_);t1,t2=_ik(Pp[k-1][1:],(T2[0]+(fy-Y_.min())-(f_[1]-SO[k][:,1].min()),T2[1]),a1,b1,sg)
+                Wt[a][k-1]=qmul(eix((1,0,0),np.degrees(t1-r1_)),W0[k-1]);Wt[a][k]=qmul(eix((1,0,0),np.degrees(t2-r2_+ro*.5)),W0[k])
+        G['_passo']=2*An/du*1.13  # a sola rola no apoio e rende um pouco mais (medido no jogo)
+    elif G.get('chao'):
         y0=baixo(0)
         for a in range(N):alvo=y0*(1-min(1,ts[a]/.6)) if cai else y0;pulo=vai[a][1];vai[a][1]=0;vai[a][1]=alvo-baixo(a)+max(pulo,0)
     q={k:V([qmul(qi(Wt[a][PA[k]] if PA[k]>0 else W0[0]),Wt[a][k]) for a in range(N)]) for k in range(1,12)}
@@ -181,11 +225,16 @@ def gera(b,num,clipe):  # -> {nome.faixa: valores}
         else:sc=np.interp(z,[0,.14,p,SOLTA,.40,1],[0,0,-pu,-pu*1.05,0,0]);sc=sc+.022*np.sin((z-.40)*70)*np.exp(-(z-.40)*14)*(z>.40);sf=np.where(z<SOLTA+1e-6,sc,np.interp(z,[SOLTA,.50,.505,1],[-pu,1.7,0,0]));es=np.interp(z,[0,.08,.22,.49,.50,1],[.001,.001,1,1,.001,.001])
         sai['corda.position']=tc+sc[:,None]*d;sai['flecha.position']=tf+sf[:,None]*d;sai['flecha.scale']=es[:,None]*np.ones((1,3))
     if 'lingua' in b.nome:  # língua: recolhe no preparo, estica no contato
-        L=b.nome['lingua'];ex=nl[L]['extras'];d=V(ex['d']);t0=V(nl[L]['translation']);C=dict(attack=[(0,0),(p,-.13),(i_,ex['l']),(.52,ex['l']*.92),(.72,-.04),(.85,.02),(1,0)],hit=[(0,0),(.25,-.10),(.6,.03),(1,0)],defeat=[(0,0),(.15,-.10),(.6,.05),(1,.10)],walk=[(0,0),(.35,-.05),(.8,.05),(1,0)])[clipe];k=PchipInterpolator(*zip(*C))(z);sai['lingua.position']=t0+k[:,None]*d
+        L=b.nome['lingua'];ex=nl[L]['extras'];d=V(ex['d']);t0=V(nl[L]['translation']);C=dict(attack=[(0,0),(p,-.13),(i_,ex['l']),(.52,ex['l']*.92),(.72,-.04),(.85,.02),(1,0)],hit=[(0,0),(.25,-.10),(.6,.03),(1,0)],defeat=[(0,0),(.15,-.10),(.6,.05),(1,.10)],walk=[(0,0),(.35,-.05),(.8,.05),(1,0)]).get(clipe,[(0,0),(.35,-.05),(.8,.05),(1,0)]);k=PchipInterpolator(*zip(*C))(z);sai['lingua.position']=t0+k[:,None]*d
         if clipe=='attack':g=PchipInterpolator(*zip((0,0),(p,-16),(i_,10),(.6,6),(1,0)))(z);sai['lingua.position']+=np.stack([0*g,.0*g,0*g],1)
+    if clipe in('walk','run'):
+        R_=G.get('ritmo')
+        if R_=='pe':
+            sai['_p']=V([G['_passo']])
+        else:sai['_p']=V([R_ if R_ else 1.1 if clipe=='walk' else 2.])
     return sai
 def poe_clipe(f,sa,num,clipe):  # grava no próprio modelo (só para conferir)
-    b=Bicho(f);j,B=b.j,b.B;_,T_,ts=CLIPES[clipe];an=next(a for a in j['animations'] if a['name']==clipe);S=gera(b,num,clipe)
+    b=Bicho(f);j,B=b.j,b.B;_,T_,ts=CLIPES[clipe];an=next(a for a in j['animations'] if a['name']==clipe);S=gera(b,num,clipe);S.pop('_p',0)
     def poe(x):
         while len(B)%4:B.append(0)
         x=x.astype('<f4');j['bufferViews'].append(dict(buffer=0,byteOffset=len(B),byteLength=x.nbytes));B.extend(x.tobytes());j['accessors'].append(dict(bufferView=len(j['bufferViews'])-1,componentType=5126,count=len(x),type={1:'SCALAR',3:'VEC3',4:'VEC4'}[x.shape[1]],**(dict(min=[float(x.min())],max=[float(x.max())]) if x.shape[1]==1 else {})));return len(j['accessors'])-1
@@ -203,5 +252,7 @@ if __name__=='__main__':
         for c,(QM,T_,ts) in CLIPES.items():
             so[c]=dict(t=[round(float(x*T_),4) for x in ts],c={})
             for f in a[2:]:
-                if QM.get(num(f)):so[c]['c'][num(f)]={k:[round(float(x)*1e4) for x in V(v).reshape(-1)] for k,v in gera(Bicho(f),num(f),c).items()}
+                if QM.get(num(f)):
+                    o=gera(Bicho(f),num(f),c);pp=o.pop('_p',None);so[c]['c'][num(f)]={k:[round(float(x)*1e4) for x in V(v).reshape(-1)] for k,v in o.items()}
+                    if pp is not None:so[c].setdefault('p',{})[num(f)]=round(float(pp[0]),3)
         open(a[1],'w').write('// golpe, dano e derrota de cada criatura, gerado por ferramentas/golpes.py (valores x 10000)\nwindow.GOLPES='+json.dumps(so,separators=(',',':'))+';\n');print({c:len(so[c]['c']) for c in CLIPES},os.path.getsize(a[1])//1000,'KB')
