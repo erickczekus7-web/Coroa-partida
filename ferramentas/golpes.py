@@ -255,4 +255,4 @@ if __name__=='__main__':
                 if QM.get(num(f)):
                     o=gera(Bicho(f),num(f),c);pp=o.pop('_p',None);so[c]['c'][num(f)]={k:[round(float(x)*1e4) for x in V(v).reshape(-1)] for k,v in o.items()}
                     if pp is not None:so[c].setdefault('p',{})[num(f)]=round(float(pp[0]),3)
-        open(a[1],'w').write('// golpe, dano e derrota de cada criatura, gerado por ferramentas/golpes.py (valores x 10000)\nwindow.GOLPES='+json.dumps(so,separators=(',',':'))+';\n');print({c:len(so[c]['c']) for c in CLIPES},os.path.getsize(a[1])//1000,'KB')
+        open(a[1],'w').write('// golpe, dano e derrota de cada criatura, gerado por ferramentas/golpes.py (valores x 10000)\nwindow.GOLPES='+json.dumps(so,separators=(',',':'))+';\n// Estrombax traz os movimentos no próprio modelo (ferramentas/concha.py): só o avanço por ciclo fica aqui\nGOLPES.walk.p[49]=.46;GOLPES.run.p[49]=.86;\n');print({c:len(so[c]['c']) for c in CLIPES},os.path.getsize(a[1])//1000,'KB')
