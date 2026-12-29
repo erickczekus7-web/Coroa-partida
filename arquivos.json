@@ -1,5 +1,5 @@
 {
- "versao": "2026.12.28-73",
+ "versao": "2026.12.28-74",
  "armazem": "https://coroa-modelos.erickczekus7.workers.dev/",
  "arquivos": {
   "modelos/arenas/0.glb": "b9501cd55d4b",
@@ -216,7 +216,7 @@
   "modelos/mapas/vila.glb": "52584bcbd6c5",
   "lib/GLTFLoader.js": "e446085a28cf",
   "lib/abre.js": "55509870b3cc",
-  "lib/campo.js": "9d0c2ec00e33",
+  "lib/campo.js": "58a50f7ff490",
   "lib/efeitos.js": "02ec4e50f0cf",
   "lib/fflate.js": "f1207c7b7730",
   "lib/golpes.js": "d66763464e78",
