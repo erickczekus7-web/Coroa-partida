@@ -3,11 +3,12 @@ import numpy as np,json,struct,sys,cv2,ctypes,time
 from numba import njit,prange
 OUT=sys.argv[1];RAP='rapido' in sys.argv;REG=next((r_ for r_ in('pantano','serra','ermos') if r_ in sys.argv),'vale');V=np.array;rng=np.random.default_rng(7);f4='f4';T0=time.time()
 s_=open('/home/claude/gera/arena.py').read();exec(s_[s_.index("hx=lambda"):s_.index("B=[dict(")].replace("nz=lambda v:v/","nz=lambda v:v/"))
-D=json.load(open('/home/claude/gera/grade.json'));M=V(D['M']);GH,GW=M.shape;SOL=nz(V([-1.5,3.,2.1]))
+CID=next((a for a in sys.argv if a[:3]=='ald' and a[3:].isdigit()),None);D=json.load(open('aldoria.json' if CID else '/home/claude/gera/grade.json'));M=V(D['M']);GH,GW=M.shape;SOL=nz(V([-1.5,3.,2.1]))
 X0,X1,Z0,Z1=dict(vale=(-10.,42.,15.,54.),pantano=(19.,70.,15.,54.),serra=(-10.,42.,-9.,30.),ermos=(18.,70.,-9.,30.))[REG]
+if CID:X0,X1,Z0,Z1=((-10.,41.,-9.,35.),(19.,70.,-9.,35.),(-10.,41.,13.,54.),(19.,70.,13.,54.))[int(CID[3:])];GC=V([list(l) for l in D['C']]);GD=lambda ix,iz,c:np.isin(GC[iz,ix],list(c))
 rio=lambda z:26.5+2*np.sin(z/5.)
 def dist_rio(x,z):return np.minimum(dist_so_rio(x,z),(.5-le(LAGO,np.asarray(x,float),np.asarray(z,float)))*4)
-def dist_so_rio(x,z):return np.abs(x-rio(z)+.18*(n2(x,z,1.1,3.)-.5)*2)/1.18
+def dist_so_rio(x,z):return np.full(np.broadcast(x,z).shape,9.) if CID else np.abs(x-rio(z)+.18*(n2(x,z,1.1,3.)-.5)*2)/1.18
 # ---- máscaras do chão ----
 R=24;NXm,NZm=int((X1-X0)*R),int((Z1-Z0)*R);mgx,mgz=np.meshgrid(X0+(np.arange(NXm)+.5)/R,Z0+(np.arange(NZm)+.5)/R)
 def mascara(teste,bl=.16,wob=.30):
@@ -15,7 +16,13 @@ def mascara(teste,bl=.16,wob=.30):
     return cv2.GaussianBlur((teste(ix,iz)&dn&(mgx<GW-.5)&(mgz>-.5)).astype('f4'),(0,0),bl*R)
 via=lambda ix,iz:(M[iz,ix]==4)|(M[iz,ix]==6)
 LAGO=mascara(lambda ix,iz:(M[iz,ix]==3)&(np.abs(ix-rio(iz))>1.9),.30,.45);CAM=mascara(via);MATO=mascara(lambda ix,iz:M[iz,ix]==1,.22,.35);PED=mascara(lambda ix,iz:via(ix,iz)&(ix<=19)&(iz>=37)&(iz<=45),.12,.18);PED=PED*ss(20.6,19.2,mgx+.8*(n2(mgx,mgz,.9,30.)-.5))
-QUI=mascara(lambda ix,iz:(ix>=1)&(ix<=20)&(iz>=34)&(iz<=46),.5)  # dentro da vila
+if CID:
+    LAGO=mascara(lambda ix,iz:GD(ix,iz,'~B'),.30,.40);PED=mascara(lambda ix,iz:GD(ix,iz,'pO')|((GC[iz,ix]=='#')&(ix>8)&(ix<21)&(iz>19)&(iz<29)),.12,.30);CAM=np.maximum(PED,mascara(lambda ix,iz:GD(ix,iz,'B'),.16,.2));_w=.55*(n2(mgx,mgz,.55,5.)-.5)*2+.25*(n2(mgx,mgz,1.7,6.)-.5)*2
+    for t_ in D['TR']+[[(33,14.6),(36,14.6)],[(33,34.6),(36,34.6)]]:
+        for (a_,b_),(c_,d_) in zip(t_,t_[1:]):
+            b_,d_=b_+.45,d_+.45;L2=(c_-a_)**2+(d_-b_)**2;tq=np.clip(((mgx-a_)*(c_-a_)+(mgz-b_)*(d_-b_))/L2,0,1);dq=np.hypot(mgx-a_-tq*(c_-a_),mgz-b_-tq*(d_-b_))+_w;CAM=np.maximum(CAM,ss(1.02,.62,dq).astype('f4'))
+    MOR=mascara(lambda ix,iz:GD(ix,iz,'M'),.42,.55);MATA=mascara(lambda ix,iz:GD(ix,iz,'T')&(ix>32),.5,.4)
+QUI=mascara(lambda ix,iz:(ix>=1)&(ix<=20)&(iz>=34)&(iz<=46) if not CID else (ix>=2)&(ix<=27)&(iz>=3)&(iz<=45),.5)  # dentro da vila
 def le(A,x,z):
     x=np.asarray(x,float);z=np.asarray(z,float);n=x.size;l=max(1,-(-n//8192)) if x.ndim==1 else 0
     if l:u=np.zeros((l,8192),'f4');v=u.copy();u.ravel()[:n]=(x-X0)*R-.5;v.ravel()[:n]=(z-Z0)*R-.5
@@ -25,6 +32,7 @@ FL=cv2.GaussianBlur(((mgx>-.6)&(mgz<GH-1.4)&(mgx<GW-.8)&(mgz>.4)).astype('f4'),(
 def alt(x,z):
     x=np.asarray(x,float);z=np.asarray(z,float);f=le(FL,np.clip(x,X0,X1),np.clip(z,Z0,Z1));h=(1-f)*(.25+1.3*n2(x,z,.22,3.))
     if REG in('serra','ermos'):k_=np.clip(np.maximum(-z,-x*.9 if REG=='serra' else (x-59.5)*.9)/7,0,1);h=h+(1-f)*k_*(1.2+5.2*(1-np.abs(n2(x,z,.30,41.)*2-1))**1.5+.9*n2(x,z,1.1,42.))
+    if CID:mo=le(MOR,np.clip(x,X0,X1),np.clip(z,Z0,Z1));h=h+ss(.12,.80,mo)*(2.0+1.5*n2(x,z,.42,8.)+.35*n2(x,z,1.6,9.))*(1 if x.ndim else 1)
     d=dist_rio(x,z);return h*ss(1.0,2.6,d)-.42*ss(1.28,.72,d)
 al=lambda x,z:float(alt(V([x]),V([z]))[0])
 # ---- peças ----
@@ -303,6 +311,7 @@ def casa(cx,zf,w,d,h1,h2,inc,telha,parede_c='ecd9ae',gab=False,ven='3f7a8c',tipo
         if 'cham' in J_:x,z=J_['cham'];chamine(x,z,ht*.6,yr+.32);CHAM.append((cx+x,yr+.55,zf+z))
         return yr
 print('pronto para montar',round(time.time()-T0,1),flush=True)
-sl_=open('vila_lugares.py').read();exec(sl_ if REG=='vale' else sl_[:sl_.index('# ---- mata, moitas')]+sl_[sl_.index('# baús (nós'):])
+sl_=open('vila_lugares.py').read();exec(sl_ if REG=='vale' and not CID else sl_[:sl_.index('# ---- mata, moitas')]+sl_[sl_.index('# baús (nós'):])
+if CID:exec(open('aldoria_lugares.py').read())
 if REG!='vale':[PT[k].clear() for k in('brilha','solido','folha','folha2','capim','luz')];CHAM.clear();LUZES.clear();PONTE.clear();CLAR=[];VELAS=[];exec(open(REG+'_lugares.py').read())
 exec(open('vila_grava.py').read())

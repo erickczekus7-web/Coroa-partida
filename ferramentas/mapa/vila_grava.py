@@ -5,7 +5,7 @@ CO=dict(g=('62863a','46682c','a4ab52'),d=('b18c5c','8a673f'),mato='3d6226',marg=
 a=n2(gx,gz,.35,1.);b=n2(gx,gz,1.7,2.);c=n2(gx,gz,7.,3.,3);mix=lambda A,k,w:A*(1-w[...,None])+hx(k)*w[...,None]
 cam=le(CAM,gx,gz);ped=le(PED,gx,gz);dr=dist_rio(gx,gz)
 G=np.tile(hx(CO['g'][0]),(TZ_,TX_,1));G=mix(G,CO['g'][1],ss(.42,.68,a)*.75);G=mix(G,CO['g'][2],ss(.50,.75,b)*.50);G=mix(G,'4f7a3c',ss(.60,.72,n2(gx,gz,2.6,66.))*.45)
-mt_=le(MATO,gx,gz);G=mix(G,CO['mato'],ss(.25,.75,mt_+.3*(c-.5))*.62);G=mix(G,'4c5f3a',ss(29.5,34,gx+1.5*(b-.5))*.55) if REG=='vale' else mix(mix(G,'62863a',ss(32,28.5,gx+1.5*(b-.5))*.7),'3f3a26',ss(.56,.74,n2(gx,gz,.7,31.))*.55);G=mix(G,'8f8a68',ss(24,20.5,gz+1.5*(b-.5))*.55*(gx<32)*(REG=='pantano'))
+mt_=le(MATO,gx,gz);G=mix(G,CO['mato'],ss(.25,.75,mt_+.3*(c-.5))*.62);G=mix(G,'3f6a34',ss(33,36,gx+1.5*(b-.5))*.35) if CID else mix(G,'4c5f3a',ss(29.5,34,gx+1.5*(b-.5))*.55) if REG=='vale' else mix(mix(G,'62863a',ss(32,28.5,gx+1.5*(b-.5))*.7),'3f3a26',ss(.56,.74,n2(gx,gz,.7,31.))*.55);G=mix(G,'8f8a68',ss(24,20.5,gz+1.5*(b-.5))*.55*(gx<32)*(REG=='pantano'))
 if REG=='serra':G=mix(G,'62863a',ss(20.5,24.5,gz+1.8*(b-.5))*.8);G=mix(G,'9a9484',ss(.50,.66,n2(gx,gz,.8,31.)+.12*(c-.5))*.75*ss(23,17,gz))
 if REG=='ermos':G=mix(G,'6f7550',ss(30.5,26,gx+1.8*(b-.5))*.75);G=mix(G,'4c5f3a',ss(21,24.5,gz+1.5*(b-.5))*.7);G=mix(G,'2c2432',ss(.57,.72,n2(gx,gz,.75,31.)+.10*(c-.5))*.7*ss(29,33,gx))
 if REG=='pantano':G=mix(G,'5a4a6a',ss(23.5,20,gz+1.5*(b-.5))*.6*ss(29,33,gx))
@@ -16,8 +16,10 @@ if REG=='ermos':
     e_=.12;dy_=np.hypot(alt(gx+e_,gz)-alt(gx-e_,gz),alt(gx,gz+e_)-alt(gx,gz-e_))/(2*e_);ro_=ss(.45,.9,dy_+.3*(c-.5))*(dr>1.4);RO=mix(np.tile(hx('5c5466'),(TZ_,TX_,1)),'3a3446',ss(.35,.65,b)*.8);G=G*(1-ro_[...,None])+RO*ro_[...,None]
 if REG=='serra':  # rocha nas encostas e neve no alto
     e_=.12;dy_=np.hypot(alt(gx+e_,gz)-alt(gx-e_,gz),alt(gx,gz+e_)-alt(gx,gz-e_))/(2*e_);ro_=ss(.45,.9,dy_+.3*(c-.5))*(dr>1.4);RO=mix(mix(np.tile(hx('8f8a80'),(TZ_,TX_,1)),'5f5b56',ss(.35,.65,b)*.8),'a8a294',ss(.55,.8,n2(gx,gz,2.4,71.))*.6);G=G*(1-ro_[...,None])+RO*ro_[...,None];nv_=neve(gx,gz,.35*(c-.5)+.25*(b-.5))*(1-.85*ss(.75,1.5,dy_))*(dr>1.12);nv_=nv_*(1-.62*np.maximum(tt,st)*(1-ro_));G=G*(1-nv_[...,None])+(hx('eef3fb')*(.93+.10*c)[...,None])*nv_[...,None];tt=np.maximum(tt,nv_*.0)
+if CID:  # rocha nas encostas do morro e chão batido debaixo da mata fechada
+    e_=.12;dy_=np.hypot(alt(gx+e_,gz)-alt(gx-e_,gz),alt(gx,gz+e_)-alt(gx,gz-e_))/(2*e_);ro_=ss(.45,.9,dy_+.3*(c-.5))*(dr>1.4);RO=mix(mix(np.tile(hx('948b7c'),(TZ_,TX_,1)),'625c52',ss(.35,.65,b)*.8),'b0a894',ss(.55,.8,n2(gx,gz,2.4,71.))*.6);RO=mix(RO,'7f9a45',ss(.60,.74,n2(gx,gz,1.1,72.))*.55);G=G*(1-ro_[...,None])+RO*ro_[...,None];fm=le(MATA,gx,gz);G=mix(G,'4a4a2a',ss(.35,.8,fm+.3*(c-.5))*.55)
 # lajes em volta do poço e da estátua
-ANEL=[(12,40,.62,1.02,16),(4,40,.62,.92,14),(5,29.4,.95,1.22,18)]
+ANEL=ANEL_ if CID else [(12,40,.62,1.02,16),(4,40,.62,.92,14),(5,29.4,.95,1.22,18)]
 for ax_,az,ri,ro,nl in(ANEL if REG=='vale' else []):
     r=np.hypot(gx-ax_,gz-az);th=np.arctan2(gz-az,gx-ax_);u=(th/(2*np.pi)*nl)%1;k=np.floor(th/(2*np.pi)*nl);e=np.minimum(np.minimum(u,1-u)*2*np.pi*np.maximum(r,.3)/nl,np.minimum(r-ri,ro-r))+.03*(c-.5);l=ss(.012,.035,e);cc=hx('c0b69e')*(.84+.3*((k*127.1)%1.7)/1.7+.4*(c-.5))[...,None];G=G*(1-l[...,None])+cc*l[...,None];j_=ss(-.02,.0,np.minimum(r-ri,ro-r))*(1-l);G*=(1-.5*j_)[...,None];st=np.where((r>ri-.02)&(r<ro+.02),0,st);tt=np.where((r>ri-.02)&(r<ro+.02),1,tt)
 G*=(.82+.36*c)[...,None]
@@ -36,6 +38,7 @@ def fl_chao(n,area):
     add(V(P),V(N),V(C),V(I),'capim',None,0,V(W),V(Lp))
 q=.35 if RAP else 1
 if REG!='vale':exec(open(REG+'_capim.py').read())
+elif CID:exec(open('aldoria_capim.py').read())
 else:exec('''
 capim(int(8500*q),(0.3,21,33.6,46.8),lambda x,z,i,j:np.where(M[j,i]==5,.5,.75)*ss(.25,.55,n2(x,z,.9,12.)),.05,.12);capim(int(2600*q),(0.3,21,33.6,46.8),lambda x,z,i,j:ss(.50,.66,n2(x,z,1.1,90.)),.13,.27,6,.05)
 capim(int(11000*q),(21,41,17,53),lambda x,z,i,j:.6+0*x,.06,.15);capim(int(9500*q),(0.3,21,17,33.4),lambda x,z,i,j:.75*ss(.2,.55,n2(x,z,.9,12.)),.05,.15);capim(int(2600*q),(0.3,30,17,33.4),lambda x,z,i,j:ss(.50,.66,n2(x,z,1.1,90.)),.13,.27,6,.05);capim(int(15500*q),(0,31,23,47),lambda x,z,i,j:ss(.45,.8,le(MATO,x,z)),.36,.60,6,.075);capim(int(5000*q),(0,41.5,16,47),lambda x,z,i,j:((M[j,i]==1)&((x>30)|(z<23.5)))*1.,.32,.54,6,.08);capim(int(6000*q),(X0+.5,41,16.5,53),lambda x,z,i,j:((x<.4)|(z>46.6))*.8,.08,.2)
@@ -152,6 +155,6 @@ jpg=lambda im,q:cv2.imencode('.jpg',(np.clip(im,0,1)[...,::-1]*255+.5).astype('u
 ims=[jpg(G,90),cv2.imencode('.jpg',CT[...,::-1],[1,92])[1].tobytes(),jpg(detC,88),jpg(detS,88),jpg(ATL,90)];ims=[dict(bufferView=pb(x),mimeType='image/jpeg') for x in ims]
 mt=lambda n,**k:dict(name=n,pbrMetallicRoughness=dict(metallicFactor=0,**k))
 mats=[{**mt('chao',baseColorTexture=dict(index=0)),'emissiveTexture':dict(index=2),'occlusionTexture':dict(index=1)},{**mt('solido'),'emissiveTexture':dict(index=3)},{**mt('folha'),'doubleSided':True,'emissiveTexture':dict(index=4)},{**mt('capim'),'doubleSided':True},mt('luz'),mt('brilha')]
-J=dict(asset=dict(version='2.0',generator='vila.py'),scene=0,scenes=[dict(nodes=list(range(len(ME))))],nodes=[dict(mesh=i,name=m['name']) for i,m in enumerate(ME)],meshes=ME,materials=mats,textures=[dict(source=i,sampler=0) for i in range(5)],samplers=[dict(magFilter=9729,minFilter=9987)],images=ims,accessors=ac,bufferViews=bv,buffers=[dict(byteLength=sum(map(len,bufs)))],extras=dict(x0=X0,x1=X1,z0=Z0,z1=Z1,chamines=[list(map(float,c)) for c in CHAM],luzes=[list(map(float,c)) for c in LUZES],pontes=PONTE,clar=[list(map(float,c)) for c in CLAR],velas=[list(map(float,c)) for c in VELAS],sombra=dict(w=sm.shape[1],h=sm.shape[0],d=__import__('base64').b64encode((np.clip(sm,0,1)*255).astype('u1').tobytes()).decode())))
+J=dict(asset=dict(version='2.0',generator='vila.py'),scene=0,scenes=[dict(nodes=list(range(len(ME))))],nodes=[dict(mesh=i,name=m['name']) for i,m in enumerate(ME)],meshes=ME,materials=mats,textures=[dict(source=i,sampler=0) for i in range(5)],samplers=[dict(magFilter=9729,minFilter=9987)],images=ims,accessors=ac,bufferViews=bv,buffers=[dict(byteLength=sum(map(len,bufs)))],extras=dict(fontes=globals().get('FONTES',[]),fogos_=globals().get('FOGOS',[]),x0=X0,x1=X1,z0=Z0,z1=Z1,chamines=[list(map(float,c)) for c in CHAM],luzes=[list(map(float,c)) for c in LUZES],pontes=PONTE,clar=[list(map(float,c)) for c in CLAR],velas=[list(map(float,c)) for c in VELAS],sombra=dict(w=sm.shape[1],h=sm.shape[0],d=__import__('base64').b64encode((np.clip(sm,0,1)*255).astype('u1').tobytes()).decode())))
 x=json.dumps(J,separators=(',',':')).encode();x+=b' '*(-len(x)%4);y=b''.join(bufs);open(OUT,'wb').write(struct.pack('<III',0x46546c67,2,28+len(x)+len(y))+struct.pack('<II',len(x),0x4e4f534a)+x+struct.pack('<II',len(y),0x4e4942)+y);print(OUT,'tri',TOT,'MB',round((len(x)+len(y))/1e6,2),round(time.time()-T0,1),'s')
 cv2.imwrite('/tmp/atl.png',(ATL[...,::-1]*255).astype('u1'));cv2.imwrite('/tmp/chao.png',(G[...,::-1]*255).astype('u1'));cv2.imwrite('/tmp/det.png',np.hstack([detC[:512,:512,k] for k in range(3)]+[detS[:512,:512,k] for k in range(3)])*255)
