@@ -18,7 +18,7 @@ def do_heroi(p,q,quer):
         if n in quer:yield n,d
 def bainha(p):
     for i,(n,d) in enumerate(heroi(p,esq(p))):
-        if n in('bainha','couro') or n=='ouro' and i>10:yield n,d
+        if n in('bainha','couro') or n=='ouro' and i>10:yield n,(np.maximum(d,-.062-p[...,2]) if n=='bainha' else d)
 def folha(p,b,u,n,l,w,g=.0032):   # folha: raiz, direção, normal
     b,u,n=V(b,float),nz(V(u,float)),nz(V(n,float));n=nz(n-u*(n@u));v=np.cross(u,n);q=p-b.astype(f4);a=q@u.astype(f4);c=q@v.astype(f4);h=q@n.astype(f4);t=np.clip(a/l,0,1);wd=w*np.sin(np.pi*np.clip(t,.0,1)**.72)+.0012;h=h+.22*l*t*t-.35*np.abs(c)*.6;return np.maximum(np.maximum(np.abs(c)-wd,np.abs(h)-g),np.abs(a-l/2)-l/2)*.75
 CAB=lambda p,q:next(d for n,d in heroi(p,q) if n=='cabelo')
@@ -30,7 +30,8 @@ def elmo_(p,q,crista=True):
 # ===== peças =====
 def base(p,q):yield 'pele',cabeca(p,q,PELE,'m');yield 'pele_mao',maos(q)
 def cabelo_(p,q):yield 'cabelo',CAB(p,q)
-def c0(p,q):yield from do_heroi(p,q,('tunica','colete','manga','bracal','calca','cinto','ouro','aco','bainha','couro'))
+def c0(p,q):
+    for n,d in do_heroi(p,q,('tunica','colete','manga','bracal','calca','cinto','ouro','aco','bainha','couro')):yield n,(np.maximum(d,-.062-p[...,2]) if n=='bainha' else d)
 def c1(p,q):   # cota da guarda: malha de aço, tabardo azul com o sol de Aldoria
     y=p[...,1];t=np.minimum(tronco(p,1.07,k=.003),saia(p,.545,.315,.085,.122,.84,9,.007,1.));yield 'cota',t
     yield 'manga',np.maximum(braco(q,(.041,.036,.028)),.530-y);yield 'bracal',caps(q,CO_+(MA-CO_)*.26,MA+V((0,.008,-.001)),.0360,.0300)
@@ -47,7 +48,7 @@ def c2(p,q):   # armadura de placas de Aldoria
 def c3(p,q):   # manto do sábio
     y=p[...,1];ro=un(tronco(p,1.03,k=.005),saia(p,.60,.150,.080,.142,.88,9,.013,6.),.03);ab=np.maximum(np.maximum(np.abs(p[...,0])-.012-.10*np.maximum(.46-y,0),y-.47),.03-p[...,2]);yield 'manto',np.maximum(ro,-ab)
     man=un(caps(q,OM,CO_,.043,.037),caps(q,CO_,MA+V((0,.016,-.002)),.037,.056),.02);yield 'manga_b',np.maximum(man,-caps(q,CO_+(MA-CO_)*.70,MA+V((.004,-.05,.01)),.031,.060));yield 'manga',np.maximum(caps(q,CO_,MA+V((0,.010,0)),.027,.0225),9*0-9)
-    g=np.arctan2(p[...,0],p[...,2]);h=np.clip((.795-y)/.175,0,1);x=np.abs(np.hypot(p[...,0],(p[...,2]+.004)/.80)-(.068+.094*h**.58+.004*h*np.sin(g*8)))*.78-.0075;yield 'xale',np.maximum(np.maximum(x,y-.795),.660-.050*np.cos(g)-y)
+    g=np.arctan2(p[...,0],p[...,2]);h=np.clip((.795-y)/.175,0,1);x=np.abs(np.hypot(p[...,0],(p[...,2]+.004)/.80)-(.068+(.094-.056*ss(.1,-.7,np.cos(g)))*h**.58+.004*h*np.sin(g*8)))*.78-.0075;yield 'xale',np.maximum(np.maximum(x,y-.795),.660-.050*np.cos(g)-y)
     yield 'cinto',np.maximum(tronco(p,1.03,k=.013),np.abs(y-.548)-.020);yield 'ouro',np.minimum(cx(p,(0,.548,.084),(.017,.017,.006),.003),toro(p,(0,.702,.090),.0145,.0045,1.,.4));yield 'gema',eli(p,(0,.702,.092),(.0115,.0125,.008))
     fx=np.maximum(np.maximum(np.abs(p[...,0]-.040)-.013,np.abs(ro+.0)-.0055-.004),np.maximum(y-.545,.250-y));yield 'fita_c',np.maximum(fx,.0-p[...,2]);yield 'calca',perna(q,.044)
 def c4(p,q):   # couraça de casca (Carangax)
@@ -135,7 +136,7 @@ def pesos(nome,P):
     return _pesos(nome,P)
 # ===== pintura =====
 def metal(P,N,b,luz='f4f8ff',som='2a3040',f=.62):
-    n=len(P);x,y,z=P.T;r1=ru(P,30.,1.,3);r2=ru(P,110.,2.,2);c=np.tile(hx(b),(n,1))*(.70+.36*r1+.14*r2)[:,None];c=mix(c,luz,f*ss(.30,.95,N[:,1]*.75+N[:,2]*.35));c=mix(c,som,.45*ss(.62,.80,ru(P,60.,5.,2))*ss(.2,-.5,N[:,1]));ri=ru(np.stack([x*22+y*9,y*420-x*160,z*22],-1),1.,3.,1);c=mix(c,luz,.26*ss(.86,.93,ri));return mix(c,som,.34*ss(.13,.06,ri))
+    n=len(P);x,y,z=P.T;r1=ru(P,30.,1.,3);r2=ru(P,110.,2.,2);c=np.tile(hx(b),(n,1))*(.84+.16*r1+.10*r2)[:,None];c=mix(c,luz,f*ss(.30,.95,N[:,1]*.75+N[:,2]*.35));c=mix(c,som,.42*ss(.25,-.75,N[:,1]));c=mix(c,'6f86a8',.40*ss(.55,.95,np.abs(N[:,0])));c=mix(c,luz,.55*ss(.80,.97,np.sin(N[:,0]*3.3+N[:,1]*2.2+.9)));ri=ru(np.stack([x*22+y*9,y*420-x*160,z*22],-1),1.,3.,1);c=mix(c,luz,.26*ss(.86,.93,ri));return mix(c,som,.34*ss(.13,.06,ri))
 def couro_(P,N,b):r1=ru(P,30.,1.,3);r2=ru(P,110.,2.,2);c=np.tile(hx(b),(len(P),1))*(.72+.42*r1+.16*r2)[:,None];return mix(c,np.clip(hx(b)*1.7+.05,0,1),.32*ss(.55,.8,r1)*ss(-.2,.7,N[:,1]+.3))
 def pano(P,N,b,esc=None):
     x,y,z=P.T;r1=ru(P,30.,1.,3);g=np.arctan2(x,z);tr=np.sin(g*420)*np.sin(y*1700);c=np.tile(hx(b),(len(P),1))*(1+.05*tr)[:,None]*(.84+.24*r1)[:,None];c=mix(c,esc or hx(b)*.45,.45*ss(.4,.95,.5-.5*np.sin(g*9+ru(P*V([1,.25,1]),9.,6.)*2.2+1)));return mix(c,np.clip(hx(b)*1.4+.08,0,1),.30*ss(.55,.8,ru(P*V([1,.3,1]),40.,3.,2)))
