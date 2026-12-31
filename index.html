@@ -220,22 +220,24 @@ const alivia=n=>{M.alivio=n;for(const r of recs.values())r.g&&pelagem(r.g.scene)
 M.medir=()=>{const t=performance.now(),d=t-antes;antes=t;if(M.modo!='auto'||d>500)return;amostras.push(d);if(amostras.length<90)return;amostras.sort((a,b)=>a-b);const fps=1000/amostras[54];amostras=[];
 const m3=M.mapa&&M.mapa.on;
 if(m3){if(t-M.mapa.desde<4000)return;
-// no mapa: uma escada só, de cima para baixo. O degrau fica guardado, então o jogo já abre no ponto certo para o aparelho
-if(fps<48){boas=0;if(trava)return;ini0=ini0||[fps,M.nivel,M.alivio,M.escala];falhas++;
-// baixou e não adiantou: quem segura é o aparelho (economia de bateria, tela travada em 30). Volta a imagem boa e para de mexer
-if(falhas==4&&fps<ini0[0]*1.1&&fps>25){trava=1;teto=ini0[1];if(M.nivel!=ini0[1])M.define(ini0[1],1);alivia(ini0[2]);pisoA=ini0[2];M.escala=ini0[3];return guardaE()}desce();if(fps<34)desce();if(fps<24)desce();guardaE()}
-else if(fps>57){if(++boas>5&&falhas<4){boas=0;if(M.escala<1)M.escala=M.escala<.8?.87:1;else if(M.alivio>pisoA)alivia(M.alivio-1);else if(!M.alivio&&M.nivel<teto)M.quer=M.nivel+1;guardaE()}}else boas=0;return}
+// no mapa: uma escada só. Desce um degrau quando pesa e volta a subir quando sobra folga; o degrau fica guardado para a próxima vez
+const luta=window.CAMPO&&CAMPO.on&&CAMPO.luta;let e=ESCADA[deg];if(e[0]!=M.nivel){deg=ESCADA.findIndex(q=>q[0]==M.nivel);e=ESCADA[deg]}if(M.alivio!=e[1]||M.escala!=e[2])poeD();
+if(fps<48){boas=boasL=0;if(trava||deg==ESCADA.length-1)return;if(subiu&&t-subiu<3e4)custo[deg]=Math.min(96,custo[deg]*3);subiu=0;ini0=ini0||[fps,deg];falhas++;
+// baixou três vezes e não adiantou: quem segura é o aparelho (economia de bateria, tela travada em 30). Volta a imagem boa e para de mexer
+if(falhas==4&&fps<ini0[0]*1.1&&fps>25){trava=1;deg=ini0[1];return poeD()}deg=Math.min(ESCADA.length-1,deg+(fps<34?2:1));poeD()}
+else if(fps>56&&deg>0&&!trava){falhas=0;ini0=null;boas++;if(luta)boasL++;const muda=ESCADA[deg-1][0]!=e[0];
+// trocar de Baixa para Média (ou Alta) recarrega as criaturas: só depois de bastante folga, contando lutas, e nunca no meio de uma
+if(boas>=custo[deg-1]&&(!muda||!luta&&(boasL>2||boas>30))){boas=boasL=0;deg--;subiu=t;poeD()}}return}
 if(M.arena&&M.arena.on){if(t-M.arena.desde<4000)return;
 if(fps<42){boas=0;if(M.alivio<3){pisoA=M.alivio+1;alivia(M.alivio+1)}else if(M.escala>.7)M.escala-=.15;else if(fps<30&&M.nivel>0){M.quer=M.nivel-1;teto=M.nivel-1}}
 else if(fps>57){if(++boas>3){boas=0;if(M.alivio>pisoA)alivia(M.alivio-1);else if(!M.alivio&&M.nivel<teto)M.quer=M.nivel+1}}else boas=0}
 else if(fps<33&&M.nivel>0){teto=M.nivel-1;boas=0;M.define(M.nivel-1,1)}else if(fps>55&&M.nivel<teto){if(++boas>2){boas=0;M.define(M.nivel+1,1)}}else boas=0};
-let falhas=0,trava=0,ini0=null;const guardaE=()=>{try{localStorage.setItem('coroa_q3e',[M.nivel,M.alivio,M.escala,teto].join())}catch(e){}};
-function desce(){const n=M.nivel;if(M.alivio<1){pisoA=1;alivia(1)}else if(M.escala>.9&&M.alivio<2)M.escala=.87;else if(M.alivio<2){pisoA=2;alivia(2)}
-else if(n>0&&(n==2||M.alivio>2&&M.escala<.8)){teto=n-1;pisoA=1;M.define(n-1,1);M.escala=1;alivia(1);window.PERF&&PERF.ev.push('qualidade '+NIVEIS[n-1].nome)}
-else if(M.alivio<3){pisoA=3;alivia(3)}else if(M.escala>.72)M.escala=M.escala>.8?.75:.68}
-// degrau da última vez
-if(M.modo=='auto')try{const e=(localStorage.getItem('coroa_q3e')||'').split(',').map(Number);if(e.length==4&&e[0]==M.nivel&&e[2]>.5&&e[2]<=1){M.alivio=Math.min(3,e[1]);M.escala=e[2];teto=e[3];pisoA=M.alivio}}catch(e){}
-M.sobe=()=>{if(M.modo=='auto'&&M.quer>M.nivel){M.define(M.quer,1);M.quer=null;guardaE()}};
+// [qualidade, alívio, resolução], do mais bonito ao mais leve; custo = medições boas pedidas antes de tentar subir para aquele degrau
+const ESCADA=[[2,0,1],[2,1,1],[2,1,.87],[2,2,.87],[1,0,1],[1,1,1],[1,2,.87],[1,3,.75],[0,0,1],[0,1,1],[0,2,.87],[0,3,.75],[0,3,.68]],custo=ESCADA.map((e,i,a)=>i<a.length-1&&a[i+1][0]!=e[0]?12:5);
+let falhas=0,trava=0,ini0=null,deg=matchMedia('(pointer:coarse)').matches?5:0,boasL=0,subiu=0;
+function poeD(){const e=ESCADA[deg];if(e[0]!=M.nivel){M.define(e[0],1);window.PERF&&PERF.ev.push('qualidade '+NIVEIS[e[0]].nome)}if(M.alivio!=e[1])alivia(e[1]);M.escala=e[2];pisoA=0;amostras=[];try{localStorage.setItem('coroa_q3f',deg)}catch(x){}}
+if(M.modo=='auto'){try{const v=localStorage.getItem('coroa_q3f');if(v!=null&&ESCADA[+v])deg=+v}catch(x){}const e=ESCADA[deg];M.nivel=guardado=e[0];M.alivio=e[1];M.escala=e[2]}
+M.degrau=()=>deg;M.sobe=()=>{};
 M.info=()=>({efeitos:R.info.programs.length,instancias:inst.size,modelos:recs.size,geometrias:R.info.memory.geometries,texturas:R.info.memory.textures,desenhos:R.info.render.calls,triangulos:R.info.render.triangles,cargas,gpu:(()=>{const g=R.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):''})()});
 // sombra no chão: 5 leituras decidem quase tudo; só a beirada da sombra faz as 17
 M.sombraLeve=m=>{const c=T.ShaderChunk.shadowmap_pars_fragment,a='shadow = (\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( dx0, dy0 ), shadowCoord.z ) +\n\t\t\t\ttexture2DCompare( shadowMap, shadowCoord.xy + vec2( 0.0, dy0 )',t=(x,y)=>`texture2DCompare(shadowMap,shadowCoord.xy+vec2(${x},${y}),shadowCoord.z)`;if(!c.includes(a))return;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <shadowmap_pars_fragment>',c.replace(a,`float s5=${t('dx0','dy0')}+${t('dx1','dy0')}+${t('dx0','dy1')}+${t('dx1','dy1')}+${t('0.','0.')};if(s5<.01||s5>4.99)shadow=s5*.2;else `+a))};m.customProgramCacheKey=()=>'sombraLeve'};
@@ -1078,7 +1080,7 @@ function sair(){save();if(document.fullscreenElement)document.exitFullscreen().c
 let pre=0;(function gera(){if(pre<QTD){if(!fight&&!window.MEDINDO)sprite(pre++);setTimeout(gera,250)}})();
 // tela de 120 quadros: desenha metade, para o aparelho não esquentar à toa. A folha 2D some quando não tem nada nela
 let ultQ=0,limpo2=0;function folha2(){const v=M3D.mapa&&M3D.mapa.on&&!sujo3&&!FX.length&&!EVO.length&&!(fight&&!fim)?Math.min(9,limpo2+1):0;if(v>7!=limpo2>7)$('#c').style.visibility=v>7?'hidden':'';limpo2=v}
-(function loop(t){requestAnimationFrame(loop);if(window.PAUSA_DESENHO||t-ultQ<10.5&&t>ultQ)return;ultQ=t;if(M3D.arena){if(!fight)M3D.arena.fecha();if(!fight&&!baixa&&t>2500)M3D.arena.pre(regiao(S.x,S.y))}andar(t||0);MINI.vez(t||0);draw();transicao();evolucao();capa();folha2();window.FPS&&FPS()})();
+(function loop(t){requestAnimationFrame(loop);if(window.PAUSA_DESENHO||t-ultQ<10.5&&t>ultQ&&!window.MEDINDO)return;ultQ=t;if(M3D.arena){if(!fight)M3D.arena.fecha();if(!fight&&!baixa&&t>2500)M3D.arena.pre(regiao(S.x,S.y))}andar(t||0);MINI.vez(t||0);draw();transicao();evolucao();capa();folha2();window.FPS&&FPS()})();
 idle(S.team.length?'Bem-vindo de volta.':'Vá até a Abadessa, logo acima, e toque em Interagir.');
 {let v=1;try{v=localStorage.getItem('coroa_ab')}catch(e){}if(!v&&!S.team.length&&!baixa)abertura(0)}
 // ===== Tela cheia ao deitar o celular. Se o sistema recusar no giro, entra no primeiro toque. =====
@@ -1147,15 +1149,16 @@ async function lugares(){entrar();rodando=1;pn.style.display='none';document.get
 const aviso=document.createElement('div');aviso.style.cssText='position:fixed;left:50%;top:50px;transform:translateX(-50%);z-index:122;background:#000c;color:#fff;font:13px sans-serif;padding:6px 12px;border-radius:10px;pointer-events:none';document.body.append(aviso);
 S=JSON.parse(base);if(!S.team.length)S.team=[mon(0,10)];S.mont=-1;S.hpos=null;fight=null;fim=0;AR.innerHTML='';busy=0;document.body.className='';baixa=0;graf();idle('');window.MEDINDO=1;M3D.define(nivel,1);M3D.modo='medindo';const ali=M3D.alivio,esc=M3D.escala;M3D.alivio=0;M3D.escala=1;
 const vai=(x,y,a='velho')=>{if(CIDADE.on!=(a=='ald')){S.area=a;CIDADE.poe(a);sai3()}dentro=null;pet=null;px=S.x=x;py=S.y=y;trilha=[];stop()},casa=(x,y,v)=>{vai(x,y+1,'ald');entra(v||'',v?null:[x,y])};
-const L=[['Aldoria, praça',()=>vai(13,25,'ald')],['Aldoria, ponte',()=>vai(33,14,'ald')],['Aldoria, campo',()=>vai(46,22,'ald')],['Aldoria, lago',()=>vai(47,37,'ald')],['Pântano',()=>vai(47,42)],['Serra',()=>vai(15,8)],['Ermos',()=>vai(45,12)],['Igreja',()=>casa(8,19,'cura')],['Loja',()=>casa(18,19,'loja')],['Estábulo',()=>casa(22,33,'estabulo')],['Biblioteca',()=>casa(11,7)],['Tecelã',()=>casa(8,6)],['Marceneiro',()=>casa(18,13)],['Padaria',()=>casa(18,33)],['Velas',()=>casa(9,13)]];
-let k=0;for(const[nome,arma]of L){k++;aviso.textContent=`Medindo ${k} de ${L.length}: ${nome}. Não toque na tela.`;arma();const t1=performance.now();
+const luta4=()=>{const c=CAMPO._(),h=c.her;h&&c.selv.slice(0,4).forEach((e,k)=>{e.m=mon([30,45,4,31][k],h.m.l);e.m.b=9;e.m.hp=max(e.m);e.x=h.x+(k&1?130:-130);e.y=h.y+(k&2?90:-90);e.est='luta';e.pro=0;e.vis=null})};
+const L=[['Luta no campo',()=>vai(41,21,'ald'),luta4],['Aldoria, praça',()=>vai(13,25,'ald')],['Aldoria, ponte',()=>vai(33,14,'ald')],['Aldoria, campo',()=>vai(46,22,'ald')],['Aldoria, lago',()=>vai(47,37,'ald')],['Pântano',()=>vai(47,42)],['Serra',()=>vai(15,8)],['Ermos',()=>vai(45,12)],['Igreja',()=>casa(8,19,'cura')],['Loja',()=>casa(18,19,'loja')],['Estábulo',()=>casa(22,33,'estabulo')],['Biblioteca',()=>casa(11,7)],['Tecelã',()=>casa(8,6)],['Marceneiro',()=>casa(18,13)],['Padaria',()=>casa(18,33)],['Velas',()=>casa(9,13)]];
+let k=0;for(const[nome,arma,depois]of L){k++;aviso.textContent=`Medindo ${k} de ${L.length}: ${nome}. Não toque na tela.`;arma();const t1=performance.now();
 while(!(m&&m.on&&(dentro?m.regiao()=='interior':m.regiao()!='interior'&&m.regiao()==zona3()))&&!(m&&m.falhou)&&performance.now()-t1<25000)await espera(100);
-if(!m||!m.on){res.push([nome,'sem 3D']);continue}await espera(k==1?3500:1800);
+if(!m||!m.on){res.push([nome,'sem 3D']);continue}await espera(k==1?3500:1800);if(depois){depois();await espera(2500)}
 const r=await new Promise(ok=>{const d=[];let t0=0,a=0;(function q(t){if(!t0)t0=a=t;else{d.push(t-a);a=t}const u=(t-t0)/700|0;[jx,jy]=[[1,0],[0,1],[-1,0],[0,-1]][u&3];if(t-t0>4200){stop();d.sort((a,b)=>a-b);return ok([Math.round(d.length*1000/(t-t0)),Math.round(1000/d[d.length*.95|0]),d.at(-1)|0])}requestAnimationFrame(q)})(performance.now())});
 res.push([nome,r[0]+' q/s',r[1]+' q/s',r[2]+' ms'])}
 stop();dentro=null;window.MEDINDO=0;const i=M3D.info();M3D.alivio=ali;M3D.escala=esc;M3D.modo=antes;M3D.define(antes,1);S=JSON.parse(base);px=S.x;py=S.y;aviso.remove();rodando=0;
 pn.style.display='block';pn.style.paddingTop='44px';const c=(x,j)=>`<td style="padding:1px 7px;text-align:${j?'right':'left'}">${x}</td>`,tb=a=>`<table style="font-size:12px;border-collapse:collapse"><tr style="opacity:.7">${['Lugar','média','lento','pior'].map(c).join('')}</tr>${a.map(l=>`<tr>${l.map(c).join('')}</tr>`).join('')}</table>`;
-pn.innerHTML=`<b>Mapas e casas · qualidade ${M3D.NIVEIS[nivel].nome}</b><div style="display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:6px 0">${tb(res.slice(0,7))}${tb(res.slice(7))}</div><div style="font-size:11px;opacity:.8">Tela ${innerWidth}×${innerHeight} · ${i.gpu||'placa não informada'} · versão ${SITE.versao||''}<br>Medido sem o ajuste automático; no jogo ele estava em ${ali} e ${Math.round(esc*100)}%.<br>Tire uma captura desta tela e me envie.</div>`;bot('Voltar ao jogo',()=>location.reload())}
+pn.innerHTML=`<b>Mapas e casas · qualidade ${M3D.NIVEIS[nivel].nome}</b><div style="display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:6px 0">${tb(res.slice(0,8))}${tb(res.slice(8))}</div><div style="font-size:11px;opacity:.8">Tela ${innerWidth}×${innerHeight} · ${i.gpu||'placa não informada'} · versão ${SITE.versao||''}<br>Sem o ajuste automático e sem o limite de 60. No jogo, o ajuste está no degrau ${M3D.degrau()+1} de 13 (1 = mais bonito).<br>Tire uma captura desta tela e me envie.</div>`;bot('Voltar ao jogo',()=>location.reload())}
 // contador na tela, ligado no painel de teste
 const mt=document.createElement('div');mt.style.cssText='position:fixed;left:6px;bottom:2px;z-index:121;font:11px monospace;color:#fff;background:#0008;padding:1px 6px;border-radius:6px;pointer-events:none';mt.hidden=true;document.body.append(mt);let nq=0,tq=0;
 let vf=0;try{vf=+localStorage.getItem('coroa_fps')||0}catch(e){}
