@@ -193,6 +193,23 @@ for x,z,t in D['DEC']:
         folhas((x-.1,y+.17,z),(.55,.05,.14),('6f9a40','a0c050'),60,.09,.1);[bola((x+.3+.09*q,y+.18,z-.05),(.05,.03,.05),'d86a4a',1) for q in range(3)]
     elif t=='menir':
         H=1.45 if x==50 else 1.15;C_=[(x+.012*q,H*q/6-.08,z) for q in range(7)];rs=[.30*(1-.28*(q/6)**2)*(1 if q<6 else .55) for q in range(7)];tubo(C_,rs,'9a9486',9,can=ROUGH,var=.05);pedra(x+.07,z,.19,(1.1,.5,1.1),y=H-.12);[pedra(x+.36*np.cos(a),z+.32*np.sin(a),rng.uniform(.08,.14)) for a in(1.,2.9,5.)];y=H*.52;[viga((x-.02,y+a,z+.268),(x+.08,y+b,z+.268),.022,.02,'9fe8ff',(0,0,1),seg=1,k='luz') for a,b in((.12,.03),(.03,.12),(-.08,-.08))]
+# três pedras do céu no jardim: monólito gravado, base redonda e o símbolo aceso de cada céu
+for x,z,t in D['DEC']:
+    if t not in('p0','p1','p2') or not aqui(x,z):continue
+    sem(x,z,7);k=int(t[1]);co=('ffb27a','b4e0ff','b4ffc8')[k];H=1.70
+    a=np.linspace(0,6.283,19)
+    for r,y,w in((.50,.03,.09),(.40,.09,.08)):tubo(np.stack([x+np.cos(a)*r,0*a+y,z+np.sin(a)*r*.92],1),[w]*19,'8a8478',6,can=ROUGH)
+    n=9;C_=[(x+.02*np.sin(q*.9),H*q/(n-1)-.05,z) for q in range(n)];rs=[.33*(1-.30*(q/(n-1))**2)*(1 if q<n-1 else .45) for q in range(n)];tubo(C_,rs,'a29c8e',11,can=ROUGH,var=.05);pedra(x+.02,z,.17,(1.1,.6,1.1),y=H-.10)
+    for q in(.6,2.2,3.6,5.2):pedra(x+.55*np.cos(q),z+.50*np.sin(q),rng.uniform(.06,.11))
+    arbusto(x-.42,z-.30,.42,[('ffb08a','bcd8ff','b8ffc8')[k]])
+    fz=z+.33;L=lambda p,q,w=.050:[viga((x+p[0]*1.35,.86+p[1]*1.45,fz-.012),(x+q[0]*1.35,.86+q[1]*1.45,fz-.012),w*1.9,.03,'4a463e',(0,0,1),seg=1),viga((x+p[0]*1.35,.86+p[1]*1.45,fz+.012),(x+q[0]*1.35,.86+q[1]*1.45,fz+.012),w,.03,co,(0,0,1),seg=1,k='luz')]
+    if k==0:L((0,-.26),(0,.30));L((-.12,-.10),(.12,-.10));L((-.05,.20),(0,.32));L((.05,.20),(0,.32));L((-.04,-.27),(.04,-.27),.08)
+    elif k==1:
+        g=np.linspace(.9,5.4,9);P_=[(.15*np.cos(q),.05+.19*np.sin(q)) for q in g];[L(p,q) for p,q in zip(P_,P_[1:])];g2=[(.05+.05*np.cos(q),.06+.05*np.sin(q)) for q in np.linspace(0,6.283,6)];[L(p,q,.038) for p,q in zip(g2,g2[1:])];L((-.08,-.26),(.08,-.26))
+    else:
+        for s in(-1,1):P_=[(s*.075+.105*np.cos(q),.05+s*.06+.12*np.sin(q)) for q in np.linspace(0,6.283,10)];[L(p,q) for p,q in zip(P_,P_[1:])]
+        L((-.08,-.26),(.08,-.26))
+    LUZES.append((x,.95,z+.4))
 # lavoura: fileiras em cada quadra da horta, com cultivo trocado
 for x,z,t in D['DEC']:
     if t!='horta' or not aqui(x,z):continue

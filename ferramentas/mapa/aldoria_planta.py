@@ -71,14 +71,14 @@ CASAS=[(4,7,2.5,T1),(8,6,2.4,T2),(11,7,2.45,T3),(18,7,2.45,T4),(21,6,2.4,T5),(24
 (3,33,2.4,T1),(7,33,2.45,T2),(11,32,2.4,T3),(18,33,2.45,T4),(22,31,0,0),
 (10,39,2.45,T1),(12.99,39,0,0),(18,39,2.4,T3),(21,39,2.45,T2),(24,38,0,0),(18,44,2.4,T5),(22,44,2.45,T1)]
 CASAS=[c for c in CASAS if c[2]]
-LOC=[(8,19,'cura'),(18,19,'loja'),(22,33,'estabulo'),(10,21,'abadessa')]
+LOC=[(8,19,'cura'),(18,19,'loja'),(22,33,'estabulo'),(10,21,'abadessa'),(11,19,'p0'),(13,19,'p1'),(16,19,'p2')]
 DEC=[];SOL=set()
 def ob(x,y,t):C[y,x]='#';DEC.append([x,y,t])
 for x,y,*_ in CASAS:
     assert all(C[y-b,x+a] in '.' for a in(-1,0,1) for b in(0,1)),('casa',x,y,[C[y-b,x+a] for a in(-1,0,1) for b in(0,1)])
     DEC.append([x,y,'casa']);C[y,x]='#';SOL|={(x+a,y-b) for a in(-1,0,1) for b in(0,1)}
 for x,y,t in LOC:
-    if t!='abadessa':
+    if t in('cura','loja','estabulo'):
         assert all(C[y-b,x+a]=='.' for a in(-1,0,1) for b in(0,1,2)),('loc',x,y,t,[C[y-b,x+a] for b in(0,1,2) for a in(-1,0,1)]);SOL|={(x+a,y-b) for a in(-1,0,1) for b in(0,1,2)}
 # caminho da porta até a rua
 for x,y,*_ in CASAS+[(l[0],l[1]) for l in LOC[:3]]:
@@ -92,6 +92,9 @@ for x,y in((18,26),(19,26),(18,23)):ob(x,y,'banca')
 ob(12,22,'banco');ob(12,27,'banco');ob(20,28,'poco') if False else None
 # jardim com laguinho
 el(6.4,28.6,1.6,1.2,'~','.');ob(3,27,'banco');ob(9,30,'canteiro')
+# três pedras antigas: Guerra, Mistério e Laço
+for x,t in((11,'p0'),(13,'p1'),(16,'p2')):
+    assert C[19,x]=='.',(x,C[19,x]);C[19,x]='#';DEC.append([x,19,t])
 # lavoura e moinho no sudoeste
 ob(4,40,'moinho')
 for x in range(2,8):

@@ -2,8 +2,8 @@
 import json
 D=json.load(open('/home/claude/gera/mapa/aldoria.json'))
 fogo=[[29.2,1.10,13.35,1],[29.2,1.10,16.15,1],[29.2,1.10,33.35,1],[29.2,1.10,36.15,1],[37.2,1.10,13.4,1],[37.2,1.10,33.4,1],[51.5,1.10,9.9,1],[54.6,1.10,9.9,1]]
-ic={'cura':'⛪','loja':'🏪','estabulo':'🐴','abadessa':'👵'}
-d=dict(M=[''.join(map(str,l)) for l in D['M']],LOC=[[x,y,ic[t],t] for x,y,t in D['LOC']],DEC=D['DEC'],BAU=D['BAU'],NPC=D['NPC'],SOL=D['SOL'],fogo=fogo)
+ic={'cura':'⛪','loja':'🏪','estabulo':'🐴','abadessa':'👵','p0':'🗿','p1':'🗿','p2':'🗿'}
+d=dict(M=[''.join(map(str,l)) for l in D['M']],LOC=[[x,y,ic[t],t] for x,y,t in D['LOC']],DEC=[q if q[2][0]!='p' or len(q[2])>2 else [q[0],q[1],'menir'] for q in D['DEC']],BAU=D['BAU'],NPC=D['NPC'],SOL=D['SOL'],fogo=fogo)
 # quem anda pela cidade: [x, y, raio do passeio, fala]; as falas ficam em index.html (FALAM)
 d['NPC']=[[12,24,3,0],[17,24,3,1],[7,24,3,2],[15,9,4,9],[21,15,3,3],[20,35,4,4],[14,41,4,10],[25,22,3,11],[27,16,1,12]]
 # casas com morador; nas outras ninguém atende
