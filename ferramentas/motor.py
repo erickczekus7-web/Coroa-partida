@@ -50,7 +50,7 @@ def junta_chamas(L):
 def esqueleto(O):
     global OS,NO,IO,PO,PAI
     OS=O;NO=list(O);IO={n:i for i,n in enumerate(NO)};PO=V([V(O[n][1],float) for n in NO]);PAI=[IO[O[n][0]] if O[n][0] else -1 for n in NO]
-rugo=lambda n,X:np.full(len(X),.6);brilho=lambda n,X,C:np.zeros((len(X),3));chamas=lambda:None;RIGIDO=();LUZ_=();PEDACO=400
+rugo=lambda n,X:np.full(len(X),.6);brilho=lambda n,X,C:np.zeros((len(X),3));chamas=lambda:None;extra=lambda:[];RIGIDO=();LUZ_=();PEDACO=400
 def ik(p,cad,osso,ponta,alvo,x0,lim,reg=.35,dirv=None,peso=60,extra=None):
     """acha os giros (graus) da cadeia cad=[(osso,eixos)] para levar 'ponta' (em repouso) até o alvo; dirv=(ponto de trás, direção desejada, peso)"""
     ix=[(o,'xyz'.index(e)) for o,ex in cad for e in ex];base={o:list(p.get(o,{}).get('r',(0,0,0))) for o,_ in cad}
@@ -107,7 +107,10 @@ def malha(h,alvo):
         xs=[np.arange(LO[i],HI[i],h,dtype=f4) for i in range(3)];S=[len(a) for a in xs];D=np.zeros(S,f4)
         def faixa(i):D[:,i:i+12]=dist(np.stack(np.meshgrid(xs[0],xs[1][i:i+12],xs[2],indexing='ij'),-1))
         with ThreadPoolExecutor(2) as ex:list(ex.map(faixa,range(0,S[1],12)))
-        v,t,_,_=marching_cubes(D,0.,spacing=(h,)*3);v=v+LO;t=t[:,::-1];nc,lb=connected_components(coo_matrix((np.ones(len(t)*2),(np.r_[t[:,0],t[:,1]],np.r_[t[:,1],t[:,2]])),(len(v),len(v))));ct=np.bincount(lb);t=t[ct[lb[t[:,0]]]>PEDACO]
+        v,t,_,_=marching_cubes(D,0.,spacing=(h,)*3);v=v+LO;t=t[:,::-1];nc,lb=connected_components(coo_matrix((np.ones(len(t)*2),(np.r_[t[:,0],t[:,1]],np.r_[t[:,1],t[:,2]])),(len(v),len(v))));ct=np.bincount(lb);boa=ct>PEDACO;_,pri=np.unique(lb,return_index=True)
+        for k in np.nonzero((ct>12)&~boa)[0]:   # peças pequenas soltas: ficam só as que são de propósito (olho, gota)
+            nm,iq=nomes_(v[pri[k]][None].astype(f4));boa[k]=nm[iq[0]] in RIGIDO
+        t=t[boa[lb[t[:,0]]]]
         if (v[t[:,0]]*np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]])).sum()<0:t=t[:,::-1]
         np.savez(fz,v=v,t=t)
     v,t=fast_simplification.simplify(np.ascontiguousarray(v).astype(f4),np.ascontiguousarray(t).astype('i4'),target_count=alvo,agg=4);v=v.astype(float);n=grad(v);v-=n*np.clip(lote(dist,v.astype(f4)),-.004,.004)[:,None];return v,t
@@ -162,11 +165,30 @@ def escreve(m):
         Jf=np.argsort(-fo['W'],1)[:,:4];wf=np.take_along_axis(fo['W'],Jf,1);wf/=wf.sum(1,keepdims=True);cf=np.where(fo['C']<=.04045,fo['C']/12.92,((fo['C']+.055)/1.055)**2.4)
         pr.append(dict(attributes=dict(POSITION=pa(fo['P'].astype('<f4'),5126,'VEC3',mm=True),NORMAL=pa(fo['N'].astype('<f4'),5126,'VEC3'),COLOR_0=pa(np.c_[np.round(np.clip(cf,0,1)*65535),np.full(len(cf),65535)].astype('<u2'),5123,'VEC4',True),JOINTS_0=pa(Jf.astype('u1'),5121,'VEC4'),WEIGHTS_0=pa(wf.astype('<f4'),5126,'VEC4')),indices=pa(fo['I'].ravel().astype('<u4'),5125,'SCALAR',al=34963),material=1))
         mt.append(dict(name='fogo',pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=1.),doubleSided=True,extensions=dict(KHR_materials_unlit={})))
-    J=dict(asset=dict(version='2.0',generator='motor.py'),**(dict(extensionsUsed=['KHR_materials_unlit']) if fo is not None else {}),scene=0,scenes=[dict(nodes=[k+1])],nodes=nos,meshes=[dict(name=NOME,primitives=pr)],skins=[dict(joints=list(range(len(NO))),inverseBindMatrices=ib)],materials=mt,textures=[dict(source=i,sampler=0) for i in range(len(m['ims']))],images=ig,samplers=[dict(magFilter=9729,minFilter=9987)],animations=an,accessors=ac,bufferViews=bv,buffers=[dict(byteLength=sum(map(len,bufs)))])
+    ex=extra()   # peças com textura e transparência próprias (asas de bolha, véus)
+    for x in ex:
+        Jf=np.argsort(-x['W'],1)[:,:4];wf=np.take_along_axis(x['W'],Jf,1);wf/=wf.sum(1,keepdims=True);at=dict(POSITION=pa(x['P'].astype('<f4'),5126,'VEC3',mm=True),NORMAL=pa(x['N'].astype('<f4'),5126,'VEC3'))
+        if 'C' in x:cf=np.where(x['C']<=.04045,x['C']/12.92,((np.maximum(x['C'],0)+.055)/1.055)**2.4);at['COLOR_0']=pa(np.c_[np.round(np.clip(cf,0,1)*65535),np.full(len(cf),65535)].astype('<u2'),5123,'VEC4',True);mt.append(dict(name=x['mat'],pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=x.get('ru',.8)),doubleSided=True))
+        else:tx=len(ig);ig.append(dict(mimeType='image/png',bufferView=pb(cv2.imencode('.png',(np.clip(x['im'][...,[2,1,0,3]],0,1)*255+.5).astype('u1'))[1].tobytes())));at['TEXCOORD_0']=pa(x['UV'].astype('<f4'),5126,'VEC2');mt.append(dict(name=x['mat'],alphaMode='BLEND',pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=x.get('ru',.2),baseColorTexture=dict(index=tx))))
+        at['JOINTS_0']=pa(Jf.astype('u1'),5121,'VEC4');at['WEIGHTS_0']=pa(wf.astype('<f4'),5126,'VEC4');pr.append(dict(attributes=at,indices=pa(x['I'].ravel().astype('<u4'),5125,'SCALAR',al=34963),material=len(mt)-1))
+    J=dict(asset=dict(version='2.0',generator='motor.py'),**(dict(extensionsUsed=['KHR_materials_unlit']) if fo is not None else {}),scene=0,scenes=[dict(nodes=[k+1])],nodes=nos,meshes=[dict(name=NOME,primitives=pr)],skins=[dict(joints=list(range(len(NO))),inverseBindMatrices=ib)],materials=mt,textures=[dict(source=i,sampler=0) for i in range(len(ig))],images=ig,samplers=[dict(magFilter=9729,minFilter=9987)],animations=an,accessors=ac,bufferViews=bv,buffers=[dict(byteLength=sum(map(len,bufs)))])
     x=json.dumps(J,separators=(',',':')).encode();x+=b' '*(-len(x)%4);y=b''.join(bufs);open(OUT,'wb').write(struct.pack('<III',0x46546c67,2,28+len(x)+len(y))+struct.pack('<II',len(x),0x4e4f534a)+x+struct.pack('<II',len(y),0x4e4942)+y);print(OUT,round((28+len(x)+len(y))/1e6,2),'MB',len(m['I']),'tri',len(m['P']),'vert',flush=True)
+def felpa(n,onde,comp,cai=.55,larg=.0016,topo=(1.18,1.22,.95),semente=5):
+    """fiapos finos por cima da pele: n fios; onde(nomes,X,N)->0..1; comp(nomes,X,N)->comprimento; cai = quanto pende"""
+    r=np.random.default_rng(semente);P,N,I=MALHA['P'].astype(float),MALHA['N'].astype(float),MALHA['I'].astype(int);A_=np.linalg.norm(np.cross(P[I[:,1]]-P[I[:,0]],P[I[:,2]]-P[I[:,0]]),axis=1);k=r.choice(len(I),n*3,p=A_/A_.sum());u=r.random((n*3,2));m=u.sum(1)>1;u[m]=1-u[m];b=np.c_[1-u.sum(1),u];tri=I[k];X=(P[tri]*b[...,None]).sum(1);Nx=nz((N[tri]*b[...,None]).sum(1));nm,ip=nomes_(X.astype(f4));nome=np.array(nm)[ip]
+    q=r.random(len(X))<onde(nome,X,Nx);ix=np.nonzero(q)[0][:n];X,Nx,nome,tri,b=X[ix],Nx[ix],nome[ix],tri[ix],b[ix];n=len(X);W=np.zeros((n,len(NO)))
+    for c in range(3):
+        for j in range(4):np.add.at(W,(np.arange(n),MALHA['J'][tri[:,c],j].astype(int)),MALHA['W'][tri[:,c],j]*b[:,c])
+    C=np.zeros((n,3))
+    for o in np.unique(nome):s_=nome==o;C[s_]=pinta(o,X[s_],Nx[s_])
+    l=comp(nome,X,Nx)*r.uniform(.6,1.4,n);D=nz(Nx*(1-cai*.45)[:,None]+V((0,-1.,0))*(cai*np.clip(1.15-np.maximum(Nx[:,1],0)*1.3,0,1))[:,None]+r.normal(0,.28,(n,3))) if isinstance(cai,np.ndarray) else nz(Nx*(1-cai*.45)+V((0,-1.,0))*(cai*np.clip(1.15-np.maximum(Nx[:,1],0)*1.3,0,1))[:,None]+r.normal(0,.28,(n,3)))
+    S_=nz(np.cross(D,Nx+r.normal(0,.4,(n,3))))*(larg*r.uniform(.7,1.4,n))[:,None];M_=X+D*l[:,None]*.55;T_=X+D*l[:,None]+V((0,-1.,0))*(l*.22)[:,None];B_=X-Nx*.0015
+    ps=np.stack([B_-S_,B_+S_,M_-S_*.75,M_+S_*.75,T_],1).reshape(-1,3);nn=np.repeat(nz(Nx+V((0,.25,0))),5,0);ao=(.80+.20*ss(0,.3,X[:,1]))[:,None];cc=np.stack([C*.62*ao,C*.62*ao,C*.98*ao,C*.98*ao,np.clip(C*V(topo),0,1)*ao],1).reshape(-1,3);o=np.arange(n)[:,None]*5;ii=np.concatenate([o+V([[0,1,2]]),o+V([[1,3,2]]),o+V([[2,3,4]])]).astype(int);ordem=np.argsort(np.tile(r.permutation(n),3),kind='stable')
+    return dict(mat='pelo',P=ps,N=nn,C=cc,W=np.repeat(W,5,0),I=ii[ordem],ru=.85)
+FIOS_N={2048:26000,1536:9500,1024:5200}
 def so_anima(arq):  # troca só os movimentos de um arquivo já feito
     b=open(arq,'rb').read();n=struct.unpack('<I',b[12:16])[0];j=json.loads(b[20:20+n]);B=b[28+n:];ac0=j['accessors'];p=j['meshes'][0]['primitives'][0];ler=lambda i,dt,c:np.frombuffer(B,dt,ac0[i]['count']*c,j['bufferViews'][ac0[i]['bufferView']]['byteOffset']).reshape(-1,c).copy();a=p['attributes']
-    import cv2 as c2;ims=[c2.imdecode(np.frombuffer(B[(w:=j['bufferViews'][i['bufferView']])['byteOffset']:][:w['byteLength']],'u1'),1)[...,::-1]/255. for i in j['images']]
+    import cv2 as c2;ims=[c2.imdecode(np.frombuffer(B[(w:=j['bufferViews'][i['bufferView']])['byteOffset']:][:w['byteLength']],'u1'),1)[...,::-1]/255. for i in j['images'] if i['mimeType']=='image/jpeg']
     return dict(P=ler(a['POSITION'],'<f4',3),N=ler(a['NORMAL'],'<f4',3),UV=ler(a['TEXCOORD_0'],'<f4',2),J=ler(a['JOINTS_0'],'u1',4),W=ler(a['WEIGHTS_0'],'<f4',4),I=ler(p['indices'],'<u4',1).reshape(-1,3),ims=ims)
 def roda():
     global MALHA
