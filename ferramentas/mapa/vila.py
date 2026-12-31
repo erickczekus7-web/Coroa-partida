@@ -5,7 +5,7 @@ OUT=sys.argv[1];RAP='rapido' in sys.argv;REG=next((r_ for r_ in('pantano','serra
 s_=open('/home/claude/gera/arena.py').read();exec(s_[s_.index("hx=lambda"):s_.index("B=[dict(")].replace("nz=lambda v:v/","nz=lambda v:v/"))
 CID=next((a for a in sys.argv if a[:3]=='ald' and a[3:].isdigit()),None);D=json.load(open('aldoria.json' if CID else '/home/claude/gera/grade.json'));M=V(D['M']);GH,GW=M.shape;SOL=nz(V([-1.5,3.,2.1]))
 X0,X1,Z0,Z1=dict(vale=(-10.,42.,15.,54.),pantano=(19.,70.,15.,54.),serra=(-10.,42.,-9.,30.),ermos=(18.,70.,-9.,30.))[REG]
-if CID:X0,X1,Z0,Z1=((-10.,41.,-9.,35.),(19.,70.,-9.,35.),(-10.,41.,13.,54.),(19.,70.,13.,54.))[int(CID[3:])];GC=V([list(l) for l in D['C']]);GD=lambda ix,iz,c:np.isin(GC[iz,ix],list(c))
+if CID:_a,_b,_c,_d=((0,30,0,24),(30,60,0,24),(0,30,24,48),(30,60,24,48),(60,90,0,24),(90,120,0,24),(60,90,24,48),(90,120,24,48),(0,30,48,72),(30,60,48,72),(60,90,48,72),(90,120,48,72))[int(CID[3:])];X0,X1,Z0,Z1=float(_a-(11 if _a else 10)),float(_b+(11 if _b<GW else 10)),float(_c-(11 if _c else 9)),float(_d+(11 if _d<GH else 6));GC=V([list(l) for l in D['C']]);GD=lambda ix,iz,c:np.isin(GC[iz,ix],list(c))
 rio=lambda z:26.5+2*np.sin(z/5.)
 def dist_rio(x,z):return np.minimum(dist_so_rio(x,z),(.5-le(LAGO,np.asarray(x,float),np.asarray(z,float)))*4)
 def dist_so_rio(x,z):return np.full(np.broadcast(x,z).shape,9.) if CID else np.abs(x-rio(z)+.18*(n2(x,z,1.1,3.)-.5)*2)/1.18
@@ -21,7 +21,18 @@ if CID:
     for t_ in D['TR']+[[(33,14.6),(36,14.6)],[(33,34.6),(36,34.6)]]:
         for (a_,b_),(c_,d_) in zip(t_,t_[1:]):
             b_,d_=b_+.45,d_+.45;L2=(c_-a_)**2+(d_-b_)**2;tq=np.clip(((mgx-a_)*(c_-a_)+(mgz-b_)*(d_-b_))/L2,0,1);dq=np.hypot(mgx-a_-tq*(c_-a_),mgz-b_-tq*(d_-b_))+_w;CAM=np.maximum(CAM,ss(1.02,.62,dq).astype('f4'))
-    MOR=mascara(lambda ix,iz:GD(ix,iz,'M'),.42,.55);MATA=mascara(lambda ix,iz:GD(ix,iz,'T')&(ix>32),.5,.4)
+    MOR=mascara(lambda ix,iz:GD(ix,iz,'M'),.42,.55);MATA=mascara(lambda ix,iz:GD(ix,iz,'T')&((ix>32)|(iz>47)),.5,.4)
+    # regiões com cor e pedra próprias
+    zn=lambda x,z,cx,cz,rx,rz:ss(1.18,.82,np.sqrt(((x-cx)/rx)**2+((z-cz)/rz)**2)+.30*(n2(x,z,.35,81.)-.5))
+    z_colina=lambda x,z:zn(x,z,75,10,17,12);z_bosque=lambda x,z:zn(x,z,104,12,17,14);z_desf=lambda x,z:zn(x,z,105,41,17,12.5);z_ruina=lambda x,z:zn(x,z,92,61,28,11);z_mata=lambda x,z:zn(x,z,47,61,14,13);z_faz=lambda x,z:zn(x,z,14,61,17,11)
+    LAJ=mascara(lambda ix,iz:GD(ix,iz,'.,=#')&(iz>50)&(ix>64),.16,.30)*ss(.50,.60,n2(mgx,mgz,.42,91.)+.10*(n2(mgx,mgz,1.9,92.)-.5))*np.maximum.reduce([ss(1.05,.75,np.hypot((mgx-a)/b,(mgz-c)/d)) for a,b,c,d in((75,7.5,61,4.8),(92,6.2,60,5.),(108.5,6.,61.5,5.4))]);PED=np.maximum(PED,LAJ*.95);CAM=np.maximum(CAM,LAJ*.9)
+    # altura dos paredões: baixa quando há caminho logo atrás, para não esconder quem passa
+    _an=np.isin(GC,list('.,=pB#'));_mh=np.ones((GH,GW),'f4')
+    for _z in range(GH):
+        for _x in range(GW):
+            for _k in(1,2,3,4,5):
+                if _z>=_k and _an[_z-_k,max(0,_x-1):_x+2].any():_mh[_z,_x]=(.20,.30,.45,.65,.85)[_k-1];break
+    MOH=cv2.GaussianBlur(_mh[np.clip(np.round(mgz),0,GH-1).astype(int),np.clip(np.round(mgx),0,GW-1).astype(int)],(0,0),.5*R)
 QUI=mascara(lambda ix,iz:(ix>=1)&(ix<=20)&(iz>=34)&(iz<=46) if not CID else (ix>=2)&(ix<=27)&(iz>=3)&(iz<=45),.5)  # dentro da vila
 def le(A,x,z):
     x=np.asarray(x,float);z=np.asarray(z,float);n=x.size;l=max(1,-(-n//8192)) if x.ndim==1 else 0
@@ -32,7 +43,7 @@ FL=cv2.GaussianBlur(((mgx>-.6)&(mgz<GH-1.4)&(mgx<GW-.8)&(mgz>.4)).astype('f4'),(
 def alt(x,z):
     x=np.asarray(x,float);z=np.asarray(z,float);f=le(FL,np.clip(x,X0,X1),np.clip(z,Z0,Z1));h=(1-f)*(.25+1.3*n2(x,z,.22,3.))
     if REG in('serra','ermos'):k_=np.clip(np.maximum(-z,-x*.9 if REG=='serra' else (x-59.5)*.9)/7,0,1);h=h+(1-f)*k_*(1.2+5.2*(1-np.abs(n2(x,z,.30,41.)*2-1))**1.5+.9*n2(x,z,1.1,42.))
-    if CID:mo=le(MOR,np.clip(x,X0,X1),np.clip(z,Z0,Z1));h=h+ss(.12,.80,mo)*(2.0+1.5*n2(x,z,.42,8.)+.35*n2(x,z,1.6,9.))*(1 if x.ndim else 1)
+    if CID:mo=le(MOR,np.clip(x,X0,X1),np.clip(z,Z0,Z1));h=h+ss(.12,.80,mo)*(2.0+1.5*n2(x,z,.42,8.)+.35*n2(x,z,1.6,9.))*np.where(x<60.5,1.,le(MOH,np.clip(x,X0,X1),np.clip(z,Z0,Z1)))
     d=dist_rio(x,z);return h*ss(1.0,2.6,d)-.42*ss(1.28,.72,d)
 al=lambda x,z:float(alt(V([x]),V([z]))[0])
 # ---- peças ----

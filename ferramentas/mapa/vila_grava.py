@@ -5,7 +5,8 @@ CO=dict(g=('62863a','46682c','a4ab52'),d=('b18c5c','8a673f'),mato='3d6226',marg=
 a=n2(gx,gz,.35,1.);b=n2(gx,gz,1.7,2.);c=n2(gx,gz,7.,3.,3);mix=lambda A,k,w:A*(1-w[...,None])+hx(k)*w[...,None]
 cam=le(CAM,gx,gz);ped=le(PED,gx,gz);dr=dist_rio(gx,gz)
 G=np.tile(hx(CO['g'][0]),(TZ_,TX_,1));G=mix(G,CO['g'][1],ss(.42,.68,a)*.75);G=mix(G,CO['g'][2],ss(.50,.75,b)*.50);G=mix(G,'4f7a3c',ss(.60,.72,n2(gx,gz,2.6,66.))*.45)
-mt_=le(MATO,gx,gz);G=mix(G,CO['mato'],ss(.25,.75,mt_+.3*(c-.5))*.62);G=mix(G,'3f6a34',ss(33,36,gx+1.5*(b-.5))*.35) if CID else mix(G,'4c5f3a',ss(29.5,34,gx+1.5*(b-.5))*.55) if REG=='vale' else mix(mix(G,'62863a',ss(32,28.5,gx+1.5*(b-.5))*.7),'3f3a26',ss(.56,.74,n2(gx,gz,.7,31.))*.55);G=mix(G,'8f8a68',ss(24,20.5,gz+1.5*(b-.5))*.55*(gx<32)*(REG=='pantano'))
+mt_=le(MATO,gx,gz);G=mix(G,CO['mato'],ss(.25,.75,mt_+.3*(c-.5))*.62);G=mix(G,'3f6a34',np.maximum(ss(33,36,gx+1.5*(b-.5)),ss(47,50,gz+1.5*(b-.5)))*.35) if CID else mix(G,'4c5f3a',ss(29.5,34,gx+1.5*(b-.5))*.55) if REG=='vale' else mix(mix(G,'62863a',ss(32,28.5,gx+1.5*(b-.5))*.7),'3f3a26',ss(.56,.74,n2(gx,gz,.7,31.))*.55);G=mix(G,'8f8a68',ss(24,20.5,gz+1.5*(b-.5))*.55*(gx<32)*(REG=='pantano'))
+if CID:G=mix(G,'a8a448',z_colina(gx,gz)*.42);G=mix(G,'24503a',z_bosque(gx,gz)*.55);G=mix(G,'b89a66',z_desf(gx,gz)*.80);G=mix(G,'8c9450',z_ruina(gx,gz)*.45);G=mix(G,'9a8a34',z_mata(gx,gz)*.40);G=mix(G,'86ac3e',z_faz(gx,gz)*.35)
 if REG=='serra':G=mix(G,'62863a',ss(20.5,24.5,gz+1.8*(b-.5))*.8);G=mix(G,'9a9484',ss(.50,.66,n2(gx,gz,.8,31.)+.12*(c-.5))*.75*ss(23,17,gz))
 if REG=='ermos':G=mix(G,'6f7550',ss(30.5,26,gx+1.8*(b-.5))*.75);G=mix(G,'4c5f3a',ss(21,24.5,gz+1.5*(b-.5))*.7);G=mix(G,'2c2432',ss(.57,.72,n2(gx,gz,.75,31.)+.10*(c-.5))*.7*ss(29,33,gx))
 if REG=='pantano':G=mix(G,'5a4a6a',ss(23.5,20,gz+1.5*(b-.5))*.6*ss(29,33,gx))
@@ -17,7 +18,7 @@ if REG=='ermos':
 if REG=='serra':  # rocha nas encostas e neve no alto
     e_=.12;dy_=np.hypot(alt(gx+e_,gz)-alt(gx-e_,gz),alt(gx,gz+e_)-alt(gx,gz-e_))/(2*e_);ro_=ss(.45,.9,dy_+.3*(c-.5))*(dr>1.4);RO=mix(mix(np.tile(hx('8f8a80'),(TZ_,TX_,1)),'5f5b56',ss(.35,.65,b)*.8),'a8a294',ss(.55,.8,n2(gx,gz,2.4,71.))*.6);G=G*(1-ro_[...,None])+RO*ro_[...,None];nv_=neve(gx,gz,.35*(c-.5)+.25*(b-.5))*(1-.85*ss(.75,1.5,dy_))*(dr>1.12);nv_=nv_*(1-.62*np.maximum(tt,st)*(1-ro_));G=G*(1-nv_[...,None])+(hx('eef3fb')*(.93+.10*c)[...,None])*nv_[...,None];tt=np.maximum(tt,nv_*.0)
 if CID:  # rocha nas encostas do morro e chão batido debaixo da mata fechada
-    e_=.12;dy_=np.hypot(alt(gx+e_,gz)-alt(gx-e_,gz),alt(gx,gz+e_)-alt(gx,gz-e_))/(2*e_);ro_=ss(.45,.9,dy_+.3*(c-.5))*(dr>1.4);RO=mix(mix(np.tile(hx('948b7c'),(TZ_,TX_,1)),'625c52',ss(.35,.65,b)*.8),'b0a894',ss(.55,.8,n2(gx,gz,2.4,71.))*.6);RO=mix(RO,'7f9a45',ss(.60,.74,n2(gx,gz,1.1,72.))*.55);G=G*(1-ro_[...,None])+RO*ro_[...,None];fm=le(MATA,gx,gz);G=mix(G,'4a4a2a',ss(.35,.8,fm+.3*(c-.5))*.55)
+    e_=.12;dy_=np.hypot(alt(gx+e_,gz)-alt(gx-e_,gz),alt(gx,gz+e_)-alt(gx,gz-e_))/(2*e_);ro_=ss(.45,.9,dy_+.3*(c-.5))*(dr>1.4);RO=mix(mix(np.tile(hx('948b7c'),(TZ_,TX_,1)),'625c52',ss(.35,.65,b)*.8),'b0a894',ss(.55,.8,n2(gx,gz,2.4,71.))*.6);RO=mix(RO,'7f9a45',ss(.60,.74,n2(gx,gz,1.1,72.))*.55);_zd=z_desf(gx,gz);RO=mix(RO,'b98d5e',_zd*.75);RO=RO*(1-.16*_zd*ss(.35,.65,np.sin(alt(gx,gz)*9.+2*b)*.5+.5))[...,None];G=G*(1-ro_[...,None])+RO*ro_[...,None];fm=le(MATA,gx,gz);G=mix(G,'4a4a2a',ss(.35,.8,fm+.3*(c-.5))*.55);G=mix(G,'7a5a26',ss(.35,.8,fm+.3*(c-.5))*.45*z_mata(gx,gz))
 # lajes em volta do poço e da estátua
 ANEL=ANEL_ if CID else [(12,40,.62,1.02,16),(4,40,.62,.92,14),(5,29.4,.95,1.22,18)]
 for ax_,az,ri,ro,nl in(ANEL if REG=='vale' else []):
@@ -78,7 +79,10 @@ for k,(P,N,C,I,U,W,L) in JT.items():
     else:o=luz(P,N,4 if RAP else 12,10 if RAP else 40,.012);C=np.sqrt(np.clip(lin(C)*cor_luz(N,o,CO['amb'][0],CO['sol'][0])/.94,0,1))
     SA[k]=(P,C,I,U,W,N)
 print('luz peças',round(time.time()-T0,1),flush=True)
-Pg=np.stack([gx,alt(gx,gz)+.004+(.16*(1-le(FL,gx,gz)) if REG in('serra','ermos') else 0),gz],-1);e=.02;Ng=nz(np.stack([-(alt(gx+e,gz)-alt(gx-e,gz))/(2*e),1+0*gx,-(alt(gx,gz+e)-alt(gx,gz-e))/(2*e)],-1));f_=2 if RAP else 1
+_mh2=-9.
+if CID:  # altura exata dos triângulos da malha: a luz não pode sair de baixo deles
+    _u=np.clip((gx-X0)/(X1-X0)*(nx-1),0,nx-1.001);_v=np.clip((gz-Z0)/(Z1-Z0)*(nzz-1),0,nzz-1.001);_i=_u.astype(int);_j=_v.astype(int);_u=_u-_i;_v=_v-_j;_A,_B,_E,_Cc=my[_j,_i],my[_j,_i+1],my[_j+1,_i],my[_j+1,_i+1];_mh2=np.where(_u+_v<=1,_A+_u*(_B-_A)+_v*(_E-_A),_Cc+(1-_u)*(_E-_Cc)+(1-_v)*(_B-_Cc))
+Pg=np.stack([gx,np.maximum(alt(gx,gz)+.004,_mh2+.02)+(.16*(1-le(FL,gx,gz)) if REG in('serra','ermos') else 0),gz],-1);e=.02;Ng=nz(np.stack([-(alt(gx+e,gz)-alt(gx-e,gz))/(2*e),1+0*gx,-(alt(gx,gz+e)-alt(gx,gz-e))/(2*e)],-1));f_=2 if RAP else 1
 Q=luz(Pg[::f_,::f_].reshape(-1,3),Ng[::f_,::f_].reshape(-1,3),4 if RAP else 10,8 if RAP else 30,.01);sh=Pg[::f_,::f_].shape[:2];Q=cv2.resize(cv2.GaussianBlur(Q.reshape(*sh,2),(0,0),.8),(TX_,TZ_));Lg=cor_luz(Ng.reshape(-1,3),Q.reshape(-1,2),CO['amb'][2],CO['sol'][2],1.3).reshape(TZ_,TX_,3)
 G=np.sqrt(np.clip(lin(G)*Lg*1.02,0,1));lu=G.mean(-1,keepdims=True);G=np.clip(lu+(G-lu)*1.04,0,1);print('luz chão',round(time.time()-T0,1),flush=True)
 # mapa de claridade para escurecer personagens na sombra (4 por quadra)

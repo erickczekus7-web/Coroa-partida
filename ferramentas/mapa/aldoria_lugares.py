@@ -234,7 +234,6 @@ for x,z in((29.2,13.35),(29.2,16.15),(29.2,33.35),(29.2,36.15),(37.2,13.4),(37.2
 if aqui(36.6,13.2):sem(36,13);placas(36.7,13.0,((1,'9a7040'),(-1,'8a6238'),(1,'a5743e')))
 if aqui(36.6,33.2):sem(36,33);placas(36.6,33.0,((1,'9a7040'),(1,'8a6238')))
 # acampamento abandonado no campo e feno
-if aqui(55,23):sem(55,23);barraca(55.6,24.6,-.35,'a86a4a')
 # ---- boca da caverna ----
 CX_,CZ_=53,8.62
 if aqui(CX_,CZ_,3):
@@ -247,13 +246,13 @@ if aqui(CX_,CZ_,3):
     for k in range(3):viga((CX_-.55,.03,9.0+.26*k),(CX_+.55,.03,9.0+.26*k),.10,.05,'6b4a30',seg=1)
     for s in(-1,1):viga((CX_+s*.30,.075,8.7),(CX_+s*.30,.075,9.75),.035,.045,'6a6a72',can=ROUGH,seg=2)
 # pedras no pé e no corpo do morro
-for y in range(0,12):
-    for x in range(45,60):
+for y in range(GH):
+    for x in range(33,GW):
         if GC[y,x]=='M' and aqui(x,y):
-            sem(x,y,8);b=any(0<=y+v<48 and 0<=x+u<60 and GC[y+v,x+u] not in 'MO' for u,v in((0,1),(1,0),(-1,0)))
-            if b and abs(x-53)>1.4:pedra(x+rng.normal(0,.12),y+rng.normal(0,.12),rng.uniform(.38,.62),(1,1.1,1))
-            elif rng.random()<.30:pinheiro(x,y,rng.uniform(.5,.8),.7)
-            elif rng.random()<.35:pedra(x,y,rng.uniform(.25,.5))
+            sem(x,y,8);fr_=any(0<=y-v<GH and 0<=x+u<GW and GC[y-v,x+u] in '.,=B' for v in(1,2,3,4) for u in(-1,0,1));de=x>88 and y>28;pc_=('b89468','7a5a3c') if de else ('a39c8a','6e685c');b=any(0<=y+v<GH and 0<=x+u<GW and GC[y+v,x+u] not in 'MO' for u,v in((0,1),(1,0),(-1,0)))
+            if b and(abs(x-53)>1.4 or y>12):pedra(x+rng.normal(0,.12),y+rng.normal(0,.12),rng.uniform(.38,.62)*(.8 if fr_ and x>60 else 1),(1,1.1 if not fr_ or x<60 else .8,1),*pc_,musgo=not de)
+            elif rng.random()<(.07 if de else .30) and not(fr_ and x>60):pinheiro(x,y,rng.uniform(.5,.8),.7)
+            elif rng.random()<(.60 if de else .35):pedra(x+rng.normal(0,.2),y+rng.normal(0,.2),rng.uniform(.25,.7 if de and not fr_ else .5),(1,1,1),*pc_,musgo=not de)
 # ---- cais, barco e juncos ----
 if aqui(30,43.5):
     sem(30,43)
@@ -263,12 +262,12 @@ if aqui(30,43.5):
     barco(31.3,44.35,1.2)
 if aqui(50,36.5):sem(50,36);barco(50.2,36.2,.5);
 agd=lambda x,z:float(dist_rio(V([x]),V([z]))[0])
-for iz in range(max(0,int(Z0)-1),min(54,int(Z1)+1)):
-    for ix in range(max(3,int(X0)-1),min(60,int(X1)+1)):
-        if iz<48 and not any(0<=iz+b<48 and 0<=ix+a<60 and GC[iz+b,ix+a] in '~' for a in(-1,0,1) for b in(-1,0,1)):continue
+for iz in range(max(0,int(Z0)-1),min(GH+6,int(Z1)+1)):
+    for ix in range(max(3,int(X0)-1),min(GW,int(X1)+1)):
+        if iz<GH and not any(0<=iz+b<GH and 0<=ix+a<GW and GC[iz+b,ix+a] in '~' for a in(-1,0,1) for b in(-1,0,1)):continue
         for q in range(5):
             sem(ix,iz,20+q);x,z=ix+rng.uniform(-.5,.5),iz+rng.uniform(-.5,.5);d_=agd(x,z);k_=rng.random()
-            if any(abs(x-31.5)<3.2 and abs(z-p)<1.5 for p in(14.88,34.88)) or not .50<d_<1.6 or(abs(z-43.5)<.7 and x<31.2):continue
+            if any(abs(x-31.5)<3.2 and abs(z-p)<1.5 for p in(14.88,34.88)) or any(a_-1<x<b_+1 and abs(z-c_)<1.5 for a_,b_,c_ in D['MADEIRA']) or not .50<d_<1.6 or(abs(z-43.5)<.7 and x<31.2):continue
             if d_>1.22:
                 if k_<.35:pedra(x,z,rng.uniform(.10,.26))
             elif d_>.92 and k_<.60:
@@ -278,20 +277,20 @@ for iz in range(max(0,int(Z0)-1),min(54,int(Z1)+1)):
                 r_=rng.uniform(.08,.14);a=np.linspace(.35,6.0,13)+rng.random()*6;P=np.vstack([[x,-.128,z],np.stack([x+np.cos(a)*r_,0*a-.126,z+np.sin(a)*r_],1)]);add(P,np.tile([0,1.,0],(14,1)),np.vstack([hx('7aa04a'),np.tile(hx('4f8038'),(13,1))]),[(0,i+1,i) for i in range(1,13)],'folha',None,0,np.zeros(14),P+V([0,.08,0]))
                 if k_<.2:flores((x,-.10,z),(.03,.03,.03),['f8c0d8'],2,.075)
 # lago: vitórias-régias no miolo
-for iz in range(33,45):
-    for ix in range(48,60):
+for iz in range(33,49):
+    for ix in range(48,90):
         if GC[iz,ix]=='~' and aqui(ix,iz):
             for q in range(2):
                 sem(ix,iz,30+q)
                 if rng.random()<.35:x,z=ix+rng.uniform(-.5,.5),iz+rng.uniform(-.5,.5);r_=rng.uniform(.10,.20);a=np.linspace(.35,6.0,13)+rng.random()*6;P=np.vstack([[x,-.128,z],np.stack([x+np.cos(a)*r_,0*a-.126,z+np.sin(a)*r_],1)]);add(P,np.tile([0,1.,0],(14,1)),np.vstack([hx('7aa04a'),np.tile(hx('4f8038'),(13,1))]),[(0,i+1,i) for i in range(1,13)],'folha',None,0,np.zeros(14),P+V([0,.08,0]));rng.random()<.5 and flores((x,-.10,z),(.03,.03,.03),['f8c0d8' if q else 'fff6e0'],2,.085)
 # ---- mata: árvores altas atrás dos espaços de luta; do lado da câmera, só moita, tronco e pedra ----
-livre_=lambda x,y:0<=x<60 and 0<=y<48 and GC[y,x] in '.,=pB'
+livre_=lambda x,y:0<=x<GW and 0<=y<GH and GC[y,x] in '.,=pB'
 cont=0
-for y in range(48):
-    for x in range(60):
+for y in range(GH):
+    for x in range(GW):
         if GC[y,x]!='T' or not aqui(x,y):continue
         sem(x,y,9);jx,jz=rng.normal(0,.14,2);perto_=min([9]+[max(abs(a),abs(b)) for a in range(-3,4) for b in range(-3,4) if livre_(x+a,y+b)])
-        frente=any(livre_(x+a,y-b) for b in(1,2,3) for a in(-1,0,1));lado=any(livre_(x+a,y) for a in(-1,1));e=rng.uniform(.78,1.02);p=.9 if perto_<=2 else .55;cid=x<29
+        frente=any(livre_(x+a,y-b) for b in(1,2,3) for a in(-1,0,1));lado=any(livre_(x+a,y) for a in(-1,1));e=rng.uniform(.78,1.02);p=.9 if perto_<=2 else .55;cid=x<29 and y<48;bq=x>87 and y<26;ms=33<x<63 and y>47;ru=x>62 and y>50
         if x<34 and not cid:e*=.72
         if cid and(y>=46 or y<2 or x==0):
             if y>=46:arbusto(x+jx,y+jz,rng.uniform(.8,1.2),[FLOR[rng.integers(7)]] if rng.random()<.4 else None);continue
@@ -304,6 +303,16 @@ for y in range(48):
             if not any(livre_(x+a,y-1) for a in(-1,0,1)):rng.random()<.45 and pinheiro(x-jx*2,y+.2,.55,.8)
             continue
         cont+=1;r_=rng.random();norte=y<16
+        if bq:   # bosque fundo: troncos grossos, copas escuras, pinheiros e cogumelos que brilham
+            if perto_<=3 and (x*7+y*13)%17==0:arvore(x,y,1.6,1.2,('1f5038','3a8058'),'4a3626');continue
+            if perto_>3 and (x+y)%2:continue
+            if r_<.42:pinheiro(x+jx,y+jz,e*1.2,p)
+            else:arvore(x+jx,y+jz,e*1.12,p,('245a40','4a8a5a') if r_<.8 else ('2f6a5a','68a890'),'4a3626')
+            continue
+        if ms:   # mata do sul: folhas douradas e vermelhas
+            if perto_>3 and (x+y)%2:rng.random()<.5 and arbusto(x+jx,y+jz,1.1);continue
+            c_=int(rng.integers(5));arvore(x+jx,y+jz,e*(1.35 if (x*7+y*13)%31==0 else 1.),p,(('c88a2a','f0c050'),('b8642a','e8a048'),('8fae3a','d2d868'),('a84a2a','dc8040'),('d0a030','f4d870'))[c_],'d8d4c8' if c_ in(0,2) else '6b4a30');continue
+        if ru and r_>.45:arvore(x+jx,y+jz,e,p,('6a8a3a','b0b858') if r_<.8 else ('8a9a4a','c8c070'));continue
         if perto_<=3 and (x*7+y*13)%29==0:arvore(x,y,1.5,1.2,VERDES[2]);continue
         if perto_>3 and (x+y)%2:rng.random()<.5 and arbusto(x+jx,y+jz,1.1);continue   # miolo da mata, nunca visto de perto
         if r_<(.60 if norte else .26):pinheiro(x+jx,y+jz,e*1.05,p)
@@ -312,19 +321,20 @@ for y in range(48):
 nf=0
 for iz in range(int(Z0),int(Z1)+1):  # morros fora da grade
     for ix in range(int(X0),int(X1)+1):
-        if -1<=ix<=59 and -1<=iz<=47 or not aqui(ix,iz,-.8):continue
+        if -1<=ix<=GW-1 and -1<=iz<=GH-1 or not aqui(ix,iz,-.8):continue
         sem(ix,iz,10);x,z=ix+rng.uniform(-.35,.35),iz+rng.uniform(-.35,.35)
-        if agd(x,z)<1.7 or rng.random()>(.42 if min(abs(ix-29.5)-30,abs(iz-23.5)-24,key=lambda v:-v)<5 else .22):continue
+        if agd(x,z)<1.7 or rng.random()>(.42 if min(abs(ix-(GW-1)/2)-GW/2,abs(iz-(GH-1)/2)-GH/2,key=lambda v:-v)<5 else .22):continue
         nf+=1;(pinheiro if rng.random()<.35 else arvore)(x,z,rng.uniform(.8,1.1),.5)
 print('árvores',cont,nf,flush=True)
 # ---- moitas, flores e pedrinhas em grama livre, sem atrapalhar os caminhos ----
-for y in range(48):
-    for x in range(60):
+for y in range(GH):
+    for x in range(GW):
         if GC[y,x] not in '.,' or not aqui(x,y):continue
-        sem(x,y,11);dentro_=2<=x<=27
+        sem(x,y,11);dentro_=2<=x<=27 and y<48
         if le(CAM,V([x]),V([y]))[0]>.05 or agd(x,y)<1.5:continue
-        borda_=any(0<=y+b<48 and 0<=x+a<60 and GC[y+b,x+a] in 'TW#M' for a in(-1,0,1) for b in(-1,0,1));k=rng.random()
+        borda_=any(0<=y+b<GH and 0<=x+a<GW and GC[y+b,x+a] in 'TW#M' for a in(-1,0,1) for b in(-1,0,1));k=rng.random()
         if dentro_ and borda_ and k<.30:arbusto(x+rng.uniform(-.3,.3),y+rng.uniform(-.3,.3),rng.uniform(.45,.75),[FLOR[rng.integers(7)]] if rng.random()<.6 else None)
         elif not dentro_ and borda_ and k<.34:arbusto(x+rng.uniform(-.4,.4),y+rng.uniform(-.4,.4),rng.uniform(.40,.70),[FLOR[rng.integers(7)]] if rng.random()<.5 else None)
         elif k>.955:pedra(x+rng.uniform(-.4,.4),y+rng.uniform(-.4,.4),rng.uniform(.09,.18))
+exec(open('aldoria_novo.py').read())
 rng=np.random.default_rng(3)
