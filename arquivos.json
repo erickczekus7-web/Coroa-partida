@@ -1,5 +1,5 @@
 {
- "versao": "2026.12.31-102",
+ "versao": "2026.12.31-103",
  "armazem": "https://coroa-modelos.erickczekus7.workers.dev/",
  "arquivos": {
   "modelos/arenas/0.glb": "b9501cd55d4b",
@@ -294,7 +294,7 @@
   "lib/GLTFLoader.js": "e446085a28cf",
   "lib/abre.js": "560907fd0abc",
   "lib/baixar.js": "fbadbcc00221",
-  "lib/campo.js": "94910278eb1a",
+  "lib/campo.js": "d3a57ad8be0b",
   "lib/cidade.js": "3b50d65583cd",
   "lib/efeitos.js": "4c60954e1f5d",
   "lib/equipa.js": "02ecde5cdd78",
@@ -304,7 +304,7 @@
   "lib/luz.js": "1f4918a17e64",
   "lib/mapa.js": "26ffd5242333",
   "lib/meshopt_decoder.js": "fabafaaa29cb",
-  "lib/minimapa.js": "cfe213ae65d8",
+  "lib/minimapa.js": "b4a46a235eea",
   "lib/musica.js": "16a2a703473d",
   "lib/ordena.js": "167f9950d1a9",
   "lib/sons.js": "99da87e7326f",

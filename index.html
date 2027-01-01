@@ -390,7 +390,7 @@ ATLAS.onload=()=>{for(let i in imgs)pinta(i)};ATLAS.src='data:image/webp;base64,
 // tela à parte, fora da placa de vídeo: ler de volta uma tela da placa trava o quadro
 let spC=null;const urls={},sprite=i=>{if(urls[i])return urls[i];if(!ATLAS.naturalWidth)return'';if(!spC){const c=document.createElement('canvas');c.width=c.height=256;spC=c.getContext('2d',{willReadFrequently:true})}spC.clearRect(0,0,256,256);spC.drawImage(ATLAS,i%7*256,(i/7|0)*256,256,256,0,0,256,256);return urls[i]=spC.canvas.toDataURL()};
 // montarias: nome, preço, velocidade, cor no 2D, raça, passiva
-const CAV=[['Pangaré',0,1.2,'#8a6a4a','Raça comum','Manso e resistente. Está com você desde o começo.'],['Cavalo-serpente',1200,1.35,'#2f8a78','Raça dócil','Anda sem fazer barulho: no mato alto, menos da metade das criaturas percebe você.'],['Cavalo-ave',1800,1.6,'#2c4f9e','Raça dócil','É a montaria mais veloz do reino.'],['Cavalo-urso',2200,1.3,'#7a4a28','Raça dócil','O alforje dele fica aberto: dá para usar a pé, com ele por perto.']];
+const CAV=[['Pangaré',0,1.2,'#8a6a4a','Raça comum','Manso e resistente. Está com você desde o começo.'],['Cavalo-serpente',1200,1.35,'#2f8a78','Raça dócil','Anda sem fazer barulho: no mato alto, menos da metade das criaturas percebe você.'],['Cavalo-ave',1800,1.5,'#2c4f9e','Raça dócil','É a montaria mais veloz do reino.'],['Cavalo-urso',2200,1.3,'#7a4a28','Raça dócil','O alforje dele fica aberto: dá para usar a pé, com ele por perto.']];
 // quantas criaturas andam com o jogador; as outras ficam na reserva
 const EQMAX=10;
 const ITEM={selo:['Selo de captura',30],selop:['Selo de prata',90],pocao:['Poção (+50 PV)',25],elixir:['Elixir (PV cheio)',80]};
@@ -825,7 +825,7 @@ if(!ligado){ligado=new Set([(CIDADE.on?CIDADE.inicio:[8,21]).join()]);for(const 
 let m=1e9,q=CIDADE.on?CIDADE.inicio:[8,21];for(const k of ligado){const[a,b]=k.split(',').map(Number),d=Math.hypot(a-px,b-py);if(d<m){m=d;q=[a,b]}}[px,py]=q;S.x=px;S.y=py;trilha=[]}
 let arr=0,arrT=0; // arranque: o primeiro passo empurra o corpo
 function andar(t){let dt=Math.min(50,t-antes||16)/1000;antes=t;if($('#g')&&getComputedStyle($('#g')).display!='none')return;CAMPO.vez();if(esp3)return;if(CIDADE.passa())return;if(CAMPO.on){CAMPO.anda(dt);if(!CAMPO.vivo||S.mont<0)return}if(busy)return mira();if(dentro){{const s3=M3D.mapa&&M3D.mapa.on,[a,b,c,d]=s3?LIM3[dentro.v||(dentro.m||CASA0)[0]]:[1,9,dentro.v?3.85:4.9,7.6];px=Math.max(a,Math.min(b,px+jx*3*dt));py=Math.max(c,Math.min(d,py+jy*3*dt));return mira()}}if(!jx&&!jy)return mira();
-arr=t-arrT>120?0:Math.min(1,arr+dt*6.5);arrT=t;/* quadras por segundo: a pé 1,35 andando e 1,85 correndo; o Pangaré galopa a 4 (mais que o dobro) e a ave a 5,4 */let v=(S.mont>=0?(correr?3.35:2.1)*CAV[S.mont][2]:(correr?1.85:1.35)*(1+EQUIP.v('vel')))*dt*(.30+.70*arr),batida='';
+arr=t-arrT>120?0:Math.min(1,arr+dt*6.5);arrT=t;/* quadras por segundo: a pé 1,35 andando e 1,85 correndo; o Pangaré galopa a 2,9 e a ave a 3,7 */let v=(S.mont>=0?(correr?2.45:1.75)*CAV[S.mont][2]:(correr?1.85:1.35)*(1+EQUIP.v('vel')))*dt*(.30+.70*arr),batida='';
 soltar();const junto=pes(px,py).some(([a,b])=>NPC.some(n=>n.x==a&&n.y==b));
 const livreP=(x,y)=>{for(let[a,b]of pes(x,y)){let k=a+','+b;
 if(LOC.some(l=>l[0]==a&&l[1]==b)||P3&&solido3(a,b)||!junto&&NPC.some(n=>n.x==a&&n.y==b)||[2,3,5].includes(M[b][a])){batida=k;return false}}return true};
