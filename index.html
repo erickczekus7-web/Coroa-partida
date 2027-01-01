@@ -753,7 +753,7 @@ P.onclick=e=>{if(e.target.closest('button'))return;e.stopPropagation();fim_()}}
 function ui(t,b=[]){let fl=(busy||fight)&&t.match(/^([^:<“]{3,20}): /);P.classList.toggle('dlg',!!fl);if(fl)t=`<div class="rt">${busto(fl[1])}</div><div class="lado"><div class="fala"><b>${fl[1]}:</b><br>${t.slice(fl[0].length)}</div></div>`;document.body.className=fight&&!fim?'luta':busy?'menu':'';P.innerHTML=t+(fl?'':'<div></div>');P.classList.toggle('muitos',!!fl&&b.length>4);const cx_=fl?P.lastChild.appendChild(document.createElement('div')):P.lastChild;if(fl)cx_.className='bts';BTS=cx_;for(let[n,f,off]of b){let e=document.createElement('button');e.textContent=n;e.onclick=f;e.disabled=!!off;cx_.append(e)}P.scrollTop=0;digita(fl&&fl[1]);P.classList.remove('some');clearTimeout(timer);if(!busy)timer=setTimeout(()=>P.classList.add('some'),3200)}
 let calma=0,ultimoMsg=0,mensP=null;
 const limpa=m=>{delete m.dot;delete m.stun;delete m.fraco};
-function idle(t='Use o joystick para andar.'){[...S.team,...S.res].forEach(limpa);calma=Date.now();fight=null;busy=0;fim=Date.now()+1300;if(window.DEVOLVE&&S.guia>8){t=`O reino recolheu os cavalos antigos e devolveu ${DEVOLVE} de ouro. O Pangaré ficou com você.`;window.DEVOLVE=0}CAMPO.vivo&&CAMPO.diz(t);ui(t);check();draw();save();setTimeout(zorbin,900)}
+function idle(t='Use o joystick para andar.'){TRAVAS.nota('fechou menu ou conversa');[...S.team,...S.res].forEach(limpa);calma=Date.now();fight=null;busy=0;fim=Date.now()+1300;if(window.DEVOLVE&&S.guia>8){t=`O reino recolheu os cavalos antigos e devolveu ${DEVOLVE} de ouro. O Pangaré ficou com você.`;window.DEVOLVE=0}CAMPO.vivo&&CAMPO.diz(t);ui(t);check();draw();save();setTimeout(zorbin,900)}
 S.ace=S.ace||[];for(let m of[...S.team,...S.res])if(m.p>0){auto(m,m.p);m.p=0}
 const perto=()=>S.mont>=0||(S.hpos&&Math.hypot(S.hpos[0]-px,S.hpos[1]-py)<2)||dentro?.v=='estabulo';
 const desce=()=>{S.hpos=[px,py,S.mont];S.mont=-1;idle('Sua montaria ficou esperando aqui.')},sobe=()=>{S.mont=S.hpos[2];S.hpos=null;idle()};
@@ -824,8 +824,8 @@ let ligado=null;function soltar(){if(pes(px,py).every(([a,b])=>chao(a,b)))return
 if(!ligado){ligado=new Set([(CIDADE.on?CIDADE.inicio:[8,21]).join()]);for(const k of ligado){const[a,b]=k.split(',').map(Number);for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]])if(chao(a+u,b+v))ligado.add((a+u)+','+(b+v))}}
 let m=1e9,q=CIDADE.on?CIDADE.inicio:[8,21];for(const k of ligado){const[a,b]=k.split(',').map(Number),d=Math.hypot(a-px,b-py);if(d<m){m=d;q=[a,b]}}[px,py]=q;S.x=px;S.y=py;trilha=[]}
 let arr=0,arrT=0; // arranque: o primeiro passo empurra o corpo
-function andar(t){let dt=Math.min(50,t-antes||16)/1000;antes=t;if($('#g')&&getComputedStyle($('#g')).display!='none')return;CAMPO.vez();if(esp3)return;if(CIDADE.passa())return;if(CAMPO.on){CAMPO.anda(dt);if(!CAMPO.vivo||S.mont<0)return}if(busy)return mira();if(dentro){{const s3=M3D.mapa&&M3D.mapa.on,[a,b,c,d]=s3?LIM3[dentro.v||(dentro.m||CASA0)[0]]:[1,9,dentro.v?3.85:4.9,7.6];px=Math.max(a,Math.min(b,px+jx*4*dt));py=Math.max(c,Math.min(d,py+jy*4*dt));return mira()}}if(!jx&&!jy)return mira();
-arr=t-arrT>120?0:Math.min(1,arr+dt*6.5);arrT=t;/* quadras por segundo: a pé 1,9 andando e 2,7 correndo; o Pangaré galopa a 4 e a ave a 5,4 */let v=(S.mont>=0?(correr?3.35:2.1)*CAV[S.mont][2]:(correr?2.7:1.9)*(1+EQUIP.v('vel')))*dt*(.30+.70*arr),batida='';
+function andar(t){let dt=Math.min(50,t-antes||16)/1000;antes=t;if($('#g')&&getComputedStyle($('#g')).display!='none')return;CAMPO.vez();if(esp3)return;if(CIDADE.passa())return;if(CAMPO.on){CAMPO.anda(dt);if(!CAMPO.vivo||S.mont<0)return}if(busy)return mira();if(dentro){{const s3=M3D.mapa&&M3D.mapa.on,[a,b,c,d]=s3?LIM3[dentro.v||(dentro.m||CASA0)[0]]:[1,9,dentro.v?3.85:4.9,7.6];px=Math.max(a,Math.min(b,px+jx*3*dt));py=Math.max(c,Math.min(d,py+jy*3*dt));return mira()}}if(!jx&&!jy)return mira();
+arr=t-arrT>120?0:Math.min(1,arr+dt*6.5);arrT=t;/* quadras por segundo: a pé 1,35 andando e 1,85 correndo; o Pangaré galopa a 4 (mais que o dobro) e a ave a 5,4 */let v=(S.mont>=0?(correr?3.35:2.1)*CAV[S.mont][2]:(correr?1.85:1.35)*(1+EQUIP.v('vel')))*dt*(.30+.70*arr),batida='';
 soltar();const junto=pes(px,py).some(([a,b])=>NPC.some(n=>n.x==a&&n.y==b));
 const livreP=(x,y)=>{for(let[a,b]of pes(x,y)){let k=a+','+b;
 if(LOC.some(l=>l[0]==a&&l[1]==b)||P3&&solido3(a,b)||!junto&&NPC.some(n=>n.x==a&&n.y==b)||[2,3,5].includes(M[b][a])){batida=k;return false}}return true};
@@ -1052,7 +1052,7 @@ let RES=2;function graf(){const c=$('#c');RES=baixa?1:M3D.NIVEIS[M3D.nivel].res;
 const tela=(t,b)=>{stop();busy=1;fight=null;ui('<i data-menu></i>'+t,b)};
 // ===== locais, menus e itens (recriados) =====
 function dar(k,n){S.bag[k]=(S.bag[k]||0)+n;return ''}
-function fala(t,b){stop();busy=1;fight=null;ui(t,b||[sai()])}
+function fala(t,b){TRAVAS.nota('conversa');stop();busy=1;fight=null;ui(t,b||[sai()])}
 const nm=m=>`${NOMES[m.i]} Nv ${m.l} · ${m.hp}/${max(m)} PV`;
 const DUELO={g0:[0,'Sir Baldo',[[50,11],[41,12]],300],g1:[1,'Bruxa Orsana',[[62,13],[91,14],[63,16]],500],g2:[2,'Cavaleira Isolda',[[13,16],[72,17],[53,19]],700]};
 function visit(id,ficou){
@@ -1185,7 +1185,7 @@ if(!m||!m.on){res.push([nome,'sem 3D']);continue}await espera(k==1?3500:1800);if
 const r=await new Promise(ok=>{const d=[];let t0=0,a=0;(function q(t){if(!t0)t0=a=t;else{d.push(t-a);a=t}const u=(t-t0)/(longe?4200:700)|0;[jx,jy]=longe?[[1,0],[1,.6],[0,1],[-1,.4],[-1,-.5],[0,-1]][u%6]:[[1,0],[0,1],[-1,0],[0,-1]][u&3];if(t-t0>(longe?25000:4200)){stop();d.sort((a,b)=>a-b);return ok([Math.round(d.length*1000/(t-t0)),Math.round(1000/d[d.length*.95|0]),d.at(-1)|0])}requestAnimationFrame(q)})(performance.now())});
 res.push([nome,r[0]+' q/s',r[1]+' q/s',r[2]+' ms'])}
 stop();dentro=null;window.MEDINDO=0;const i=M3D.info();M3D.alivio=ali;M3D.escala=esc;M3D.modo=antes;M3D.define(antes,1);S=JSON.parse(base);px=S.x;py=S.y;aviso.remove();rodando=0;
-pn.style.display='block';pn.style.paddingTop='44px';const c=(x,j)=>`<td style="padding:1px 7px;text-align:${j?'right':'left'}">${x}</td>`,tb=a=>`<table style="font-size:12px;border-collapse:collapse"><tr style="opacity:.7">${['Lugar','média','lento','pior'].map(c).join('')}</tr>${a.map(l=>`<tr>${l.map(c).join('')}</tr>`).join('')}</table>`;
+pn.style.display='block';pn.style.paddingTop='58px';const c=(x,j)=>`<td style="padding:1px 7px;text-align:${j?'right':'left'}">${x}</td>`,tb=a=>`<table style="font-size:12px;border-collapse:collapse"><tr style="opacity:.7">${['Lugar','média','lento','pior'].map(c).join('')}</tr>${a.map(l=>`<tr>${l.map(c).join('')}</tr>`).join('')}</table>`;
 pn.innerHTML=`<b>Mapas e casas · qualidade ${M3D.NIVEIS[nivel].nome}</b><div style="display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:6px 0">${tb(res.slice(0,9))}${tb(res.slice(9))}</div><div style="font-size:11px;opacity:.8">Tela ${innerWidth}×${innerHeight} · ${i.gpu||'placa não informada'} · versão ${SITE.versao||''}<br>Sem o ajuste automático e sem o limite de 60. No jogo, o ajuste está no degrau ${M3D.degrau()+1} de 13 (1 = mais bonito).<br>${TRAVAS.texto()}<br>Tire uma captura desta tela e me envie.</div>`;bot('Voltar ao jogo',()=>location.reload())}
 // contador na tela, ligado no painel de teste
 const mt=document.createElement('div');mt.style.cssText='position:fixed;left:6px;bottom:2px;z-index:121;font:11px monospace;color:#fff;background:#0008;padding:1px 6px;border-radius:6px;pointer-events:none';mt.hidden=true;document.body.append(mt);let nq=0,tq=0;
